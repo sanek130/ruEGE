@@ -1,0 +1,303 @@
+import { Router } from 'express';
+import { Attempt, Variant, Task, Assignment, Klass, Mistake, isId } from '../models/index.js';
+import { isAdmin, isTeacher, requireAuth } from '../lib/auth.js';
+import { publicTask } from '../lib/present.js';
+import { wrap, fail, clampStr } from '../lib/util.js';
+import { scoreAnswer } from '../../shared/scoring.js';
+import { getSubject, taskMeta, toSecondary } from '../../shared/subjects/index.js';
+import { touchStreak, recordResult } from '../lib/progress.js';
+
+const r = Router();
+const TASK_POP = [{ path: 'passage' }, { path: 'author', select: 'name role' }];
+
+function isOwner(req, a) {
+  if (a.user) return req.user && String(a.user) === String(req.user._id);
+  return a.guestKey && a.guestKey === req.guestKey;
+}
+
+async function canView(req, a) {
+  if (isOwner(req, a)) return 'owner';
+  if (!req.user) return false;
+  if (isAdmin(req.user)) return 'teacher';
+  if (a.assignment) {
+    const as = await Assignment.findById(a.assignment).select('teacher');
+    if (as && String(as.teacher) === String(req.user._id)) return 'teacher';
+  }
+  if (a.variant) {
+    const v = await Variant.findById(a.variant).select('author');
+    if (v && String(v.author) === String(req.user._id)) return 'teacher';
+  }
+  if (isTeacher(req.user) && a.user) {
+    const k = await Klass.exists({ teacher: req.user._id, students: a.user });
+    if (k) return 'teacher';
+  }
+  return false;
+}
+
+function scoreItem(item, task) {
+  const meta = taskMeta(task.subject, task.n) || {};
+  if ((task.answerType || meta.answer) === 'essay') {
+    const sum = item.essay ? Object.values(item.essay).reduce((s, x) => s + (Number(x) || 0), 0) : 0;
+    item.score = Math.min(meta.max ?? 22, sum);
+    item.max = meta.max ?? 22;
+    item.correct = item.score >= item.max;
+    return;
+  }
+  const res = scoreAnswer({ answer: task.answer, answerType: task.answerType || meta.answer, max: meta.max ?? 1, n: task.n, auto: meta.auto }, item.answer);
+  item.score = res.score; item.max = res.max; item.correct = res.correct;
+}
+
+function recompute(a) {
+  a.primary = a.items.reduce((s, it) => s + (it.score || 0), 0);
+  a.maxPrimary = a.items.reduce((s, it) => s + (it.max || 0), 0);
+  const subj = getSubject(a.subject);
+  a.secondary = a.fullExam ? toSecondary(subj, a.primary) : Math.round((a.primary / Math.max(1, a.maxPrimary)) * 100);
+}
+
+async function present(req, a, role) {
+  const ids = a.items.map((it) => it.task);
+  const tasks = await Task.find({ _id: { $in: ids } }).populate(TASK_POP);
+  const byId = Object.fromEntries(tasks.map((t) => [String(t._id), t]));
+  let showAnswers = a.status === 'finished' && a.settings?.showAnswers !== false;
+  if (a.assignment && a.status === 'finished') {
+    const as = await Assignment.findById(a.assignment).select('settings deadline');
+    if (as?.settings?.showAnswers === 'never') showAnswers = false;
+    if (as?.settings?.showAnswers === 'after_deadline' && as.deadline && as.deadline > new Date()) showAnswers = false;
+  }
+  if (role === 'teacher') showAnswers = true;
+  return {
+    attempt: {
+      _id: a._id, kind: a.kind, title: a.title, status: a.status, subject: a.subject,
+      variant: a.variant, assignment: a.assignment, settings: a.settings,
+      primary: a.primary, secondary: a.secondary, maxPrimary: a.maxPrimary, fullExam: a.fullExam,
+      startedAt: a.startedAt, finishedAt: a.finishedAt, user: a.user,
+      events: role === 'teacher' ? a.events : undefined,
+      items: a.items.map((it) => {
+        const reveal = showAnswers || (it.checked && a.kind !== 'exam');
+        return {
+          task: publicTask(byId[String(it.task)], { reveal }) || { _id: it.task, n: it.n, missing: true },
+          n: it.n, answer: it.answer, state: it.state, checked: it.checked,
+          correct: (reveal || a.status === 'finished') ? it.correct : undefined,
+          score: (reveal || a.status === 'finished') ? it.score : undefined,
+          max: it.max, hints: it.hints, rules: it.rules, essay: it.essay,
+        };
+      }),
+    },
+    role,
+  };
+}
+
+async function pickRandomTasks(filter, count) {
+  return Task.aggregate([{ $match: filter }, { $sample: { size: count } }, { $project: { _id: 1, n: 1 } }]);
+}
+
+// Создать (или продолжить) попытку
+r.post('/', wrap(async (req, res) => {
+  const b = req.body || {};
+  const owner = req.user ? { user: req.user._id } : { user: null, guestKey: req.guestKey };
+  let doc = { ...owner, subject: 'russian', settings: { timeLimit: 0, allowHints: true, allowRules: true, showAnswers: true } };
+  let taskList = [];
+
+  if (b.assignment) {
+    if (!req.user) fail(401, 'Чтобы выполнить работу учителя, войдите в аккаунт');
+    const as = await Assignment.findById(b.assignment).populate('variant');
+    if (!as || !as.variant) fail(404, 'Работа не найдена');
+    const k = await Klass.findById(as.class).select('students teacher');
+    const member = k && (k.students.some((s) => String(s) === String(req.user._id)) || String(k.teacher) === String(req.user._id));
+    if (!member) fail(403, 'Вы не состоите в этом классе');
+    const existing = await Attempt.findOne({ user: req.user._id, assignment: as._id, status: 'active' });
+    if (existing) return res.json(await present(req, existing, 'owner'));
+    const v = as.variant;
+    Object.assign(doc, { variant: v._id, assignment: as._id, kind: v.kind, title: as.title || v.title, subject: v.subject });
+    doc.settings = { timeLimit: v.settings?.timeLimit || 0, allowHints: as.settings.allowHints, allowRules: as.settings.allowRules, showAnswers: as.settings.showAnswers !== 'never' };
+    taskList = await Task.find({ _id: { $in: v.tasks } }).select('n');
+    taskList = v.tasks.map((id) => taskList.find((t) => String(t._id) === String(id))).filter(Boolean);
+  } else if (b.variant) {
+    const v = isId(b.variant) ? await Variant.findById(b.variant) : await Variant.findOne({ code: String(b.variant).toUpperCase() });
+    if (!v) fail(404, 'Вариант не найден');
+    const mine = req.user && (String(v.author) === String(req.user._id) || isAdmin(req.user));
+    if (v.visibility === 'private' && !mine) fail(403, 'Этот вариант доступен только по заданию учителя');
+    const existing = await Attempt.findOne({ ...owner, variant: v._id, assignment: null, status: 'active' });
+    if (existing && !b.restart) return res.json(await present(req, existing, 'owner'));
+    Object.assign(doc, { variant: v._id, kind: v.kind, title: v.title, subject: v.subject });
+    doc.settings = { timeLimit: v.settings?.timeLimit || 0, allowHints: v.settings?.allowHints !== false, allowRules: v.settings?.allowRules !== false, showAnswers: true };
+    const ts = await Task.find({ _id: { $in: v.tasks } }).select('n');
+    taskList = v.tasks.map((id) => ts.find((t) => String(t._id) === String(id))).filter(Boolean);
+    await Variant.updateOne({ _id: v._id }, { $inc: { attemptsCount: 1 } });
+  } else if (b.training) {
+    const n = Number(b.training.n);
+    const meta = taskMeta('russian', n);
+    if (!meta) fail(400, 'Неизвестный номер задания');
+    const f = { subject: 'russian', n, visibility: 'public' };
+    if (b.training.type) f.type = String(b.training.type);
+    if (b.training.difficulty) f.difficulty = Number(b.training.difficulty);
+    const count = Math.min(30, Math.max(1, Number(b.training.count) || 10));
+    taskList = await pickRandomTasks(f, count);
+    if (!taskList.length) fail(404, 'Пока нет заданий с такими параметрами — попробуйте другой тип или уровень');
+    const tname = meta.types.find((t) => t[0] === b.training.type)?.[1];
+    Object.assign(doc, { kind: 'training', title: `Тренировка · задание ${n}${tname ? ' · ' + tname : ''}` });
+  } else if (b.mistakes) {
+    if (!req.user) fail(401, 'Работа над ошибками доступна после входа');
+    const f = { user: req.user._id, resolved: false };
+    if (b.mistakes.n) f.n = Number(b.mistakes.n);
+    const ms = await Mistake.find(f).sort({ updatedAt: 1 }).limit(Math.min(30, Number(b.mistakes.count) || 15));
+    if (!ms.length) fail(404, 'Ошибок для разбора нет — отличная работа');
+    taskList = await Task.find({ _id: { $in: ms.map((m) => m.task) } }).select('n');
+    Object.assign(doc, { kind: 'mistakes', title: b.mistakes.n ? `Работа над ошибками · задание ${b.mistakes.n}` : 'Работа над ошибками' });
+  } else fail(400, 'Не указано, что решать');
+
+  doc.items = taskList.map((t) => {
+    const meta = taskMeta(doc.subject, t.n) || {};
+    return { task: t._id, n: t.n, max: meta.max ?? 1 };
+  });
+  const nums = new Set(taskList.map((t) => t.n));
+  doc.fullExam = nums.size >= 26;
+  const a = await Attempt.create(doc);
+  recompute(a);
+  res.json(await present(req, a, 'owner'));
+}));
+
+r.get('/mine', wrap(async (req, res) => {
+  const q = req.user ? { user: req.user._id } : { guestKey: req.guestKey, user: null };
+  const items = await Attempt.find(q).sort({ updatedAt: -1 }).limit(Number(req.query.limit) || 50)
+    .select('title kind status primary secondary maxPrimary fullExam variant assignment startedAt finishedAt items.n items.correct items.checked');
+  res.json({ items });
+}));
+
+async function load(req, needOwner = true) {
+  if (!isId(req.params.id)) fail(404, 'Попытка не найдена');
+  const a = await Attempt.findById(req.params.id);
+  if (!a) fail(404, 'Попытка не найдена');
+  const role = await canView(req, a);
+  if (!role) fail(403, 'Нет доступа к этой попытке');
+  if (needOwner && role !== 'owner') fail(403, 'Изменять попытку может только ученик');
+  return { a, role };
+}
+const idx = (a, i) => { const it = a.items[Number(i)]; if (!it) fail(404, 'Задание не найдено'); return it; };
+
+r.get('/:id', wrap(async (req, res) => {
+  const { a, role } = await load(req, false);
+  res.json(await present(req, a, role));
+}));
+
+// Автосохранение ответа и пометок
+r.put('/:id/items/:i', wrap(async (req, res) => {
+  const { a } = await load(req);
+  if (a.status === 'finished') fail(400, 'Попытка уже завершена');
+  const it = idx(a, req.params.i);
+  if (it.checked && a.kind !== 'exam') return res.json({ ok: true, locked: true });
+  if (req.body.answer != null) it.answer = clampStr(req.body.answer, 20000);
+  if (req.body.state != null) {
+    const s = JSON.stringify(req.body.state);
+    if (s.length > 60000) fail(413, 'Слишком много пометок');
+    it.state = req.body.state;
+  }
+  a.markModified('items');
+  await a.save();
+  res.json({ ok: true });
+}));
+
+// Проверка одного задания (тренировки и работа над ошибками)
+r.post('/:id/items/:i/check', wrap(async (req, res) => {
+  const { a } = await load(req);
+  if (a.kind === 'exam') fail(400, 'В пробном варианте ответы проверяются после завершения');
+  const it = idx(a, req.params.i);
+  if (req.body.answer != null) it.answer = clampStr(req.body.answer, 20000);
+  if (req.body.state != null) it.state = req.body.state;
+  const task = await Task.findById(it.task).populate(TASK_POP);
+  if (!task) fail(404, 'Задание удалено');
+  if (!it.checked) {
+    scoreItem(it, task);
+    it.checked = true;
+    if ((task.answerType) !== 'essay') await recordResult(a.user, task, it.correct, it.answer);
+  }
+  recompute(a);
+  if (a.items.every((x) => x.checked)) { a.status = 'finished'; a.finishedAt = new Date(); }
+  a.markModified('items');
+  await a.save();
+  const streak = await touchStreak(a.user);
+  res.json({ item: { ...it.toObject(), task: publicTask(task, { reveal: true }) }, primary: a.primary, maxPrimary: a.maxPrimary, status: a.status, streak });
+}));
+
+// Самооценка/оценка сочинения по критериям
+r.put('/:id/items/:i/essay', wrap(async (req, res) => {
+  const { a, role } = await load(req, false);
+  const it = idx(a, req.params.i);
+  const crit = getSubject(a.subject)?.essayCriteria || [];
+  if (role === 'owner' && a.assignment) fail(403, 'Сочинение в работе учителя оценивает учитель');
+  const scores = {};
+  for (const [k, , max] of crit) scores[k] = Math.max(0, Math.min(max, Number(req.body.scores?.[k]) || 0));
+  it.essay = scores;
+  const task = await Task.findById(it.task);
+  scoreItem(it, task);
+  it.checked = true;
+  recompute(a);
+  a.markModified('items');
+  await a.save();
+  res.json({ item: it, primary: a.primary, secondary: a.secondary });
+}));
+
+// Подсказка (учитель видит, что ученик её открыл)
+r.post('/:id/items/:i/hint', wrap(async (req, res) => {
+  const { a } = await load(req);
+  if (a.settings?.allowHints === false) fail(403, 'Учитель отключил подсказки в этой работе');
+  const it = idx(a, req.params.i);
+  const task = await Task.findById(it.task).select('hints n');
+  const h = Number(req.body.index) || 0;
+  if (!task?.hints?.[h]) fail(404, 'Подсказки нет');
+  if (!it.hints.includes(h)) {
+    it.hints.push(h);
+    a.events.push({ type: 'hint', task: task._id, n: task.n, data: { index: h } });
+    a.markModified('items');
+    await a.save();
+  }
+  res.json({ hint: task.hints[h], index: h, opened: it.hints });
+}));
+
+// Открытие правила/теории во время решения
+r.post('/:id/items/:i/rule', wrap(async (req, res) => {
+  const { a } = await load(req);
+  if (a.settings?.allowRules === false && a.status === 'active') fail(403, 'Учитель отключил просмотр правил в этой работе');
+  const it = idx(a, req.params.i);
+  const key = clampStr(req.body.rule, 80);
+  if (a.status === 'active') {
+    if (!it.rules.includes(key)) it.rules.push(key);
+    a.events.push({ type: 'rule', task: it.task, n: it.n, data: { rule: key, word: clampStr(req.body.word, 80) } });
+    a.markModified('items');
+    await a.save();
+  }
+  res.json({ ok: true, rules: it.rules });
+}));
+
+r.post('/:id/finish', wrap(async (req, res) => {
+  const { a } = await load(req);
+  if (a.status !== 'finished') {
+    const tasks = await Task.find({ _id: { $in: a.items.map((x) => x.task) } });
+    const byId = Object.fromEntries(tasks.map((t) => [String(t._id), t]));
+    for (const it of a.items) {
+      const t = byId[String(it.task)];
+      if (!t || it.checked) continue;
+      scoreItem(it, t);
+      if (t.answerType !== 'essay') {
+        it.checked = true;
+        if (it.answer) await recordResult(a.user, t, it.correct, it.answer);
+      }
+    }
+    a.status = 'finished';
+    a.finishedAt = new Date();
+    recompute(a);
+    a.markModified('items');
+    await a.save();
+    await touchStreak(a.user);
+  }
+  res.json(await present(req, a, 'owner'));
+}));
+
+r.delete('/:id', requireAuth, wrap(async (req, res) => {
+  const { a } = await load(req);
+  if (a.assignment) fail(400, 'Работу учителя удалить нельзя');
+  await a.deleteOne();
+  res.json({ ok: true });
+}));
+
+export default r;

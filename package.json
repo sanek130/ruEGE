@@ -1,0 +1,30 @@
+{
+  "name": "ruege",
+  "version": "1.0.0",
+  "description": "Платформа подготовки к ЕГЭ: варианты от учителей, тренировки, теория, статистика",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "MEMORY_DB=1 node --watch server/index.js",
+    "seed": "node server/seed/run.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "dompurify": "^3.1.6",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "marked": "^14.1.2",
+    "mongoose": "^8.7.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.2"
+  }
+}
