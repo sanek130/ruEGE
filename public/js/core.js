@@ -177,7 +177,7 @@ export function promptDialog({ title, label, value = '', multiline = false, ok =
 // ---------- popover ----------
 let currentPop = null;
 export function closePopover() { if (currentPop) { currentPop.remove(); currentPop.cleanup?.(); currentPop = null; } }
-export function popover(anchor, content, { cls = '', at = null, onClose } = {}) {
+export function popover(anchor, content, { cls = '', at = null, onClose, keepOpenOn = null } = {}) {
   closePopover();
   const pop = h('div', { class: 'popover ' + cls, role: 'dialog' }, content);
   document.body.append(pop);
@@ -192,7 +192,12 @@ export function popover(anchor, content, { cls = '', at = null, onClose } = {}) 
     pop.style.top = top + window.scrollY + 'px';
   };
   place();
-  const onDown = (e) => { if (!pop.contains(e.target) && !(anchor && anchor.contains?.(e.target))) closePopover(); };
+  const onDown = (e) => {
+    if (pop.contains(e.target)) return;
+    if (keepOpenOn && (keepOpenOn === e.target || keepOpenOn.contains?.(e.target))) return;
+    if (anchor && anchor.contains?.(e.target)) return;
+    closePopover();
+  };
   const onKey = (e) => { if (e.key === 'Escape') closePopover(); };
   setTimeout(() => { document.addEventListener('mousedown', onDown); document.addEventListener('touchstart', onDown, { passive: true }); }, 0);
   document.addEventListener('keydown', onKey);

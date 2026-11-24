@@ -68,7 +68,8 @@ export function parseBody(body = '', opts = {}) {
   const gaps = {}; const slots = {};
   const lines = [];
   let w = 0, s = 0, g = 0, k = 0;
-  const defLetters = opts.letters && opts.letters.length ? opts.letters : ['а', 'о', 'е', 'и', 'я', 'у', 'ю'];
+  const normL = (arr) => arr.map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+  const defLetters = opts.letters && opts.letters.length ? normL(opts.letters) : ['а', 'о', 'е', 'и', 'я', 'у', 'ю'];
   const nnLetters = ['н', 'нн'];
   const joinOpts = opts.join && opts.join.length ? opts.join : ['слитно', 'раздельно', 'дефис'];
 
@@ -117,8 +118,10 @@ export function parseBody(body = '', opts = {}) {
           if (inner.isSlot) {
             addSlot({ label: inner.label, correct: inner.correct, rule: inner.rule, note: inner.note });
           } else {
-            const isJoin = inner.options.length && inner.options.every((o) => o in JOIN);
-            addGap({ kind: isJoin ? 'join' : (inner.options.includes('нн') && inner.options.every((o) => o === 'н' || o === 'нн')) ? 'nn' : 'letter', label: inner.label, options: inner.options.length ? inner.options : defLetters, correct: inner.correct, rule: inner.rule, note: inner.note });
+            const optsNorm = inner.options.map((o) => String(o).trim().toLowerCase());
+            const isJoin = optsNorm.length && optsNorm.every((o) => o in JOIN);
+            const isNn = optsNorm.some((o) => o === 'нн') && optsNorm.every((o) => o === 'н' || o === 'нн');
+            addGap({ kind: isJoin ? 'join' : isNn ? 'nn' : 'letter', label: inner.label, options: optsNorm.length ? optsNorm : defLetters, correct: inner.correct, rule: inner.rule, note: inner.note });
           }
           i = end;
           continue;
