@@ -34,6 +34,13 @@ export const GROUPS = [
 const BR = { 'c-main': ['[', ']'], 'c-part': ['[', ']'], 'c-sub': ['(', ')'], 'c-vvod': ['⟨', '⟩'], 'c-obr': ['⟨', '⟩'] };
 const GROUP_NAME = Object.fromEntries(GROUPS.map((g) => [g[0], g[1]]));
 const LETTERS_RU = 'АБВГДЕЖЗИК';
+// Клавиши для быстрого ввода буквы в пропуск (русская и английская раскладки)
+const KEY_TO_LETTER = { 'w':'ц','e':'у','r':'к','t':'е','y':'н','u':'г','i':'ш','o':'щ','p':'з','[':'х',']':'ъ',"'":'э','a':'ф','s':'ы','d':'в','f':'а','g':'п','h':'р','j':'о','k':'л','l':'д',';':'ж','z':'я','x':'ч','c':'с','v':'м','b':'и','n':'т','m':'ь',',':'б','.':'ю' };
+function keyToLetter(key) {
+  const k = String(key).toLowerCase();
+  if (/[а-яё]/.test(k)) return k === 'ё' ? 'е' : k;
+  return KEY_TO_LETTER[k] || null;
+}
 
 export function emptyState() {
   return { gaps: {}, words: {}, spaces: {}, slots: {}, rows: [], nums: [], links: {}, groups: [], answer: '', answerManual: false, essay: '' };
@@ -338,12 +345,11 @@ export function createTaskView(o) {
     el.append(h('span.gap-val', gapDisplay(gp, v)));
     if (reveal && verdict && verdict !== 'ok' && gp.correct != null) el.append(h('span.gap-correct', gp.kind === 'join' ? Object.keys(JOIN).find((k) => JOIN[k] === gp.correct) || '' : (gp.correct === '' ? '∅' : gp.correct)));
     if (!readonly) {
-      el.addEventListener('click', (e) => { e.stopPropagation(); openGapMenu(gp, el); });
+      el.addEventListener('click', (e) => { e.stopPropagation(); onGapClick(gp, el); });
       el.addEventListener('keydown', (e) => {
-        if (e.key.length === 1 && /[а-яёa-z]/i.test(e.key) && gp.kind === 'letter') {
-          const ch = e.key.toLowerCase();
-          const ok = gp.free || gp.options.includes(ch);
-          if (ok) { e.preventDefault(); setGap(gp, ch, true); }
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const ch = keyToLetter(e.key);
+          if (ch && (gp.free || gp.options.map(String).includes(ch))) { e.preventDefault(); setGap(gp, ch, true); }
         } else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); setGap(gp, null, false); }
       });
     }
@@ -357,18 +363,25 @@ export function createTaskView(o) {
     requestAnimationFrame(() => root.querySelector(`[data-gid="${next || gp.id}"]`)?.focus());
   }
   function openGapMenu(gp, anchor) {
-    const opts = gp.kind === 'join' ? Object.keys(JOIN) : gp.options;
+    const opts = gp.kind === 'join' ? Object.keys(JOIN) : gp.options.map(String);
     const cur = state.gaps[gp.id];
     const content = h('div.gap-menu',
       h('div.pop-title', gp.kind === 'join' ? 'Как пишется?' : gp.kind === 'nn' ? 'Н или НН?' : 'Какая буква?'),
       h('div.gap-opts', opts.map((op) => {
         const val = gp.kind === 'join' ? JOIN[op] : op;
-        return h('button', { type: 'button', class: 'chip chip-lg' + (cur === val ? ' on' : ''), onclick: () => setGap(gp, val, true) }, op === '_' ? 'ничего' : op);
+        return h('button', { type: 'button', class: 'chip chip-lg' + (cur === val ? ' on' : ''), onmousedown: (e) => e.preventDefault(), onclick: () => setGap(gp, val, true) }, op === '_' ? 'ничего' : op);
       })),
-      gp.free ? h('input.input.input-sm', { placeholder: 'Другая буква', maxlength: 3, onkeydown: (e) => { if (e.key === 'Enter' && e.target.value.trim()) setGap(gp, e.target.value.trim().toLowerCase(), true); } }) : null,
+      gp.free ? h('input.input.input-sm', { placeholder: 'Или наберите букву', maxlength: 3, onkeydown: (e) => { if (e.key === 'Enter' && e.target.value.trim()) setGap(gp, keyToLetter(e.target.value.trim()) || e.target.value.trim().toLowerCase(), true); } }) : null,
       cur != null ? h('button.link-btn', { type: 'button', onclick: () => setGap(gp, null, false) }, 'Очистить') : null,
     );
-    popover(anchor, content, { cls: 'pop-gap' });
+    popover(anchor, content, { cls: 'pop-gap', keepOpenOn: anchor });
+  }
+  // Клик по пропуску: если вариант только один — вставляем сразу, без меню.
+  function onGapClick(gp, el) {
+    closePopover();
+    const opts = gp.kind === 'join' ? Object.keys(JOIN) : gp.options.map(String);
+    if (gp.kind === 'letter' && opts.length === 1) { setGap(gp, opts[0], true); return; }
+    openGapMenu(gp, el);
   }
 
   function renderSlot(sl) {
