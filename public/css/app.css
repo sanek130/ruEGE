@@ -10,17 +10,17 @@
   --text: #e8e8ea;
   --text-2: #b6b7bd;
   --text-3: #8b8c94;
-  --accent: #97a4b6; /* минимальный холодный акцент */
-  --accent-2: #c2cae0;
-  --accent-ink: #14151a;
-  --accent-soft: rgba(151, 164, 182, 0.12);
-  --ok: #9bb9ae;
-  --ok-soft: rgba(155, 185, 174, 0.13);
+  --accent: #a6b298; /* приглушённый шалфей (как в стиле ruEGE) */
+  --accent-2: #c0c9b7;
+  --accent-ink: #24251f;
+  --accent-soft: rgba(166, 178, 152, 0.13);
+  --ok: #a6b298;
+  --ok-soft: rgba(166, 178, 152, 0.13);
   --bad: #cf9c9c;
   --bad-soft: rgba(207, 156, 156, 0.14);
   --warn: #cdb98d;
   --warn-soft: rgba(205, 185, 141, 0.15);
-  --info: #8a9fb0;
+  --info: #8a9fb0; /* нейтральный холодный инфо-тон, не зелёный */
   --hl-y: rgba(212, 189, 118, 0.32);
   --hl-g: rgba(166, 178, 152, 0.32);
   --hl-b: rgba(143, 176, 173, 0.32);
@@ -31,8 +31,8 @@
   --sidebar-muted: #aaa89c;
   --sidebar-line: #393a33;
   --sidebar-active: #34392f;
-  --sidebar-accent: #b8c2ad;
-  --ink-deep: #c9d3bd;
+  --sidebar-accent: #a6b298;
+  --ink-deep: #c6cfc0;
   --shadow: 0 10px 30px rgba(15, 16, 12, 0.4);
   --shadow-sm: 0 2px 8px rgba(15, 16, 12, 0.3);
   color-scheme: dark;
