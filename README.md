@@ -74,6 +74,36 @@ npm run dev          # встроенная MongoDB в памяти + демо-�
 
 Если в пропуске указан ответ, разбор собирается автоматически: верная буква, правило со ссылкой на теорию, пояснение.
 
+## Импорт заданий и теории из JSON
+
+```bash
+MONGODB_URI="mongodb://127.0.0.1:27017/ruege" node server/seed/import.js data.json          # добавить недостающее
+MONGODB_URI="..." node server/seed/import.js data.json --update                              # перезаписать существующее
+```
+
+Формат `data.json` (все секции необязательные):
+
+```json
+{
+  "passages": [ { "seedKey": "p-moy-tekst", "title": "Мой текст", "body": "(1)Первое предложение..." } ],
+  "tasks": [ {
+    "seedKey": "t4-9", "n": 4, "type": "mix", "difficulty": 1,
+    "instruction": "...", "body": "1) звонИт\n2) тортЫ",
+    "answer": "135", "answerType": "digits",
+    "explanation": "...", "hints": ["..."], "rules": ["udarenie-glag"],
+    "passage": "p-moy-tekst",
+    "matching": { "leftTitle": "", "rightTitle": "", "left": ["А) ..."], "right": ["1) ..."] },
+    "visibility": "public"
+  } ],
+  "theory": [ { "slug": "moya-statya", "title": "Моя статья", "n": [4], "summary": "...", "body": "## Markdown" } ]
+}
+```
+
+- Дубликаты определяются по `seedKey` (тексты/задания) и `slug` (теория); без `--update` существующие записи пропускаются.
+- Поля задания совпадают с редактором учителя: `n` (1–27), `answerType`: `digits|sequence|word|essay`, `passage` — `seedKey` текста из этого же файла или ObjectId.
+- Тело теории и `explanation` — Markdown. Разметка `body` задания — та же, что в редакторе (см. таблицу выше).
+- Импорт идёт в реальную базу (`MONGODB_URI`); с `MEMORY_DB` он не работает.
+
 ## Новый предмет
 
 1. Описать предмет в `shared/subjects/<slug>.js` (номера, баллы, типы, шкала перевода) и зарегистрировать в `shared/subjects/index.js`.
