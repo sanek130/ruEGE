@@ -15,6 +15,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { taskMeta } from '../../shared/subjects/index.js';
+import { publicTask, userBrief } from './present.js';
+
+const SLUG_RX = /^[a-z0-9-]+$/i;
+const isSlugId = (v) => typeof v === 'string' && SLUG_RX.test(v) && !/^[0-9a-f]{24}$/i.test(v);
 
 export const isContentId = (v) => typeof v === 'string' && /^[a-z0-9-]+$/i.test(v) && !/^[0-9a-f]{24}$/i.test(v);
 
@@ -165,6 +169,165 @@ export async function pickMixedTasks(filter, count) {
   const all = [...pool, ...mine];
   for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
   return all.slice(0, count);
+}
+
+// ===== единый доступ «контент (GitHub) + задания учителей (БД)» =====
+// Все маршруты обращаются только через эти функции: сначала память/кэш контента, в БД — только id учителей.
+
+const oidSet = (ids) => new Set((ids || []).filter((x) => x && !isContentId(String(x))).map((x) => String(typeof x === 'object' ? (x._id || x) : x)));
+
+async function dbTasksByIds(ids, { populate } = {}) {
+  const oids = [...oidSet(ids)];
+  if (!oids.length) return {};
+  const { Task } = await import('../models/index.js');
+  const docs = await Task.find({ _id: { $in: oids } }).populate(populate || undefined);
+  return Object.fromEntries(docs.map((t) => [String(t._id), t]));
+}
+
+// refs: массив (seedKey | ObjectId | {_id}) -> массив заданий в исходном порядке (пропуская несуществующие)
+export async function getTasksByIds(refs, { populate } = {}) {
+  const c = await getContent();
+  const db = await dbTasksByIds(refs, { populate });
+  const out = [];
+  for (const r of refs || []) {
+    const key = typeof r === 'object' && r !== null ? String(r._id || '') : String(r ?? '');
+    if (!key) continue;
+    out.push(isContentId(key) ? c.byKey[key] : db[key] || null);
+  }
+  return out.filter(Boolean);
+}
+
+// Один документ задания по seedKey (контент) или ObjectId (задача учителя)
+export async function getTaskById(id, { populate } = {}) {
+  if (id == null) return null;
+  const key = typeof id === 'object' ? String(id._id || '') : String(id);
+  if (!key) return null;
+  if (isContentId(key)) return findContentTask(key);
+  const db = await dbTasksByIds([key], { populate });
+  return db[key] || null;
+}
+
+// Ссылка на текст задания (passage может быть строкой-seedKey из контента или ObjectId/документом из БД)
+async function passageRefOf(t) {
+  if (!t.passage) return null;
+  if (typeof t.passage === 'object') return t.passage;
+  const key = String(t.passage);
+  if (isSlugId(key)) { const c = await getContent(); return c.passageByKey[key] || null; }
+  const { Passage } = await import('../models/index.js');
+  return Passage.findById(key).lean().catch(() => null);
+}
+
+// Публичное представление задания (тот же формат, что отдаёт /api/tasks) с учётом прав доступа
+export async function presentTask(t, { user, reveal = false, full = false } = {}) {
+  if (!t) return null;
+  const isMine = !!user && (isAdminUser(user) || (!!t.author && String(t.author?._id || t.author) === String(user._id)));
+  const passage = await passageRefOf(t);
+  return publicTask({ ...t, passage }, { reveal: reveal || isMine, full: full || isMine });
+}
+
+function isAdminUser(u) { return u && (u.role === 'admin' || u.admin); }
+
+// Список заданий по фильтру (n/type/difficulty/q/visibility) — контент + БД
+export async function listTasks(filter = {}, { user, limit = 40, page = 0 } = {}) {
+  const c = await getContent();
+  const rx = filter.q ? new RegExp(String(filter.q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') : null;
+  const okStr = (v, want) => !want || String(v || '') === String(want);
+  const contentOk = (t) => ((t.subject || 'russian') === (filter.subject || 'russian'))
+    && (!filter.n || t.n === Number(filter.n)) && okStr(t.type, filter.type)
+    && (!filter.difficulty || t.difficulty === Number(filter.difficulty))
+    && (!rx || rx.test(`${t.instruction || ''} ${t.body || ''}`));
+  let mine = [];
+  if (filter.mine && user) {
+    const { Task } = await import('../models/index.js');
+    const q = { author: user._id };
+    if (filter.n) q.n = Number(filter.n);
+    if (filter.type) q.type = String(filter.type);
+    mine = await Task.find(q).sort({ n: 1, createdAt: -1 }).limit(200).populate('author', 'name role').populate('passage', 'title');
+  } else {
+    const { Task } = await import('../models/index.js');
+    const q = { subject: filter.subject || 'russian', visibility: 'public' };
+    if (filter.n) q.n = Number(filter.n);
+    if (filter.type) q.type = String(filter.type);
+    if (filter.difficulty) q.difficulty = Number(filter.difficulty);
+    if (rx) q.$or = [{ body: rx }, { instruction: rx }];
+    mine = await Task.find(q).sort({ n: 1, difficulty: 1, createdAt: -1 }).limit(500).populate('author', 'name role').populate('passage', 'title');
+  }
+  const pool = [...c.tasks.filter(contentOk), ...mine];
+  const total = pool.length;
+  const items = pool.slice(page * limit, page * limit + limit);
+  return { total, items };
+}
+
+// Счётчики для страницы тренировок (контент + публичные задания учителей)
+export async function countsForTraining(subject = 'russian') {
+  const rows = await taskCounts(subject);
+  return rows;
+}
+
+// Случайные задания для тренировки по фильтру
+export async function randomTasks(filter, count) {
+  return pickMixedTasks(filter, count);
+}
+
+// Тексты для редактора учителя: контент (read-only) + свои тексты из БД
+export async function listPassages(user) {
+  const c = await getContent();
+  const fromContent = c.passages.map((p) => ({ _id: p._id, title: p.title, source: p.source, content: true }));
+  let mine = [];
+  if (user) {
+    const { Passage } = await import('../models/index.js');
+    mine = await Passage.find({ author: user._id }).sort({ createdAt: -1 }).limit(200).select('title source createdAt').lean();
+  }
+  return [...fromContent, ...mine];
+}
+
+// ===== теория: общая — из контента на GitHub, свои статьи учителей — из БД =====
+
+const thBrief = (t) => ({
+  _id: t._id || t.slug, slug: t.slug, title: t.title, n: t.n || [], summary: t.summary || '',
+  official: !!t.official, visibility: t.visibility || 'public', author: t.author || null,
+  forkedFrom: t.forkedFrom, updatedAt: t.updatedAt,
+});
+
+export async function listTheory(query = {}, user = null) {
+  const c = await getContent();
+  const subject = query.subject || 'russian';
+  const official = c.theory
+    .filter((t) => !query.n || (t.n || []).includes(Number(query.n)))
+    .map((t) => thBrief({ ...t, official: true, visibility: 'public' }));
+  const { Theory } = await import('../models/index.js');
+  const or = [{ visibility: 'public' }];
+  if (user) or.push({ author: user._id });
+  const q = { subject, $or: or };
+  if (query.n) q.n = Number(query.n);
+  const dbItems = await Theory.find(q).sort({ n: 1, title: 1 }).populate('author', 'name role').select('-body');
+  const mine = dbItems.map((t) => thBrief({
+    ...t.toObject(), author: userBrief(t.author),
+  }));
+  return [...official, ...mine];
+}
+
+
+export async function findTheoryBySlug(slug, user = null) {
+  const c = await getContent();
+  const ct = c.theory.find((t) => t.slug === String(slug));
+  if (ct) {
+    const { Theory } = await import('../models/index.js');
+    const versions = await Theory.find({ forkedFrom: ct.slug, visibility: 'public' }).populate('author', 'name').select('slug title author visibility');
+    const mine = user ? await Theory.find({ forkedFrom: ct.slug, author: user._id }).populate('author', 'name').select('slug title author visibility') : [];
+    return {
+      theory: { ...thBrief(ct), body: ct.body, canEdit: false },
+      versions: [...versions, ...mine].map((v) => thBrief({ ...v.toObject(), author: userBrief(v.author) })),
+    };
+  }
+  const { Theory } = await import('../models/index.js');
+  const t = await Theory.findOne({ slug: String(slug) }).populate('author', 'name role');
+  if (!t) return null;
+  const isAdmin = user && user.role === 'admin';
+  const isMine = !!user && String(t.author?._id || t.author) === String(user._id);
+  if (t.visibility === 'private' && !isMine && !isAdmin) throw Object.assign(new Error('Это приватная статья'), { status: 403 });
+  const versions = await Theory.find({ forkedFrom: t.slug, $or: [{ visibility: 'public' }, ...(user ? [{ author: user._id }] : [])] }).populate('author', 'name').select('slug title author visibility');
+  return { theory: { ...thBrief({ ...t.toObject(), author: userBrief(t.author) }), body: t.body, canEdit: !!(isMine || isAdmin) }, versions: versions.map((v) => thBrief({ ...v.toObject(), author: userBrief(v.author) })) };
 }
 
 export async function taskCounts(subject = 'russian') {
