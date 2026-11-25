@@ -14,39 +14,9 @@ const UserSchema = new Schema({
   lastSeen: Date,
 }, opts);
 
-const TaskSchema = new Schema({
-  subject: { type: String, default: 'russian', index: true },
-  n: { type: Number, required: true, index: true },
-  type: { type: String, default: '' },
-  difficulty: { type: Number, default: 1, min: 1, max: 3 },
-  instruction: { type: String, default: '' },
-  body: { type: String, default: '' },
-  passage: ref('Passage'),
-  matching: {
-    leftTitle: String, rightTitle: String,
-    left: [String], right: [String],
-  },
-  answer: { type: String, default: '' },
-  answerType: { type: String, enum: ['digits', 'sequence', 'word', 'essay'], default: 'digits' },
-  hints: [String],
-  explanation: { type: String, default: '' },
-  rules: [String],
-  author: ref('User'),
-  visibility: { type: String, enum: VIS, default: 'public' },
-  source: { type: String, default: '' },
-  seedKey: { type: String, index: true, sparse: true },
-  stats: { attempts: { type: Number, default: 0 }, correct: { type: Number, default: 0 } },
-}, opts);
-TaskSchema.index({ subject: 1, n: 1, visibility: 1, difficulty: 1 });
-
-const PassageSchema = new Schema({
-  subject: { type: String, default: 'russian' },
-  title: { type: String, default: '' },
-  body: { type: String, required: true },
-  source: { type: String, default: '' },
-  author: ref('User'),
-  seedKey: String,
-}, opts);
+// Задания, тексты и варианты ruEGE (official) больше не хранятся в базе:
+// они лежат в репозитории GitHub (папка content/) и отдаются через server/lib/content.js.
+// В VariantSchema остаются только ссылки на id заданий; для вариантов из контента id — строки вида 't4-1'.
 
 const VariantSchema = new Schema({
   subject: { type: String, default: 'russian', index: true },
@@ -55,7 +25,7 @@ const VariantSchema = new Schema({
   kind: { type: String, enum: ['exam', 'training'], default: 'exam' },
   n: Number, // для тренировок по одному номеру
   difficulty: Number,
-  tasks: [ref('Task')],
+  tasks: [{ type: Schema.Types.Mixed }], // ObjectId (свои задания) или seedKey строка (контент с GitHub)
   author: ref('User'),
   visibility: { type: String, enum: VIS, default: 'public' },
   official: { type: Boolean, default: false },
@@ -71,7 +41,7 @@ const VariantSchema = new Schema({
 }, opts);
 
 const AttemptItemSchema = new Schema({
-  task: ref('Task'),
+  task: { type: Schema.Types.Mixed }, // ObjectId своей задачи или seedKey задания из контента GitHub
   n: Number,
   answer: { type: String, default: '' },
   state: { type: Schema.Types.Mixed, default: {} },
@@ -93,7 +63,7 @@ const AttemptSchema = new Schema({
   kind: { type: String, enum: ['exam', 'training', 'mistakes'], default: 'exam' },
   title: String,
   items: [AttemptItemSchema],
-  events: [{ type: { type: String }, task: ref('Task'), n: Number, data: Schema.Types.Mixed, at: { type: Date, default: Date.now } }],
+  events: [{ type: { type: String }, task: Schema.Types.Mixed, n: Number, data: Schema.Types.Mixed, at: { type: Date, default: Date.now } }],
   status: { type: String, enum: ['active', 'finished'], default: 'active', index: true },
   primary: { type: Number, default: 0 },
   secondary: { type: Number, default: 0 },
@@ -132,7 +102,7 @@ const AssignmentSchema = new Schema({
 
 const MistakeSchema = new Schema({
   user: ref('User'),
-  task: ref('Task'),
+  task: { type: Schema.Types.Mixed }, // ObjectId или seedKey задания из контента
   n: Number,
   wrongCount: { type: Number, default: 1 },
   streak: { type: Number, default: 0 },
@@ -141,6 +111,8 @@ const MistakeSchema = new Schema({
 }, opts);
 MistakeSchema.index({ user: 1, task: 1 }, { unique: true });
 
+// Теория ruEGE хранится в репозитории GitHub (content/theory.js). В базе — только
+// авторские статьи учителей (наследие прежней версии; общая теория больше не пишется в БД).
 const TheorySchema = new Schema({
   subject: { type: String, default: 'russian' },
   slug: { type: String, required: true, unique: true },
@@ -150,13 +122,13 @@ const TheorySchema = new Schema({
   body: { type: String, default: '' },
   author: ref('User'),
   visibility: { type: String, enum: VIS, default: 'public' },
-  official: { type: Boolean, default: false },
+  official: { type: Boolean, default: false }, // всегда false: официальная теория теперь в content/
   forkedFrom: String,
 }, opts);
 
 const ReportSchema = new Schema({
   kind: { type: String, enum: ['task', 'theory', 'other'], default: 'task' },
-  task: ref('Task'),
+  task: { type: Schema.Types.Mixed }, // ObjectId или seedKey
   theory: String,
   user: ref('User'),
   recipient: ref('User'),
@@ -190,8 +162,7 @@ const ProjectSchema = new Schema({
 const SettingSchema = new Schema({ key: { type: String, unique: true }, value: Schema.Types.Mixed }, opts);
 
 export const User = model('User', UserSchema);
-export const Task = model('Task', TaskSchema);
-export const Passage = model('Passage', PassageSchema);
+// Task и Passage удалены из БД — см. server/lib/content.js (данные на GitHub)
 export const Variant = model('Variant', VariantSchema);
 export const Attempt = model('Attempt', AttemptSchema);
 export const Klass = model('Class', ClassSchema);
