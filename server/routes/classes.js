@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { Klass, Assignment, Variant, Attempt, User, isId } from '../models/index.js';
+import { Klass, Assignment, Attempt, User, Variant, isId } from '../models/index.js';
 import { requireAuth, requireTeacher, isAdmin } from '../lib/auth.js';
 import { buildResults } from '../lib/results.js';
 import { wrap, fail, clampStr, makeCode } from '../lib/util.js';
+import { findVariantAny, getVariantsByIds, variantTaskRefs } from '../lib/catalog.js';
 
 const r = Router();
 r.use(requireAuth);
@@ -37,11 +38,19 @@ r.post('/join', wrap(async (req, res) => {
   res.json({ class: { _id: k._id, name: k.name } });
 }));
 
+// Подставляет variant (каталог или БД) в объекты assignment
+async function attachVariants(list) {
+  const map = await getVariantsByIds(list.map((a) => a.variant).filter(Boolean));
+  for (const a of list) if (a.variant) a.variant = map.get(String(a.variant)) || null;
+  return list;
+}
+
 // Мои работы (ученик — все работы из моих классов, учитель — выданные мной)
 r.get('/assignments/mine', wrap(async (req, res) => {
   const myClasses = await Klass.find({ students: req.user._id }).select('_id name');
   const ids = myClasses.map((k) => k._id);
-  const list = await Assignment.find({ class: { $in: ids } }).sort({ createdAt: -1 }).populate('variant', 'title kind tasks').populate('class', 'name').populate('teacher', 'name');
+  const list = await Assignment.find({ class: { $in: ids } }).sort({ createdAt: -1 }).populate('class', 'name').populate('teacher', 'name').lean();
+  await attachVariants(list);
   const atts = await Attempt.find({ user: req.user._id, assignment: { $in: list.map((a) => a._id) } }).select('assignment status primary maxPrimary secondary fullExam');
   const st = {};
   for (const a of atts) {
@@ -49,8 +58,9 @@ r.get('/assignments/mine', wrap(async (req, res) => {
     if (!st[k] || (a.status === 'finished' && (st[k].status !== 'finished' || a.primary > st[k].primary))) st[k] = a;
   }
   const teaching = isAdmin(req.user) || req.user.role === 'teacher'
-    ? await Assignment.find({ teacher: req.user._id }).sort({ createdAt: -1 }).limit(50).populate('variant', 'title kind tasks').populate('class', 'name')
+    ? await Assignment.find({ teacher: req.user._id }).sort({ createdAt: -1 }).limit(50).populate('class', 'name').lean()
     : [];
+  await attachVariants(teaching);
   const fmt = (as) => ({ _id: as._id, title: as.title || as.variant?.title, kind: as.variant?.kind, tasks: as.variant?.tasks?.length || 0, class: as.class?.name, classId: as.class?._id, teacher: as.teacher?.name, deadline: as.deadline, settings: as.settings, createdAt: as.createdAt });
   res.json({
     assigned: list.map((as) => ({ ...fmt(as), my: st[String(as._id)] ? { status: st[String(as._id)].status, primary: st[String(as._id)].primary, maxPrimary: st[String(as._id)].maxPrimary, secondary: st[String(as._id)].secondary, fullExam: st[String(as._id)].fullExam } : null })),
@@ -60,8 +70,9 @@ r.get('/assignments/mine', wrap(async (req, res) => {
 
 r.get('/assignments/:id', wrap(async (req, res) => {
   if (!isId(req.params.id)) fail(404, 'Работа не найдена');
-  const as = await Assignment.findById(req.params.id).populate('variant', 'title kind tasks description settings').populate('class').populate('teacher', 'name');
+  const as = await Assignment.findById(req.params.id).populate('class').populate('teacher', 'name').lean();
   if (!as) fail(404, 'Работа не найдена');
+  await attachVariants([as]);
   const teacher = isClassTeacher(req.user, as.class);
   if (!teacher && !isMember(req.user, as.class)) fail(403, 'Вы не состоите в этом классе');
   const mine = await Attempt.find({ user: req.user._id, assignment: as._id }).sort({ createdAt: -1 }).select('status primary maxPrimary secondary fullExam startedAt finishedAt');
@@ -69,17 +80,22 @@ r.get('/assignments/:id', wrap(async (req, res) => {
 }));
 
 r.get('/assignments/:id/results', wrap(async (req, res) => {
-  const as = await Assignment.findById(req.params.id).populate({ path: 'variant', populate: { path: 'tasks', select: 'n' } }).populate({ path: 'class', populate: { path: 'students', select: 'name email' } });
+  const as = await Assignment.findById(req.params.id).populate({ path: 'class', populate: { path: 'students', select: 'name email' } }).lean();
   if (!as) fail(404, 'Работа не найдена');
+  const v = as.variant ? await findVariantAny(as.variant) : null;
+  if (!v) fail(404, 'Вариант не найден');
   const teacher = isClassTeacher(req.user, as.class);
   if (!teacher) {
     if (!isMember(req.user, as.class)) fail(403, 'Нет доступа');
     if (as.settings.showTable === 'none') fail(403, 'Учитель скрыл таблицу результатов');
   }
   const mode = teacher || as.settings.showTable === 'full' ? 'full' : 'scores';
-  const data = await buildResults({ filter: { assignment: as._id }, variant: as.variant, students: as.class.students, viewer: req.user, anonymize: !teacher && as.settings.anonymize, mode });
+  let vTasks;
+  if (v.seedKey) vTasks = await variantTaskRefs(v);
+  else vTasks = (await Variant.findById(v._id).populate('tasks', 'n').lean())?.tasks || [];
+  const data = await buildResults({ filter: { assignment: as._id }, variant: { ...v, tasks: vTasks }, students: as.class.students, viewer: req.user, anonymize: !teacher && as.settings.anonymize, mode });
   if (!teacher) data.rows.forEach((row) => { if (!row.self) delete row.attempt; });
-  res.json({ title: as.title || as.variant.title, className: as.class.name, deadline: as.deadline, canManage: teacher, mode, ...data });
+  res.json({ title: as.title || v.title, className: as.class.name, deadline: as.deadline, canManage: teacher, mode, ...data });
 }));
 
 r.delete('/assignments/:id', requireTeacher, wrap(async (req, res) => {
@@ -96,7 +112,8 @@ r.get('/:id', wrap(async (req, res) => {
   if (!k) fail(404, 'Класс не найден');
   const teacher = isClassTeacher(req.user, k);
   if (!teacher && !isMember(req.user, k)) fail(403, 'Вы не состоите в этом классе');
-  const assignments = await Assignment.find({ class: k._id }).sort({ createdAt: -1 }).populate('variant', 'title kind tasks');
+  const assignments = await Assignment.find({ class: k._id }).sort({ createdAt: -1 }).lean();
+  await attachVariants(assignments);
   let students = [];
   if (teacher) {
     const ids = k.students.map((s) => s._id);
@@ -150,9 +167,10 @@ r.delete('/:id/students/:uid', requireTeacher, wrap(async (req, res) => {
 r.post('/:id/assignments', requireTeacher, wrap(async (req, res) => {
   const k = await Klass.findById(req.params.id);
   if (!k || !isClassTeacher(req.user, k)) fail(404, 'Класс не найден');
-  const v = await Variant.findById(req.body.variant);
+  const v = await findVariantAny(req.body.variant);
   if (!v) fail(404, 'Вариант не найден');
-  if (v.visibility === 'private' && String(v.author) !== String(req.user._id) && !isAdmin(req.user)) fail(403, 'Нельзя выдать чужой приватный вариант');
+  const vAuthor = v.author?._id || v.author;
+  if (v.visibility === 'private' && String(vAuthor) !== String(req.user._id) && !isAdmin(req.user)) fail(403, 'Нельзя выдать чужой приватный вариант');
   const s = req.body.settings || {};
   const as = await Assignment.create({
     class: k._id, variant: v._id, teacher: req.user._id, title: clampStr(req.body.title, 200) || v.title,

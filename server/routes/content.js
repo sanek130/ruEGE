@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { News, Project, Setting, Ticket, Report, Task, User } from '../models/index.js';
+import { catalogTasks, findTaskAny, getTasksByIds } from '../lib/catalog.js';
 import { requireAuth, requireAdmin, isAdmin, isTeacher } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
 import { wrap, fail, clampStr } from '../lib/util.js';
@@ -85,8 +86,8 @@ r.post('/reports', wrap(async (req, res) => {
   if (message.length < 3) fail(400, 'Опишите ошибку');
   let recipient;
   if (req.body.task) {
-    const t = await Task.findById(req.body.task).select('author');
-    recipient = t?.author;
+    const t = await findTaskAny(req.body.task);
+    recipient = t?.author?._id || t?.author || undefined;
   }
   const rep = await Report.create({ kind: req.body.task ? 'task' : (req.body.theory ? 'theory' : 'other'), task: req.body.task || undefined, theory: req.body.theory, user: req.user?._id, recipient, message });
   res.json({ report: rep });
@@ -94,7 +95,9 @@ r.post('/reports', wrap(async (req, res) => {
 r.get('/reports', requireAuth, wrap(async (req, res) => {
   if (!isTeacher(req.user)) return res.json({ items: [] });
   const q = isAdmin(req.user) && req.query.all ? {} : { recipient: req.user._id };
-  const items = await Report.find(q).sort({ status: 1, createdAt: -1 }).limit(200).populate('user', 'name email').populate('task', 'n instruction');
+  const items = await Report.find(q).sort({ status: 1, createdAt: -1 }).limit(200).populate('user', 'name email').lean();
+  const tmap = await getTasksByIds(items.map((x) => x.task).filter(Boolean));
+  for (const x of items) if (x.task) { const t = tmap.get(String(x.task)); x.task = t ? { _id: t._id, n: t.n, instruction: t.instruction } : null; }
   res.json({ items });
 }));
 r.patch('/reports/:id', requireAuth, wrap(async (req, res) => {
@@ -119,11 +122,11 @@ r.patch('/admin/users/:id', requireAdmin, wrap(async (req, res) => {
   res.json({ user: u });
 }));
 r.get('/admin/overview', requireAdmin, wrap(async (req, res) => {
-  const [users, teachers, tasks, tickets, reports] = await Promise.all([
-    User.countDocuments(), User.countDocuments({ role: { $in: ['teacher', 'admin'] } }), Task.countDocuments(),
+  const [users, teachers, tickets, reports] = await Promise.all([
+    User.countDocuments(), User.countDocuments({ role: { $in: ['teacher', 'admin'] } }),
     Ticket.countDocuments({ status: 'open' }), Report.countDocuments({ status: 'open' }),
   ]);
-  res.json({ users, teachers, tasks, tickets, reports });
+  res.json({ users, teachers, tasks: catalogTasks.length + await Task.countDocuments(), tickets, reports });
 }));
 
 export default r;

@@ -1,0 +1,251 @@
+// Каталог контента из репозитория (server/seed/*.js).
+// Официальные задания, варианты, теория и тексты не хранятся в MongoDB —
+// загружаются в память при старте. Их _id детерминированы из seedKey,
+// поэтому ссылки в попытках, ошибках и работах учителя стабильны между деплоями.
+// Пользовательский контент учителей по-прежнему лежит в БД — хелперы ниже
+// объединяют оба источника.
+
+import crypto from 'node:crypto';
+import mongoose from 'mongoose';
+import { passages as seedPassages, tasks as seedTasks, variants as seedVariants } from '../seed/fipi-data.js';
+import { theory as seedTheoryRu } from '../seed/theory.js';
+import { theory as seedTheoryFipi } from '../seed/fipi-theory.js';
+const seedTheory = [...seedTheoryRu, ...seedTheoryFipi];
+import { Task, Passage, Variant, Theory, Attempt, TaskStat, isId } from '../models/index.js';
+
+const { Types } = mongoose;
+const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const BASE = Date.UTC(2020, 0, 1);
+const at = (i) => new Date(BASE + i * 60000);
+
+// Детерминированный ObjectId из строкового ключа (24 hex-символа)
+export const seedOid = (key) => new Types.ObjectId(crypto.createHash('md5').update(`ruege:${key}`).digest('hex').slice(0, 24));
+const codeFromSeed = (key) => {
+  const h = crypto.createHash('md5').update(`ruege-code:${key}`).digest();
+  return Array.from({ length: 6 }, (_, i) => ALPH[h[i] % ALPH.length]).join('');
+};
+
+// ===== сборка каталога =====
+const passageBySeed = new Map();
+export const catalogPassages = seedPassages.map((p, i) => {
+  const o = {
+    _id: seedOid(p.seedKey), subject: p.subject || 'russian', title: p.title || '', body: p.body,
+    source: p.source || '', seedKey: p.seedKey, official: true, author: null,
+    createdAt: at(i), updatedAt: at(i),
+  };
+  passageBySeed.set(p.seedKey, o);
+  return o;
+});
+const passageById = new Map(catalogPassages.map((p) => [String(p._id), p]));
+
+const taskBySeed = new Map();
+export const catalogTasks = seedTasks.map((t, i) => {
+  const o = {
+    _id: seedOid(t.seedKey), subject: t.subject || 'russian', n: t.n, type: t.type || '',
+    difficulty: t.difficulty || 1, instruction: t.instruction || '', body: t.body || '',
+    passage: t.passage ? (passageBySeed.get(t.passage) || null) : null,
+    matching: t.matching && t.matching.left?.length ? t.matching : undefined,
+    answer: t.answer ?? '', answerType: t.answerType || 'digits',
+    year: t.year || (t.source?.match(/(\d{4})/) ? Number(t.source.match(/(\d{4})/)[1]) : undefined),
+    hints: t.hints || [], explanation: t.explanation || '', rules: t.rules || [],
+    author: null, visibility: 'public', official: true, source: t.source || 'ruEGE',
+    seedKey: t.seedKey, stats: { attempts: 0, correct: 0 },
+    createdAt: at(i), updatedAt: at(i),
+  };
+  taskBySeed.set(t.seedKey, o);
+  return o;
+});
+const taskById = new Map(catalogTasks.map((t) => [String(t._id), t]));
+
+export const catalogVariants = seedVariants.map((v, i) => ({
+  _id: seedOid(v.seedKey), subject: v.subject || 'russian', title: v.title, description: v.description || '',
+  kind: v.kind || 'exam', n: v.n, difficulty: v.difficulty, year: v.year,
+  tasks: (v.tasks || []).map((k) => taskBySeed.get(k)?._id).filter(Boolean),
+  author: null, visibility: 'public', official: v.official !== false,
+  code: codeFromSeed(v.seedKey),
+  settings: { timeLimit: 0, allowHints: true, allowRules: true, showTable: true, ...(v.settings || {}) },
+  seedKey: v.seedKey, attemptsCount: 0, createdAt: at(i), updatedAt: at(i),
+}));
+const variantById = new Map(catalogVariants.map((v) => [String(v._id), v]));
+const variantByCode = new Map(catalogVariants.map((v) => [v.code, v]));
+
+export const catalogTheory = seedTheory.map((t, i) => ({
+  _id: seedOid(`theory:${t.slug}`), subject: t.subject || 'russian', slug: t.slug, title: t.title,
+  n: t.n || [], summary: t.summary || '', body: t.body || '', author: null,
+  visibility: 'public', official: true, forkedFrom: t.forkedFrom,
+  createdAt: at(i), updatedAt: at(i),
+}));
+const theoryBySlug = new Map(catalogTheory.map((t) => [t.slug, t]));
+
+// ===== прямые обращения к каталогу =====
+const clone = (t) => ({ ...t }); // копия, чтобы attachStats/attachPassages не трогали общий объект
+export const catalogTask = (id) => { const t = taskById.get(String(id)); return t ? clone(t) : null; };
+export const isCatalogTask = (id) => taskById.has(String(id));
+export const catalogVariant = (id) => { const v = variantById.get(String(id)); return v ? clone(v) : null; };
+export const isCatalogVariant = (id) => variantById.has(String(id));
+export const catalogVariantByCode = (code) => { const v = variantByCode.get(String(code).toUpperCase()); return v ? clone(v) : null; };
+export const catalogTheoryBySlug = (slug) => { const t = theoryBySlug.get(slug); return t ? clone(t) : null; };
+export const catalogPassage = (id) => passageById.get(String(id)) || null;
+export const variantBySeedKey = (key) => catalogVariants.find((v) => v.seedKey === key) || null;
+
+const authorPop = { path: 'author', select: 'name role' };
+
+// ===== тексты (passage) =====
+export async function resolvePassage(ref) {
+  if (!ref) return null;
+  if (typeof ref === 'object' && ref.body !== undefined) return ref; // уже populated/каталожный
+  const id = ref._id || ref;
+  return catalogPassage(id) || Passage.findById(id).lean();
+}
+
+// Проставляет task.passage объектом { _id, title, body, source } для всех заданий
+export async function attachPassages(tasks) {
+  const need = [];
+  for (const t of tasks) {
+    const p = t.passage;
+    if (!p) { t.passage = null; continue; }
+    if (typeof p === 'object' && p.body !== undefined) continue;
+    const hit = catalogPassage(p._id || p);
+    if (hit) t.passage = hit;
+    else need.push(t);
+  }
+  if (need.length) {
+    const ids = need.map((t) => t.passage._id || t.passage);
+    const docs = await Passage.find({ _id: { $in: ids } }).lean();
+    const m = new Map(docs.map((d) => [String(d._id), d]));
+    for (const t of need) t.passage = m.get(String(t.passage._id || t.passage)) || null;
+  }
+  return tasks;
+}
+
+// ===== статистика solves для каталожных заданий (хранится в TaskStat) =====
+export async function attachStats(tasks) {
+  const ids = tasks.filter((t) => t.seedKey).map((t) => t._id);
+  if (!ids.length) return tasks;
+  const docs = await TaskStat.find({ task: { $in: ids } }).lean();
+  const m = new Map(docs.map((d) => [String(d.task), d]));
+  for (const t of tasks) {
+    if (!t.seedKey) continue;
+    const s = m.get(String(t._id));
+    t.stats = { attempts: s?.attempts || 0, correct: s?.correct || 0 };
+  }
+  return tasks;
+}
+
+// ===== объединённые выборки: каталог + БД =====
+export async function findTaskAny(id) {
+  const c = catalogTask(id);
+  if (c) return c;
+  if (!isId(id)) return null;
+  const t = await Task.findById(id).populate(authorPop).lean();
+  if (t) await attachPassages([t]);
+  return t;
+}
+
+// Map<String(_id), task> — каталог в первую очередь, остальное из БД
+export async function getTasksByIds(ids) {
+  const map = new Map();
+  const rest = [];
+  for (const id of ids || []) {
+    const k = String(id);
+    if (map.has(k)) continue;
+    const c = catalogTask(id);
+    if (c) map.set(k, c);
+    else if (isId(id)) rest.push(id);
+  }
+  if (rest.length) {
+    const docs = await Task.find({ _id: { $in: rest } }).populate(authorPop).lean();
+    for (const t of docs) map.set(String(t._id), t);
+  }
+  await attachPassages([...map.values()]);
+  return map;
+}
+
+export async function findVariantAny(key) {
+  if (isId(key)) {
+    const c = catalogVariant(key);
+    if (c) return c;
+    return Variant.findById(key).populate(authorPop).lean();
+  }
+  const c = catalogVariantByCode(key);
+  if (c) return c;
+  return Variant.findOne({ code: String(key).toUpperCase() }).populate(authorPop).lean();
+}
+
+// Пакетно для classes.js: Map<String(_id), variant>
+export async function getVariantsByIds(ids) {
+  const map = new Map();
+  const rest = [];
+  for (const id of ids || []) {
+    const k = String(id);
+    if (map.has(k)) continue;
+    const c = catalogVariant(id);
+    if (c) map.set(k, c);
+    else if (isId(id)) rest.push(id);
+  }
+  if (rest.length) {
+    const docs = await Variant.find({ _id: { $in: rest } }).populate(authorPop).lean();
+    for (const v of docs) map.set(String(v._id), v);
+  }
+  return map;
+}
+
+// Короткий список заданий варианта в исходном порядке: [{ _id, n, difficulty, type }]
+export async function variantTaskRefs(v) {
+  const map = await getTasksByIds(v.tasks || []);
+  return (v.tasks || []).map((id) => map.get(String(id))).filter(Boolean)
+    .map((t) => ({ _id: t._id, n: t.n, difficulty: t.difficulty, type: t.type }));
+}
+
+export async function findTheoryAny(slug) {
+  const c = catalogTheoryBySlug(slug);
+  if (c) return c;
+  return Theory.findOne({ slug }).populate(authorPop).lean();
+}
+
+// ===== счётчики решений по каталожным вариантам =====
+export async function attachVariantStats(list) {
+  const ids = list.filter((v) => v.seedKey).map((v) => v._id);
+  if (!ids.length) return list;
+  const rows = await Attempt.aggregate([
+    { $match: { variant: { $in: ids } } },
+    { $group: { _id: '$variant', c: { $sum: 1 } } },
+  ]);
+  const m = new Map(rows.map((r) => [String(r._id), r.c]));
+  for (const v of list) if (v.seedKey) v.attemptsCount = m.get(String(v._id)) || 0;
+  return list;
+}
+
+// ===== случайная выборка для тренировок и генерации вариантов =====
+function matchCatalog(filter) {
+  return catalogTasks.filter((t) =>
+    (!filter.subject || t.subject === filter.subject) &&
+    (!filter.n || t.n === filter.n) &&
+    (!filter.type || t.type === filter.type) &&
+    (!filter.difficulty || t.difficulty === Number(filter.difficulty)) &&
+    (!filter.visibility || t.visibility === filter.visibility));
+}
+
+export function sampleCatalogTasks(filter, count) {
+  const pool = matchCatalog(filter);
+  const out = [];
+  const used = new Set();
+  while (out.length < count && used.size < pool.length) {
+    const t = pool[Math.floor(Math.random() * pool.length)];
+    if (used.has(t._id)) continue;
+    used.add(t._id);
+    out.push(clone(t));
+  }
+  return out;
+}
+
+// Случайные задания из каталога + пользовательского банка БД
+export async function sampleTasksCombined(filter, count) {
+  const cat = sampleCatalogTasks(filter, count);
+  if (cat.length >= count) return cat.slice(0, count);
+  const need = count - cat.length;
+  const rows = await Task.aggregate([
+    { $match: filter }, { $sample: { size: need } }, { $project: { _id: 1, n: 1 } },
+  ]);
+  return [...cat, ...rows].slice(0, count);
+}

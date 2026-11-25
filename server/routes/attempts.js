@@ -1,14 +1,17 @@
 import { Router } from 'express';
-import { Attempt, Variant, Task, Assignment, Klass, Mistake, isId } from '../models/index.js';
+import { Attempt, Variant, Assignment, Klass, Mistake, isId } from '../models/index.js';
 import { isAdmin, isTeacher, requireAuth } from '../lib/auth.js';
 import { publicTask } from '../lib/present.js';
 import { wrap, fail, clampStr } from '../lib/util.js';
 import { scoreAnswer } from '../../shared/scoring.js';
 import { getSubject, taskMeta, toSecondary } from '../../shared/subjects/index.js';
 import { touchStreak, recordResult } from '../lib/progress.js';
+import {
+  findVariantAny, findTaskAny, getTasksByIds, attachStats,
+  sampleTasksCombined,
+} from '../lib/catalog.js';
 
 const r = Router();
-const TASK_POP = [{ path: 'passage' }, { path: 'author', select: 'name role' }];
 
 function isOwner(req, a) {
   if (a.user) return req.user && String(a.user) === String(req.user._id);
@@ -24,8 +27,9 @@ async function canView(req, a) {
     if (as && String(as.teacher) === String(req.user._id)) return 'teacher';
   }
   if (a.variant) {
-    const v = await Variant.findById(a.variant).select('author');
-    if (v && String(v.author) === String(req.user._id)) return 'teacher';
+    const v = await findVariantAny(a.variant);
+    const aid = v?.author?._id || v?.author;
+    if (aid && String(aid) === String(req.user._id)) return 'teacher';
   }
   if (isTeacher(req.user) && a.user) {
     const k = await Klass.exists({ teacher: req.user._id, students: a.user });
@@ -55,8 +59,9 @@ function recompute(a) {
 }
 
 async function present(req, a, role) {
-  const ids = a.items.map((it) => it.task);
-  const tasks = await Task.find({ _id: { $in: ids } }).populate(TASK_POP);
+  const map = await getTasksByIds(a.items.map((it) => it.task));
+  const tasks = [...map.values()];
+  await attachStats(tasks);
   const byId = Object.fromEntries(tasks.map((t) => [String(t._id), t]));
   let showAnswers = a.status === 'finished' && a.settings?.showAnswers !== false;
   if (a.assignment && a.status === 'finished') {
@@ -87,10 +92,6 @@ async function present(req, a, role) {
   };
 }
 
-async function pickRandomTasks(filter, count) {
-  return Task.aggregate([{ $match: filter }, { $sample: { size: count } }, { $project: { _id: 1, n: 1 } }]);
-}
-
 // Создать (или продолжить) попытку
 r.post('/', wrap(async (req, res) => {
   const b = req.body || {};
@@ -100,30 +101,31 @@ r.post('/', wrap(async (req, res) => {
 
   if (b.assignment) {
     if (!req.user) fail(401, 'Чтобы выполнить работу учителя, войдите в аккаунт');
-    const as = await Assignment.findById(b.assignment).populate('variant');
-    if (!as || !as.variant) fail(404, 'Работа не найдена');
+    const as = await Assignment.findById(b.assignment);
+    const v = as?.variant ? await findVariantAny(as.variant) : null;
+    if (!as || !v) fail(404, 'Работа не найдена');
     const k = await Klass.findById(as.class).select('students teacher');
     const member = k && (k.students.some((s) => String(s) === String(req.user._id)) || String(k.teacher) === String(req.user._id));
     if (!member) fail(403, 'Вы не состоите в этом классе');
     const existing = await Attempt.findOne({ user: req.user._id, assignment: as._id, status: 'active' });
     if (existing) return res.json(await present(req, existing, 'owner'));
-    const v = as.variant;
     Object.assign(doc, { variant: v._id, assignment: as._id, kind: v.kind, title: as.title || v.title, subject: v.subject });
     doc.settings = { timeLimit: v.settings?.timeLimit || 0, allowHints: as.settings.allowHints, allowRules: as.settings.allowRules, showAnswers: as.settings.showAnswers !== 'never' };
-    taskList = await Task.find({ _id: { $in: v.tasks } }).select('n');
-    taskList = v.tasks.map((id) => taskList.find((t) => String(t._id) === String(id))).filter(Boolean);
+    const map = await getTasksByIds(v.tasks || []);
+    taskList = (v.tasks || []).map((id) => map.get(String(id))).filter(Boolean);
   } else if (b.variant) {
-    const v = isId(b.variant) ? await Variant.findById(b.variant) : await Variant.findOne({ code: String(b.variant).toUpperCase() });
+    const v = await findVariantAny(b.variant);
     if (!v) fail(404, 'Вариант не найден');
-    const mine = req.user && (String(v.author) === String(req.user._id) || isAdmin(req.user));
+    const authorId = v.author?._id || v.author;
+    const mine = req.user && (String(authorId) === String(req.user._id) || isAdmin(req.user));
     if (v.visibility === 'private' && !mine) fail(403, 'Этот вариант доступен только по заданию учителя');
     const existing = await Attempt.findOne({ ...owner, variant: v._id, assignment: null, status: 'active' });
     if (existing && !b.restart) return res.json(await present(req, existing, 'owner'));
     Object.assign(doc, { variant: v._id, kind: v.kind, title: v.title, subject: v.subject });
     doc.settings = { timeLimit: v.settings?.timeLimit || 0, allowHints: v.settings?.allowHints !== false, allowRules: v.settings?.allowRules !== false, showAnswers: true };
-    const ts = await Task.find({ _id: { $in: v.tasks } }).select('n');
-    taskList = v.tasks.map((id) => ts.find((t) => String(t._id) === String(id))).filter(Boolean);
-    await Variant.updateOne({ _id: v._id }, { $inc: { attemptsCount: 1 } });
+    const map = await getTasksByIds(v.tasks || []);
+    taskList = (v.tasks || []).map((id) => map.get(String(id))).filter(Boolean);
+    if (!v.seedKey) await Variant.updateOne({ _id: v._id }, { $inc: { attemptsCount: 1 } });
   } else if (b.training) {
     const n = Number(b.training.n);
     const meta = taskMeta('russian', n);
@@ -132,7 +134,7 @@ r.post('/', wrap(async (req, res) => {
     if (b.training.type) f.type = String(b.training.type);
     if (b.training.difficulty) f.difficulty = Number(b.training.difficulty);
     const count = Math.min(30, Math.max(1, Number(b.training.count) || 10));
-    taskList = await pickRandomTasks(f, count);
+    taskList = await sampleTasksCombined(f, count);
     if (!taskList.length) fail(404, 'Пока нет заданий с такими параметрами — попробуйте другой тип или уровень');
     const tname = meta.types.find((t) => t[0] === b.training.type)?.[1];
     Object.assign(doc, { kind: 'training', title: `Тренировка · задание ${n}${tname ? ' · ' + tname : ''}` });
@@ -142,7 +144,8 @@ r.post('/', wrap(async (req, res) => {
     if (b.mistakes.n) f.n = Number(b.mistakes.n);
     const ms = await Mistake.find(f).sort({ updatedAt: 1 }).limit(Math.min(30, Number(b.mistakes.count) || 15));
     if (!ms.length) fail(404, 'Ошибок для разбора нет — отличная работа');
-    taskList = await Task.find({ _id: { $in: ms.map((m) => m.task) } }).select('n');
+    const map = await getTasksByIds(ms.map((m) => m.task));
+    taskList = ms.map((m) => map.get(String(m.task))).filter(Boolean);
     Object.assign(doc, { kind: 'mistakes', title: b.mistakes.n ? `Работа над ошибками · задание ${b.mistakes.n}` : 'Работа над ошибками' });
   } else fail(400, 'Не указано, что решать');
 
@@ -204,7 +207,8 @@ r.post('/:id/items/:i/check', wrap(async (req, res) => {
   const it = idx(a, req.params.i);
   if (req.body.answer != null) it.answer = clampStr(req.body.answer, 20000);
   if (req.body.state != null) it.state = req.body.state;
-  const task = await Task.findById(it.task).populate(TASK_POP);
+  const task = await findTaskAny(it.task);
+  await attachStats(task ? [task] : []);
   if (!task) fail(404, 'Задание удалено');
   if (!it.checked) {
     scoreItem(it, task);
@@ -228,7 +232,8 @@ r.put('/:id/items/:i/essay', wrap(async (req, res) => {
   const scores = {};
   for (const [k, , max] of crit) scores[k] = Math.max(0, Math.min(max, Number(req.body.scores?.[k]) || 0));
   it.essay = scores;
-  const task = await Task.findById(it.task);
+  const task = await findTaskAny(it.task);
+  if (!task) fail(404, 'Задание удалено');
   scoreItem(it, task);
   it.checked = true;
   recompute(a);
@@ -242,7 +247,7 @@ r.post('/:id/items/:i/hint', wrap(async (req, res) => {
   const { a } = await load(req);
   if (a.settings?.allowHints === false) fail(403, 'Учитель отключил подсказки в этой работе');
   const it = idx(a, req.params.i);
-  const task = await Task.findById(it.task).select('hints n');
+  const task = await findTaskAny(it.task);
   const h = Number(req.body.index) || 0;
   if (!task?.hints?.[h]) fail(404, 'Подсказки нет');
   if (!it.hints.includes(h)) {
@@ -272,8 +277,8 @@ r.post('/:id/items/:i/rule', wrap(async (req, res) => {
 r.post('/:id/finish', wrap(async (req, res) => {
   const { a } = await load(req);
   if (a.status !== 'finished') {
-    const tasks = await Task.find({ _id: { $in: a.items.map((x) => x.task) } });
-    const byId = Object.fromEntries(tasks.map((t) => [String(t._id), t]));
+    const map = await getTasksByIds(a.items.map((x) => x.task));
+    const byId = Object.fromEntries([...map.entries()]);
     for (const it of a.items) {
       const t = byId[String(it.task)];
       if (!t || it.checked) continue;

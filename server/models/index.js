@@ -39,6 +39,13 @@ const TaskSchema = new Schema({
 }, opts);
 TaskSchema.index({ subject: 1, n: 1, visibility: 1, difficulty: 1 });
 
+// Статистика решений для контента из репозитория (у таких заданий нет документа в БД)
+const TaskStatSchema = new Schema({
+  task: { type: Schema.Types.ObjectId, required: true, unique: true },
+  attempts: { type: Number, default: 0 },
+  correct: { type: Number, default: 0 },
+}, { timestamps: true });
+
 const PassageSchema = new Schema({
   subject: { type: String, default: 'russian' },
   title: { type: String, default: '' },
@@ -191,6 +198,7 @@ const SettingSchema = new Schema({ key: { type: String, unique: true }, value: S
 
 export const User = model('User', UserSchema);
 export const Task = model('Task', TaskSchema);
+export const TaskStat = model('TaskStat', TaskStatSchema);
 export const Passage = model('Passage', PassageSchema);
 export const Variant = model('Variant', VariantSchema);
 export const Attempt = model('Attempt', AttemptSchema);

@@ -1,38 +1,14 @@
 import bcrypt from 'bcryptjs';
 import { Task, Passage, Variant, Theory, News, Project, Setting, User, Klass, Assignment } from '../models/index.js';
-import { theory } from './theory.js';
-import { passages, tasks, variants, news, projects } from './tasks.js';
-import { makeCode } from '../lib/util.js';
+import { news, projects } from './tasks.js';
+import { catalogTheory, variantBySeedKey, seedOid } from '../lib/catalog.js';
 
-// Добавляет недостающие стартовые материалы. Уже существующие (по seedKey/slug) не перезаписываются,
-// чтобы правки администратора не терялись. FORCE_SEED=1 — перезаписать общую теорию.
+// Контент (задания, варианты, теория, тексты) больше не хранится в БД —
+// он загружается в память из server/seed/*.js (см. server/lib/catalog.js).
+// Здесь остаются только служебные данные: настройки, новости, проекты, демо-аккаунты.
+// При старте удаляются старые seed-документы контента из БД.
 export async function seedIfEmpty() {
-  const force = process.env.FORCE_SEED === '1';
-  const pIds = {};
-  for (const p of passages) {
-    let doc = await Passage.findOne({ seedKey: p.seedKey });
-    if (!doc) doc = await Passage.create(p);
-    pIds[p.seedKey] = doc._id;
-  }
-  const tIds = {};
-  let added = 0;
-  for (const t of tasks) {
-    let doc = await Task.findOne({ seedKey: t.seedKey });
-    if (!doc || force) {
-      const data = { ...t, passage: t.passage ? pIds[t.passage] : undefined };
-      if (doc) { Object.assign(doc, data); await doc.save(); } else { doc = await Task.create(data); added++; }
-    }
-    tIds[t.seedKey] = doc._id;
-  }
-  for (const v of variants) {
-    if (await Variant.exists({ seedKey: v.seedKey })) continue;
-    await Variant.create({ ...v, tasks: v.tasks.map((k) => tIds[k]).filter(Boolean), visibility: 'public', code: makeCode() });
-  }
-  for (const th of theory) {
-    const doc = await Theory.findOne({ slug: th.slug });
-    if (!doc) await Theory.create({ ...th, official: true, visibility: 'public' });
-    else if (force && doc.official) { Object.assign(doc, th); await doc.save(); }
-  }
+  const pruned = await pruneSeedContent();
   for (const n of news) if (!(await News.exists({ seedKey: n.seedKey }))) await News.create(n);
   for (const p of projects) if (!(await Project.exists({ seedKey: p.seedKey }))) await Project.create(p);
   if (!(await Setting.exists({ key: 'site' }))) {
@@ -46,7 +22,22 @@ export async function seedIfEmpty() {
     } });
   }
   if (process.env.SEED_DEMO === '1' || (process.env.MEMORY_DB && process.env.SEED_DEMO !== '0')) await seedDemo();
-  console.log(`[seed] ok, новых заданий: ${added}`);
+  console.log(`[seed] ok${pruned ? `, удалено старых записей контента: ${pruned}` : ''}`);
+}
+
+// Удаляет из БД документы контента, которые раньше создавались сидом.
+// Пользовательские задания/варианты/статьи (без seedKey / official:false) не трогаем.
+async function pruneSeedContent() {
+  const slugs = catalogTheory.map((t) => t.slug);
+  const [tasks, passages, variants, theory] = await Promise.all([
+    Task.deleteMany({ seedKey: { $exists: true, $ne: null } }),
+    Passage.deleteMany({ seedKey: { $exists: true, $ne: null } }),
+    Variant.deleteMany({ seedKey: { $exists: true, $ne: null } }),
+    Theory.deleteMany({ slug: { $in: slugs }, official: true }),
+  ]);
+  const total = tasks.deletedCount + passages.deletedCount + variants.deletedCount + theory.deletedCount;
+  if (total) console.log(`[seed] контент теперь в репозитории, удалено из БД: заданий ${tasks.deletedCount}, текстов ${passages.deletedCount}, вариантов ${variants.deletedCount}, статей ${theory.deletedCount}`);
+  return total;
 }
 
 async function seedDemo() {
@@ -57,9 +48,12 @@ async function seedDemo() {
   const s2 = await User.create({ email: 'student2@demo.ru', name: 'Мария Ковалёва', role: 'student', passwordHash: hash });
   await User.create({ email: 'admin@demo.ru', name: 'Администратор', role: 'admin', passwordHash: hash });
   const k = await Klass.create({ name: '11 «А» · русский язык', teacher: teacher._id, code: 'DEMO11', students: [student._id, s2._id] });
-  const v = await Variant.findOne({ seedKey: 'v-demo-2' });
-  const v2 = await Variant.findOne({ seedKey: 'v-tr-15' });
-  await Assignment.create({ class: k._id, variant: v._id, teacher: teacher._id, title: 'Пробник к пятнице', deadline: new Date(Date.now() + 5 * 86400000), settings: { showTable: 'full' } });
-  await Assignment.create({ class: k._id, variant: v2._id, teacher: teacher._id, title: 'Тренировка: Н и НН', settings: { showTable: 'scores' } });
+  // варианты из каталога (ФИПИ) — их _id детерминированы из seedKey
+  const v = variantBySeedKey('v-fipi-2025');
+  const v2 = variantBySeedKey('v-fipi-2024');
+  if (v && v2) {
+    await Assignment.create({ class: k._id, variant: v._id, teacher: teacher._id, title: 'Демо-вариант ЕГЭ 2025', deadline: new Date(Date.now() + 5 * 86400000), settings: { showTable: 'full' } });
+    await Assignment.create({ class: k._id, variant: v2._id, teacher: teacher._id, title: 'Демо-вариант ЕГЭ 2024', settings: { showTable: 'scores' } });
+  }
   console.log('[seed] демо: teacher@demo.ru / student@demo.ru / admin@demo.ru, пароль demo1234');
 }

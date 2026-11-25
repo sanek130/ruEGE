@@ -3,26 +3,39 @@ import { Theory } from '../models/index.js';
 import { requireTeacher, isAdmin } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
 import { wrap, fail, clampStr, makeCode } from '../lib/util.js';
+import { catalogTheory, findTheoryAny, catalogTheoryBySlug } from '../lib/catalog.js';
 
 const r = Router();
 const brief = (t) => ({ _id: t._id, slug: t.slug, title: t.title, n: t.n, summary: t.summary, official: t.official, visibility: t.visibility, author: userBrief(t.author), forkedFrom: t.forkedFrom, updatedAt: t.updatedAt });
+
+const firstN = (t) => (Array.isArray(t.n) && t.n.length ? Math.min(...t.n) : 999);
+const cmpTheory = (a, b) => (b.official - a.official) || (firstN(a) - firstN(b)) || String(a.title).localeCompare(String(b.title), 'ru');
+
+function filterCatalog(req) {
+  const subject = req.query.subject || 'russian';
+  let list = catalogTheory.filter((t) => t.subject === subject && t.visibility === 'public');
+  if (req.query.n) list = list.filter((t) => (t.n || []).includes(Number(req.query.n)));
+  return list;
+}
 
 r.get('/', wrap(async (req, res) => {
   const or = [{ official: true }, { visibility: 'public' }];
   if (req.user) or.push({ author: req.user._id });
   const q = { subject: req.query.subject || 'russian', $or: or };
   if (req.query.n) q.n = Number(req.query.n);
-  const items = await Theory.find(q).sort({ official: -1, n: 1, title: 1 }).populate('author', 'name role').select('-body');
-  res.json({ items: items.map(brief) });
+  const dbItems = await Theory.find(q).sort({ official: -1, n: 1, title: 1 }).populate('author', 'name role').select('-body').lean();
+  const merged = [...filterCatalog(req), ...dbItems].sort(cmpTheory);
+  res.json({ items: merged.map(brief) });
 }));
 
 r.get('/:slug', wrap(async (req, res) => {
-  const t = await Theory.findOne({ slug: req.params.slug }).populate('author', 'name role');
+  const t = await findTheoryAny(req.params.slug);
   if (!t) fail(404, 'Статья не найдена');
-  const mine = req.user && (isAdmin(req.user) || String(t.author?._id) === String(req.user._id));
+  const authorId = t.author?._id || t.author;
+  const mine = req.user && (isAdmin(req.user) || String(authorId) === String(req.user._id));
   if (t.visibility === 'private' && !t.official && !mine) fail(403, 'Это приватная статья');
-  const versions = await Theory.find({ forkedFrom: t.slug, $or: [{ visibility: 'public' }, ...(req.user ? [{ author: req.user._id }] : [])] }).populate('author', 'name').select('slug title author visibility');
-  res.json({ theory: { ...brief(t), body: t.body, canEdit: !!mine }, versions: versions.map(brief) });
+  const versions = await Theory.find({ forkedFrom: t.slug, $or: [{ visibility: 'public' }, ...(req.user ? [{ author: req.user._id }] : [])] }).populate('author', 'name').select('slug title author visibility').lean();
+  res.json({ theory: { ...brief(t), body: t.body, canEdit: !!mine && !t.seedKey && !catalogTheoryBySlug(t.slug) }, versions: versions.map(brief) });
 }));
 
 function slugify(s) {
@@ -33,7 +46,7 @@ function slugify(s) {
 r.post('/', requireTeacher, wrap(async (req, res) => {
   const b = req.body;
   let base = null;
-  if (b.forkFrom) base = await Theory.findOne({ slug: b.forkFrom });
+  if (b.forkFrom) base = await findTheoryAny(b.forkFrom);
   const title = clampStr(b.title || (base ? base.title + ' (моя версия)' : ''), 200).trim();
   if (!title) fail(400, 'Введите заголовок');
   const t = await Theory.create({
@@ -47,6 +60,7 @@ r.post('/', requireTeacher, wrap(async (req, res) => {
 }));
 
 r.put('/:slug', requireTeacher, wrap(async (req, res) => {
+  if (catalogTheoryBySlug(req.params.slug)) fail(403, 'Эта статья из репозитория — её можно изменить только через репозиторий. Создайте свою версию.');
   const t = await Theory.findOne({ slug: req.params.slug });
   if (!t) fail(404, 'Статья не найдена');
   if (!isAdmin(req.user) && String(t.author) !== String(req.user._id)) fail(403, 'Редактировать можно только свои статьи — создайте свою версию');
@@ -61,6 +75,7 @@ r.put('/:slug', requireTeacher, wrap(async (req, res) => {
 }));
 
 r.delete('/:slug', requireTeacher, wrap(async (req, res) => {
+  if (catalogTheoryBySlug(req.params.slug)) fail(403, 'Эта статья из репозитория — удалить её можно только через репозиторий');
   const t = await Theory.findOne({ slug: req.params.slug });
   if (!t) fail(404, 'Статья не найдена');
   if (t.official && !isAdmin(req.user)) fail(403, 'Общую теорию может удалить только администратор');

@@ -1,4 +1,5 @@
-import { User, Mistake, Task } from '../models/index.js';
+import { User, Mistake, Task, TaskStat } from '../models/index.js';
+import { isCatalogTask } from './catalog.js';
 import { dayKey } from './util.js';
 
 // Стрик: сколько дней подряд ученик занимается
@@ -21,9 +22,13 @@ export async function touchStreak(userId) {
 
 // Учёт ошибок для «Работы над ошибками»: задача закрывается после 2 верных решений подряд
 export async function recordResult(userId, task, correct, answer) {
-  await Task.updateOne({ _id: task._id || task }, { $inc: { 'stats.attempts': 1, 'stats.correct': correct ? 1 : 0 } });
-  if (!userId) return;
   const taskId = task._id || task;
+  if (isCatalogTask(taskId)) {
+    await TaskStat.updateOne({ task: taskId }, { $inc: { attempts: 1, correct: correct ? 1 : 0 } }, { upsert: true });
+  } else {
+    await Task.updateOne({ _id: taskId }, { $inc: { 'stats.attempts': 1, 'stats.correct': correct ? 1 : 0 } });
+  }
+  if (!userId) return;
   const m = await Mistake.findOne({ user: userId, task: taskId });
   if (!correct) {
     if (m) { m.wrongCount += 1; m.streak = 0; m.resolved = false; m.lastAnswer = answer; await m.save(); }

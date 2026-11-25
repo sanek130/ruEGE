@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { Attempt, Mistake, User, Klass, Task, isId } from '../models/index.js';
+import { Attempt, Mistake, User, Klass, isId } from '../models/index.js';
 import { requireAuth, isAdmin } from '../lib/auth.js';
 import { publicTask } from '../lib/present.js';
 import { wrap, fail } from '../lib/util.js';
+import { getTasksByIds, attachStats } from '../lib/catalog.js';
 
 const r = Router();
 r.use(requireAuth);
@@ -71,7 +72,9 @@ async function mistakesFor(uid, q) {
   if (q.status === 'open') f.resolved = false;
   if (q.status === 'resolved') f.resolved = true;
   const ms = await Mistake.find(f).sort({ resolved: 1, updatedAt: -1 }).limit(200);
-  const tasks = await Task.find({ _id: { $in: ms.map((m) => m.task) } }).populate('passage');
+  const map = await getTasksByIds(ms.map((m) => m.task));
+  const tasks = [...map.values()];
+  await attachStats(tasks);
   const byId = Object.fromEntries(tasks.map((t) => [String(t._id), t]));
   return ms.filter((m) => byId[String(m.task)]).map((m) => ({ _id: m._id, n: m.n, wrongCount: m.wrongCount, streak: m.streak, resolved: m.resolved, lastAnswer: m.lastAnswer, updatedAt: m.updatedAt, task: publicTask(byId[String(m.task)], { reveal: true }) }));
 }
