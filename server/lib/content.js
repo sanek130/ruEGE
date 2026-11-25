@@ -31,12 +31,19 @@ const FILES = ['theory.js', 'materials.js'];
 let cache = null; // { at, theory, passages, tasks, variants, news, projects, byKey, passageByKey, byN }
 let loading = null;
 
+const EXPORTED = ['theory', 'passages', 'tasks', 'variants', 'news', 'projects'];
+
 function parseModule(code, fileName) {
   // content/*.js — ES-модули без импортов. Превращаем экспорты в присваивания и выполняем в песочнице.
   const transformed = code.replace(/\bexport\s+(?:const|let|var|function)\s/g, (m) => m.replace('export ', ''));
   const ctx = vm.createContext({ module: {}, exports: {}, console });
-  vm.runInContext(`${transformed}\n;({ theory, passages, tasks, variants, news, projects })`, ctx, { filename: fileName, timeout: 5000 });
-  return vm.runInContext('({ theory, passages, tasks, variants, news, projects })', ctx);
+  vm.runInContext(transformed, ctx, { filename: fileName, timeout: 5000 });
+  const out = {};
+  for (const name of EXPORTED) {
+    try { out[name] = vm.runInContext(`typeof ${name} === 'undefined' ? undefined : ${name}`, ctx); }
+    catch { out[name] = undefined; } // в файле нет такой секции (например, theory.js содержит только теорию)
+  }
+  return out;
 }
 
 async function fetchRaw(name) {
@@ -80,6 +87,7 @@ function index(raw) {
   }));
   return {
     theory: raw.theory || [],
+    passages: raw.passages || [],
     tasks,
     variants,
     news: raw.news || [],
@@ -136,7 +144,8 @@ async function dbTasks(oids, populate) {
   return Task.find({ _id: { $in: oids } }).populate(populate || undefined);
 }
 
-// refs: массив (seedKey | ObjectId) -> массив объектов заданий в исходном порядке
+// refs: массив (seedKey | ObjectId | {_id}) -> массив объектов заданий в исходном порядке.
+// Позиции ссылок, которые нигде не разрешились, сохраняются как null (нужно для упорядоченных списков).
 export async function resolveMixedTasks(refs, { populate } = {}) {
   const c = await getContent();
   const oids = (refs || []).filter((r) => r && !isContentId(typeof r === 'object' ? String(r._id || r) : String(r))).map((r) => (r && r._id ? r._id : r));
@@ -146,9 +155,26 @@ export async function resolveMixedTasks(refs, { populate } = {}) {
   for (const r of refs || []) {
     const key = typeof r === 'object' && r !== null ? String(r._id || '') : String(r || '');
     if (!key) continue;
-    out.push(isContentId(key) ? c.byKey[key] : byId[key] || null);
+    out.push(isContentId(key) ? c.byKey[key] || null : byId[key] || null);
   }
-  return out.filter(Boolean);
+  return out;
+}
+
+// Смешанные ссылки на тексты: seedKey (контент GitHub) или ObjectId (свой текст учителя в БД)
+export async function resolvePassages(refs) {
+  const c = await getContent();
+  const oids = (refs || []).filter((r) => r && !isContentId(String(r)));
+  let byId = {};
+  if (oids.length) {
+    const { Passage } = await import('../models/index.js');
+    const docs = await Passage.find({ _id: { $in: oids } }).lean();
+    byId = Object.fromEntries(docs.map((p) => [String(p._id), p]));
+  }
+  return (refs || []).map((r) => {
+    const key = String(r ?? '');
+    if (!key) return null;
+    return isContentId(key) ? c.passageByKey[key] || null : byId[key] || null;
+  });
 }
 
 // refs: Map/объект seedKey->count (для тренировок) + фильтры по номеру/типу/сложности
