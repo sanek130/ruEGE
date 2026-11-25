@@ -3,26 +3,21 @@ import { Theory } from '../models/index.js';
 import { requireTeacher, isAdmin } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
 import { wrap, fail, clampStr, makeCode } from '../lib/util.js';
+import { listTheory, findTheoryBySlug, getContent } from '../lib/content.js';
 
 const r = Router();
 const brief = (t) => ({ _id: t._id, slug: t.slug, title: t.title, n: t.n, summary: t.summary, official: t.official, visibility: t.visibility, author: userBrief(t.author), forkedFrom: t.forkedFrom, updatedAt: t.updatedAt });
 
+// Общая теория — из контента на GitHub (content/theory.js), свои статьи учителей — из БД
 r.get('/', wrap(async (req, res) => {
-  const or = [{ official: true }, { visibility: 'public' }];
-  if (req.user) or.push({ author: req.user._id });
-  const q = { subject: req.query.subject || 'russian', $or: or };
-  if (req.query.n) q.n = Number(req.query.n);
-  const items = await Theory.find(q).sort({ official: -1, n: 1, title: 1 }).populate('author', 'name role').select('-body');
-  res.json({ items: items.map(brief) });
+  const items = await listTheory(req.query, req.user);
+  res.json({ items });
 }));
 
 r.get('/:slug', wrap(async (req, res) => {
-  const t = await Theory.findOne({ slug: req.params.slug }).populate('author', 'name role');
-  if (!t) fail(404, 'Статья не найдена');
-  const mine = req.user && (isAdmin(req.user) || String(t.author?._id) === String(req.user._id));
-  if (t.visibility === 'private' && !t.official && !mine) fail(403, 'Это приватная статья');
-  const versions = await Theory.find({ forkedFrom: t.slug, $or: [{ visibility: 'public' }, ...(req.user ? [{ author: req.user._id }] : [])] }).populate('author', 'name').select('slug title author visibility');
-  res.json({ theory: { ...brief(t), body: t.body, canEdit: !!mine }, versions: versions.map(brief) });
+  const data = await findTheoryBySlug(req.params.slug, req.user);
+  if (!data) fail(404, 'Статья не найдена');
+  res.json(data);
 }));
 
 function slugify(s) {
@@ -30,10 +25,16 @@ function slugify(s) {
   return String(s).toLowerCase().split('').map((c) => map[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'statya';
 }
 
+async function loadBase(slug) {
+  // база для форка может быть общей (из контента GitHub) или из БД
+  if (!slug) return null;
+  const d = await findTheoryBySlug(slug, null);
+  return d ? d.theory : null;
+}
+
 r.post('/', requireTeacher, wrap(async (req, res) => {
   const b = req.body;
-  let base = null;
-  if (b.forkFrom) base = await Theory.findOne({ slug: b.forkFrom });
+  const base = await loadBase(b.forkFrom);
   const title = clampStr(b.title || (base ? base.title + ' (моя версия)' : ''), 200).trim();
   if (!title) fail(400, 'Введите заголовок');
   const t = await Theory.create({
@@ -47,6 +48,8 @@ r.post('/', requireTeacher, wrap(async (req, res) => {
 }));
 
 r.put('/:slug', requireTeacher, wrap(async (req, res) => {
+  const c = await findTheoryBySlug(req.params.slug);
+  if (c && c.theory.official) fail(403, 'Общую теорию правит только коммит в репозиторий — создайте свою версию');
   const t = await Theory.findOne({ slug: req.params.slug });
   if (!t) fail(404, 'Статья не найдена');
   if (!isAdmin(req.user) && String(t.author) !== String(req.user._id)) fail(403, 'Редактировать можно только свои статьи — создайте свою версию');
@@ -61,12 +64,19 @@ r.put('/:slug', requireTeacher, wrap(async (req, res) => {
 }));
 
 r.delete('/:slug', requireTeacher, wrap(async (req, res) => {
+  const c = await findTheoryBySlug(req.params.slug);
+  if (c && c.theory.official) fail(403, 'Общая теория живёт в репозитории GitHub — её нельзя удалить из сайта');
   const t = await Theory.findOne({ slug: req.params.slug });
   if (!t) fail(404, 'Статья не найдена');
-  if (t.official && !isAdmin(req.user)) fail(403, 'Общую теорию может удалить только администратор');
   if (!isAdmin(req.user) && String(t.author) !== String(req.user._id)) fail(403, 'Нет доступа');
   await t.deleteOne();
   res.json({ ok: true });
+}));
+
+// Админ: мгновенно перечитать контент с GitHub (theory/materials), не дожидаясь TTL
+r.post('/refresh', isAdmin, wrap(async (req, res) => {
+  const c = await getContent(true);
+  res.json({ ok: true, theory: c.theory.length, tasks: c.tasks.length, variants: c.variants.length });
 }));
 
 export default r;
