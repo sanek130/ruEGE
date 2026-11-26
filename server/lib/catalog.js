@@ -8,6 +8,10 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { passages as seedPassages, tasks as seedTasks, variants as seedVariants } from '../seed/fipi-data.js';
+import { passages as bankPassages, tasks as bankTasks, variants as bankVariants } from '../seed/fipi-bank-data.js';
+const allPassages = [...seedPassages, ...bankPassages];
+const allTasks = [...seedTasks, ...bankTasks];
+const allVariants = [...seedVariants, ...bankVariants];
 import { theory as seedTheoryRu } from '../seed/theory.js';
 import { theory as seedTheoryFipi } from '../seed/fipi-theory.js';
 const seedTheory = [...seedTheoryRu, ...seedTheoryFipi];
@@ -27,7 +31,7 @@ const codeFromSeed = (key) => {
 
 // ===== сборка каталога =====
 const passageBySeed = new Map();
-export const catalogPassages = seedPassages.map((p, i) => {
+export const catalogPassages = allPassages.map((p, i) => {
   const o = {
     _id: seedOid(p.seedKey), subject: p.subject || 'russian', title: p.title || '', body: p.body,
     source: p.source || '', seedKey: p.seedKey, official: true, author: null,
@@ -39,7 +43,7 @@ export const catalogPassages = seedPassages.map((p, i) => {
 const passageById = new Map(catalogPassages.map((p) => [String(p._id), p]));
 
 const taskBySeed = new Map();
-export const catalogTasks = seedTasks.map((t, i) => {
+export const catalogTasks = allTasks.map((t, i) => {
   const o = {
     _id: seedOid(t.seedKey), subject: t.subject || 'russian', n: t.n, type: t.type || '',
     difficulty: t.difficulty || 1, instruction: t.instruction || '', body: t.body || '',
@@ -57,7 +61,7 @@ export const catalogTasks = seedTasks.map((t, i) => {
 });
 const taskById = new Map(catalogTasks.map((t) => [String(t._id), t]));
 
-export const catalogVariants = seedVariants.map((v, i) => ({
+export const catalogVariants = allVariants.map((v, i) => ({
   _id: seedOid(v.seedKey), subject: v.subject || 'russian', title: v.title, description: v.description || '',
   kind: v.kind || 'exam', n: v.n, difficulty: v.difficulty, year: v.year,
   tasks: (v.tasks || []).map((k) => taskBySeed.get(k)?._id).filter(Boolean),
