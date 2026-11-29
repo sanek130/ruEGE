@@ -593,3 +593,37 @@ a.list-item:hover { background: var(--surface-2); color: var(--text); }
 .cal-cell.lv1 { background: color-mix(in srgb, var(--ok) 35%, var(--surface-3)); }
 .cal-cell.lv2 { background: color-mix(in srgb, var(--ok) 65%, var(--surface-3)); }
 .cal-cell.lv3 { background: var(--ok); }
+
+/* ---- theory drill ---- */
+.drill-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
+.drill-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.drill-card b { font-size: var(--text-lg); }
+.drill-count { align-self: flex-start; font-size: var(--text-xs); color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
+.drill { display: flex; flex-direction: column; gap: 18px; max-width: 760px; margin: 0 auto; }
+.drill-head .row-between { align-items: center; }
+.drill-stats { display: inline-flex; gap: 14px; font-weight: 700; }
+.drill-stats .fire, .drill-stats .ico { color: var(--warn); }
+.drill-progress { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.drill-progress i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.drill-q { font-size: var(--text-xl); line-height: 1.4; }
+.drill-options { display: grid; gap: 10px; }
+.drill-opt { text-align: left; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-size: var(--text-md); cursor: pointer; transition: border-color .12s, background .12s; }
+.drill-opt:hover:not(:disabled) { border-color: var(--accent); }
+.drill-opt:disabled { cursor: default; opacity: .85; }
+.drill-opt.is-right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.drill-opt.is-wrong { border-color: var(--bad, #e5484d); background: color-mix(in srgb, var(--bad, #e5484d) 12%, var(--surface)); }
+.drill-explain { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); }
+.drill-explain.is-ok { border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.drill-explain.is-bad { border-color: color-mix(in srgb, var(--bad, #e5484d) 40%, transparent); }
+.drill-explain p { margin: 6px 0 12px; color: var(--text-2); }
+.drill-result { text-align: center; padding: 30px 10px; }
+.drill-score { font-size: 44px; font-weight: 800; color: var(--accent); }
+.drill-result .row { justify-content: center; margin-top: 16px; }
+.leaderboard { margin-top: 8px; }
+.drill-board { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.drill-board li { display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.drill-board li.is-me { border-color: var(--accent); background: var(--accent-soft); }
+.drill-board .rank { font-weight: 800; color: var(--text-3); }
+.drill-board .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drill-board .streak { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-weight: 700; }
+.drill-board .score { color: var(--text-3); font-size: var(--text-sm); }

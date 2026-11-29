@@ -211,4 +211,16 @@ export const Ticket = model('Ticket', TicketSchema);
 export const News = model('News', NewsSchema);
 export const Project = model('Project', ProjectSchema);
 export const Setting = model('Setting', SettingSchema);
+
+const DrillStatSchema = new Schema({
+  user: ref('User'),
+  cat: { type: String, required: true, index: true },
+  answered: { type: Number, default: 0 },
+  correct: { type: Number, default: 0 },
+  streak: { type: Number, default: 0 },
+  bestStreak: { type: Number, default: 0 },
+  lastDay: { type: String, default: '' },
+}, { ...opts });
+DrillStatSchema.index({ user: 1, cat: 1 }, { unique: true });
+export const DrillStat = model('DrillStat', DrillStatSchema);
 export const isId = (v) => Types.ObjectId.isValid(String(v || ''));

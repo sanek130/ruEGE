@@ -5,6 +5,7 @@ import * as train from './pages/train.js';
 import * as variants from './pages/variants.js';
 import * as solve from './pages/solve.js';
 import * as theory from './pages/theory.js';
+import * as drill from './pages/drill.js';
 import * as stats from './pages/stats.js';
 import * as classes from './pages/classes.js';
 import * as teacher from './pages/teacher.js';
@@ -17,6 +18,7 @@ const NAV = [
   { href: '/train', icon: 'target', label: 'Тренировки' },
   { href: '/variants', icon: 'file', label: 'Варианты' },
   { href: '/theory', icon: 'book', label: 'Теория' },
+  { href: '/drill', icon: 'bulb', label: 'Тренинг теории' },
   { href: '/mistakes', icon: 'repeat', label: 'Ошибки', auth: true },
   { href: '/me', icon: 'chart', label: 'Статистика', auth: true },
   { href: '/classes', icon: 'users', label: 'Классы', auth: true },
@@ -138,6 +140,8 @@ async function boot() {
   route('/theory/new', theory.edit);
   route('/theory/:slug/edit', theory.edit);
   route('/theory/:slug', theory.article);
+  route('/drill/:cat', drill.index);
+  route('/drill', drill.index);
   route('/mistakes', stats.mistakes);
   route('/me', stats.me);
   route('/students/:id', stats.student);
