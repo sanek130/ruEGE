@@ -372,6 +372,15 @@ def _lexnorm_explanation(instr, answer):
         return f'Слово употреблено неверно; его нужно заменить нормативным вариантом. Ответ: «{ans}».'
     return f'Исправьте лексическую ошибку. Ответ: «{ans}».'
 
+def _n9_explanation(instr, answer, answer_type):
+    ans = str(answer or '').strip()
+    kind = 'чередующейся' if 'чередующаяся' in (instr or '') else 'проверяемой'
+    if answer_type == 'word':
+        return (f'В одном из слов пропущена безударная {kind} гласная корня. '
+                f'Правильное написание слова — «{ans}».')
+    return (f'Номера строк, где во всех словах пропущена безударная {kind} '
+            f'гласная корня: {ans}.')
+
 def _gram_explanation(answer):
     ans = str(answer or '').strip()
     return (f'В одном из слов допущена ошибка в образовании формы слова. '
@@ -530,6 +539,18 @@ for t in classified:
             body = '\n'.join(f'{i}) {x}' for i, x in enumerate(items, 1) if x) if items else ''
         if not explanation:
             explanation = _gram_explanation(answer)
+    if task_n == 9:
+        ps = [p.strip() for p in re.split(r'\n\s*\n', instr or '') if p.strip()]
+        prompt = ps[0] if ps else ''
+        if answer_type == 'word':
+            words = [' '.join(p.split()) for p in ps[1:] if p.strip()]
+            if not words and body:
+                words = [re.sub(r'^\s*\d{1,2}\)\s*', '', l).strip() for l in body.split('\n') if l.strip()]
+            if prompt and words:
+                instr = prompt
+                body = '\n'.join(words)
+        if not explanation:
+            explanation = _n9_explanation(instr, answer, answer_type)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
