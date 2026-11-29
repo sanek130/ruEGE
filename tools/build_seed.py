@@ -381,6 +381,12 @@ def _n9_explanation(instr, answer, answer_type):
     return (f'Номера строк, где во всех словах пропущена безударная {kind} '
             f'гласная корня: {ans}.')
 
+def _punct_explanation(instr, answer):
+    ans = str(answer or '').strip()
+    if 'местоимен' in (instr or '') or 'повтор' in (instr or ''):
+        return f'Предложение(я) {ans} связано с предыдущим при помощи личного местоимения и лексического повтора.'
+    return f'Предложения {ans} содержат запятые, поставленные по одному и тому же правилу пунктуации.'
+
 def _n13_explanation(instr, answer, answer_type):
     ans = str(answer or '').strip()
     mode = 'раздельно' if 'РАЗДЕЛЬНО' in (instr or '').upper() else 'слитно'
@@ -574,6 +580,24 @@ for t in classified:
                 instr = prompt
         if not explanation:
             explanation = _n13_explanation(instr, answer, answer_type)
+    if task_n in (21, 26) and not body:
+        # Предложения размечены как (1)текст (2)текст ... — выносим в body.
+        src_txt = instr or ''
+        marks = list(re.finditer(r'\((\d{1,2})\)', src_txt))
+        if marks:
+            prompt = src_txt[:marks[0].start()].strip()
+            lines = []
+            for i, m in enumerate(marks):
+                end = marks[i + 1].start() if i + 1 < len(marks) else len(src_txt)
+                sent = ' '.join(src_txt[m.end():end].split())
+                sent = re.sub(r'\s*Не забудьте.*$', '', sent).strip()
+                if sent:
+                    lines.append(f'{m.group(1)}) {sent}')
+            if prompt and lines:
+                instr = prompt
+                body = '\n'.join(lines)
+        if not explanation:
+            explanation = _punct_explanation(instr, answer)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
