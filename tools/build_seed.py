@@ -306,6 +306,34 @@ def _n4_explanation(body, answer):
         parts.append('Неверно выделено: ' + ', '.join(bad) + '.')
     return ' '.join(parts)
 
+def _paronim_split(instr):
+    paras = [p.strip() for p in re.split(r'\n\s*\n', instr or '') if p.strip()]
+    if not paras or 'НЕВЕРНО употреблено' not in paras[0]:
+        return None, []
+    sents = [' '.join(p.split()) for p in paras[1:] if p.strip()]
+    return paras[0], sents
+
+def _common_prefix(a, b):
+    n = 0
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        n += 1
+    return n
+
+def _paronim_explanation(body, answer):
+    ans = str(answer or '').strip().lower()
+    best = None
+    for line in (body or '').split('\n'):
+        for m in re.finditer(r'[А-ЯЁ]{2,}', line):
+            w = m.group(0)
+            pref = _common_prefix(w.lower(), ans)
+            if best is None or pref > best[0]:
+                best = (pref, w)
+    if best and best[0] >= 4:
+        return f'Неверно употреблён пароним «{best[1]}»; правильное слово — «{answer}».'
+    return f'Исправьте лексическую ошибку: вместо неверно употреблённого паронима нужно записать «{answer}».'
+
 def mark_blank(body, instr):
     if not body:
         return body, False
@@ -415,6 +443,16 @@ for t in classified:
             instr = instr.rstrip() + ' Запишите номера ответов.'
         if not explanation and answer:
             explanation = _n4_explanation(body, answer)
+    if task_n == 5 and answer_type == 'word':
+        prompt, sents = _paronim_split(instr)
+        if not sents and body:
+            sents = [re.sub(r'^\s*\d{1,2}\)\s*', '', l).strip() for l in body.split('\n') if l.strip()]
+        if prompt and len(sents) == 5:
+            if 'НЕВЕРНО употреблено' in prompt:
+                instr = prompt
+            body = '\n'.join(sents)
+        if not explanation and answer:
+            explanation = _paronim_explanation(body, answer)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
