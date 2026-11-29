@@ -44,6 +44,34 @@ N4_ANSWER_OVERRIDES = {
     'e47c9F': '124',
     'E5DF39': '124',
 }
+# Ответы задания 7 (грамматические нормы) — в открытом банке ФИПИ ключей нет,
+# исправленная форма слова собрана по нормам употребления (раздел 3.5).
+N7_ANSWER_OVERRIDES = {
+    '2A3746': 'семьюстами', '247443': 'вафель', '5D5744': 'две',
+    'ED6747': 'приобретя', 'F23DF9': 'соусы', 'BCCEFC': 'двумястами',
+    '2F7CFF': 'восьмисотый', 'D754F9': 'блюдец', 'AA8707': 'пятьюстами',
+    'A4cB01': 'печёт', 'BE9871': 'восьмисотый', '1F3478': 'положил',
+    'AE0374': 'повидлом', 'CA147A': 'соусы', 'c88373': 'спалён',
+    '944170': 'повара', '32E17B': 'восьмисот', 'E60EB4': 'ихних',
+    'B1C91E': 'лягте', '187C1A': 'приобретя', '2B1518': 'ананасы',
+    'D05218': 'яблок', '56EC13': 'знамени', 'A42414': 'наиболее',
+    '98BE1B': 'солдат', '617D1E': 'громче', 'F26529': 'красивее',
+    '41D6D8': 'угрюм', 'C542DC': 'времени', 'F43551': 'повидла',
+    'FE285C': 'лягте', 'B95F57': 'выше', '18355B': 'плеч',
+    '5C0D5E': 'полутораста', '99D255': 'пятидесяти', '6C3050': 'звучнее',
+    '69CA59': 'стами', '848e52': 'адреса', '4B38A8': 'двух',
+    '729EAA': 'ботинок', 'A704Ae': 'обоих', 'FB76CB': 'сапог',
+    '74EFC9': 'шестьюстами', '20ECC0': 'бухгалтеры', '86D4CC': 'повара',
+    '730999': 'шестисот', 'D8BE94': 'сожгший', '93AE9E': 'длинней',
+    '3F1F92': 'пятистах', '0BB6E7': 'спелые', '09D8E7': 'двух',
+    '7D35EA': 'решительнее', 'B3DAe9': 'двум', '2850E4': 'моложе',
+    'DD4AE3': 'испечёт', 'E97CE0': 'яблок', 'ECF2E7': 'шкафу',
+    'E7D8E1': 'стах', '3282E5': 'пятисотый', 'F5ED6D': 'сапога',
+    '2BD565': 'звучный', '84916e': 'восьмью', 'F05133': 'две',
+    '7C773B': 'полуторастами', '27713B': 'выигранный', '2AD233': 'торты',
+    '810334': 'шестисот', 'F61987': 'платьев', '521887': 'угрюм',
+    '5CFD83': 'трёхстах', 'A7C780': 'их',
+}
 
 def clean(text):
     text = re.sub(r'<br\s*/?>', '\n', text)
@@ -344,6 +372,12 @@ def _lexnorm_explanation(instr, answer):
         return f'Слово употреблено неверно; его нужно заменить нормативным вариантом. Ответ: «{ans}».'
     return f'Исправьте лексическую ошибку. Ответ: «{ans}».'
 
+def _gram_explanation(answer):
+    ans = str(answer or '').strip()
+    return (f'В одном из слов допущена ошибка в образовании формы слова. '
+            f'Исправленная форма — «{ans}». Нормы: существительные, прилагательные, '
+            f'числительные, местоимения и глаголы (см. теорию задания 7).')
+
 def mark_blank(body, instr):
     if not body:
         return body, False
@@ -428,6 +462,9 @@ for t in classified:
     task_n = ans_rec.get('n') or n
     answer = ans_rec.get('answer', '')
     answer_type = ans_rec.get('answerType') or t.get('answerType') or 'digits'
+    if task_n == 7 and bid in N7_ANSWER_OVERRIDES:
+        answer = N7_ANSWER_OVERRIDES[bid]
+        answer_type = 'word'
     if task_n == 4 and bid in N4_ANSWER_OVERRIDES:
         answer = N4_ANSWER_OVERRIDES[bid]
         answer_type = 'digits'
@@ -478,6 +515,21 @@ for t in classified:
             body = ' '.join(sents)
         if not explanation:
             explanation = _lexnorm_explanation(instr, answer)
+    if task_n == 7 and answer_type == 'word':
+        # instr может содержать и вопрос, и сами слова (старый разбор);
+        # оставляем только вопрос, слова — нумерованными строками в body.
+        ps = [p.strip() for p in re.split(r'\n\s*\n', instr or '') if p.strip()]
+        prompt = next((p for p in ps if 'образовании формы слова' in p or 'грамматическая ошибка' in p), ps[0] if ps else '')
+        if 'Запишите' not in prompt and 'запишите' not in prompt:
+            prompt = prompt.rstrip() + ' Запишите слово правильно.'
+        instr = prompt
+        if not body:
+            items = [' '.join(p.split()) for p in ps[1:] if p.strip()]
+            if len(items) != 5:
+                items = [re.sub(r'^\s*\d{1,2}\)\s*', '', l).strip() for l in tb.split('\n') if l.strip()]
+            body = '\n'.join(f'{i}) {x}' for i, x in enumerate(items, 1) if x) if items else ''
+        if not explanation:
+            explanation = _gram_explanation(answer)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
