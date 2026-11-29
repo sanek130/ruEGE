@@ -10,9 +10,9 @@ import mongoose from 'mongoose';
 import { passages as seedPassages, tasks as seedTasks, variants as seedVariants } from '../seed/fipi-data.js';
 import { passages as bankPassages, tasks as bankTasks, variants as bankVariants } from '../seed/fipi-bank-data.js';
 const allPassages = [...seedPassages, ...bankPassages];
-// У демо-КИМ 2015–2027 задание 1 извлечено из старого формата и частично битое;
-// актуальный формат «подберите слово на место пропуска» берём из банка ФИПИ.
-const allTasks = [...seedTasks.filter((t) => t.n !== 1), ...bankTasks];
+// У демо-КИМ 2015–2027 задания 1–2 извлечены из старого формата и частично битые;
+// актуальные форматы берём из банка ФИПИ.
+const allTasks = [...seedTasks.filter((t) => t.n !== 1 && t.n !== 2), ...bankTasks];
 const allVariants = [...seedVariants, ...bankVariants];
 import { theory as seedTheoryRu } from '../seed/theory.js';
 import { theory as seedTheoryFipi } from '../seed/fipi-theory.js';
@@ -63,11 +63,23 @@ export const catalogTasks = allTasks.map((t, i) => {
 });
 const taskById = new Map(catalogTasks.map((t) => [String(t._id), t]));
 const taskNBySeed = new Map([...seedTasks, ...bankTasks].map((t) => [t.seedKey, t.n]));
-const bankN1 = bankTasks.filter((t) => t.n === 1);
-let n1Cursor = 0;
+const bankByN = new Map();
+for (const t of bankTasks) {
+  if (t.n !== 1 && t.n !== 2) continue;
+  const arr = bankByN.get(t.n) || [];
+  arr.push(t);
+  bankByN.set(t.n, arr);
+}
+const bankCursor = new Map();
 const taskKeyForVariant = (key) => {
   if (taskBySeed.has(key)) return key;
-  if (taskNBySeed.get(key) === 1 && bankN1.length) return bankN1[n1Cursor++ % bankN1.length].seedKey;
+  const n = taskNBySeed.get(key);
+  const pool = bankByN.get(n);
+  if (pool?.length) {
+    const i = bankCursor.get(n) || 0;
+    bankCursor.set(n, i + 1);
+    return pool[i % pool.length].seedKey;
+  }
   return key;
 };
 

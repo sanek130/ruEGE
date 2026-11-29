@@ -34,6 +34,10 @@ if notes_path.exists():
         if m:
             notes[m.group(1).upper()] = m.group(2).strip()
 
+# Битые/чужие записи банка: E1F55D — задание на НЕ/НИ старого формата,
+# в классификаторе ошибочно попало в n=2.
+SKIP_IDS = {'E1F55D'}
+
 def clean(text):
     text = re.sub(r'<br\s*/?>', '\n', text)
     text = re.sub(r'</p>', '\n', text)
@@ -257,6 +261,20 @@ def _blank_candidates(body):
         cands.add((m.end(), m.end()))
     return sorted(cands)
 
+def _n2_headwords(body):
+    heads = []
+    for m in re.finditer(r'^\s*(\d{1,2})\)\s*([^\n.(]+)', body or '', re.M):
+        heads.append((int(m.group(1)), re.sub(r'\s+', ' ', m.group(2)).strip()))
+    return heads
+
+def _n2_explanation(body, answer):
+    heads = dict(_n2_headwords(body))
+    nums = [int(x) for x in re.findall(r'\d', str(answer or ''))]
+    words = [heads[n] for n in nums if n in heads]
+    if not words:
+        return ''
+    return 'Значение слова в тексте совпадает со словарным у: ' + ', '.join(words) + '.'
+
 def mark_blank(body, instr):
     if not body:
         return body, False
@@ -284,6 +302,8 @@ MATCH_TITLES = {
 }
 for t in classified:
     bid = t['bank_id']
+    if bid in SKIP_IDS:
+        continue
     key = f't-fipi-bank-{bid}'
     n = t['n']
     h = t.get('passage_hash')
@@ -339,6 +359,11 @@ for t in classified:
     answer_type = ans_rec.get('answerType') or t.get('answerType') or 'digits'
     explanation = notes.get(bid.upper(), '')
     passage_ref = pkey
+    if task_n == 2:
+        if 'Запишите номера ответов' not in instr:
+            instr = instr.rstrip() + ' Запишите номера ответов.'
+        if not explanation and answer:
+            explanation = _n2_explanation(body, answer)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
