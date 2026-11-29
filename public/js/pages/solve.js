@@ -36,15 +36,31 @@ export async function page({ params, query }) {
   const flagged = new Set();
   const subj = subject(A.subject);
 
+  const kindText = kindLabel();
   const root = h('div.solve-page');
-  const numsNav = h('div.nums-nav', { role: 'tablist', 'aria-label': 'Задания' });
-  const card = h('div.task-card');
-  const side = h('aside.solve-side');
+  const numsNav = h('div.ege-question-steps', { role: 'tablist', 'aria-label': 'Задания' });
+  const strip = h('div.ege-question-strip', h('span', 'ЗАДАНИЕ'), numsNav, h('span.ege-step-of', `из ${A.items.length}`));
+  const topNum = h('span.ege-task-number');
+  const topTitle = h('b');
+  const topSub = h('small');
+  const topMeta = h('div.ege-task-meta');
+  const topBar = h('div.ege-exercise-top', h('div.ege-task-id', topNum, h('span', topTitle, topSub)), topMeta);
+  const body = h('div.ege-exercise-body');
+  const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, topBar, strip, body);
+  const side = h('aside.ege-aside');
+  const subEl = h('p', kindText);
+  const bcLast = h('span');
   root.append(
-    h('div.row-between.mb',
-      h('div', h('h1.page-title', A.title || 'Решение'), h('p.page-sub', kindLabel())),
+    h('div.ege-breadcrumb', { 'aria-label': 'Путь страницы' },
+      h('a', { href: A.kind === 'exam' ? '/variants' : '/train' }, A.kind === 'exam' ? 'Варианты' : 'Тренировки'), icon('chevronR', 13), bcLast),
+    h('section.ege-heading',
+      h('div', null,
+        h('div.ege-eyebrow', h('span', 'РУССКИЙ ЯЗЫК'), h('i'), 'ЕГЭ 2026'),
+        h('h1', A.title || 'Решение'),
+        subEl),
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
-    h('div.solve', h('div.solve-main', numsNav, card), side),
+    h('div.ege-columns', panel, side),
+    h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: A.kind === 'exam' ? '/variants' : '/train' }, 'К списку ', icon('chevronR', 13))),
   );
 
   function kindLabel() {
@@ -146,9 +162,20 @@ export async function page({ params, query }) {
     const t = it.task;
     const meta = taskMeta(it.n, A.subject) || {};
     if (resetView || !view) { view?.destroy(); view = null; }
-    clear(card);
-    if (t.missing) { card.append(h('div.empty', h('h3', 'Задание удалено автором'), h('p.muted', 'Перейдите к следующему.'))); return; }
+    clear(body);
+    bcLast.textContent = `Задание ${it.n}`;
+    if (t.missing) { body.append(h('div.empty', h('h3', 'Задание удалено автором'), h('p.muted', 'Перейдите к следующему.'))); return; }
     const review = reviewMode(it);
+    topNum.textContent = String(it.n).padStart(2, '0');
+    topTitle.textContent = `Задание ${it.n}`;
+    topSub.textContent = meta.title || `Номер в КИМ: ${it.n}`;
+    clear(topMeta);
+    topMeta.append(
+      h('span', DIFF[t.difficulty] || ''),
+      h('span', `${meta.max ?? 1} ${meta.max === 1 ? 'балл' : (meta.max >= 2 && meta.max <= 4) ? 'балла' : 'баллов'}`),
+      isOwner && active() && isExam ? h('button', { type: 'button', class: 'ege-help-button', title: flagged.has(cur) ? 'Снять отметку' : 'Отметить, чтобы вернуться позже', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); renderNums(); renderCard(false); } }, icon('flag', 14)) : null,
+      t.rules?.length && ruleInfo(t.rules[0]) ? h('button', { type: 'button', class: 'ege-help-button', title: 'Правило к заданию', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 14)) : null,
+    );
     view = createTaskView({
       task: t, state: it.state, answer: it.answer, readonly: !isOwner || !active() || (it.checked && !isExam),
       reveal: review && t.revealed, result: verdictOf(it),
@@ -160,13 +187,7 @@ export async function page({ params, query }) {
       },
       openRule, onReport: (word) => reportDialog({ task: t._id, word }),
     });
-
-    const head = h('div.task-head',
-      h('div', h('h2.task-num', `Задание ${it.n}`), h('div.task-kim', `${meta.title || ''} · Номер в КИМ: ${it.n}`)),
-      h('div.tags', h('span.tag', DIFF[t.difficulty] || ''), h('span.tag', `${meta.max ?? 1} ${meta.max === 1 ? 'балл' : (meta.max >= 2 && meta.max <= 4) ? 'балла' : 'баллов'}`),
-        isOwner && active() && isExam ? h('button', { type: 'button', class: 'chip chip-xs' + (flagged.has(cur) ? ' on' : ''), title: 'Отметить, чтобы вернуться позже', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); renderNums(); renderCard(false); } }, icon('flag', 13)) : null),
-    );
-    card.append(head, t.instruction ? h('div.task-instr', { html: md(t.instruction) }) : null, view.el);
+    body.append(t.instruction ? h('div.task-instr', { html: md(t.instruction) }) : null, view.el);
 
     // подсказки
     const hintsCount = t.hintsCount || 0;
@@ -182,24 +203,24 @@ export async function page({ params, query }) {
           break;
         }
       }
-      card.append(box);
+      body.append(box);
     }
 
     // результат
     if (review && it.score != null) {
       const v = verdictOf(it);
-      card.append(h('div', { class: 'result-line ' + v }, icon(v === 'ok' ? 'check' : v === 'part' ? 'alert' : 'x', 18), `Получено баллов: ${it.score} из ${it.max}`, !it.answer && t.answerType !== 'essay' ? h('span.muted', ' · ответа нет') : null));
+      body.append(h('div', { class: 'result-line ' + v }, icon(v === 'ok' ? 'check' : v === 'part' ? 'alert' : 'x', 18), `Получено баллов: ${it.score} из ${it.max}`, !it.answer && t.answerType !== 'essay' ? h('span.muted', ' · ответа нет') : null));
     }
-    if (t.answerType === 'essay' && review) card.append(essayGrading(it));
+    if (t.answerType === 'essay' && review) body.append(essayGrading(it));
 
     // решение
     if (review && t.revealed) {
       const det = h('details.collapse', { open: !isExam || A.items.length < 6 },
         h('summary', 'Решение', icon('chevronD', 18)),
         buildExplanation(t, view, { onReport: () => reportDialog({ task: t._id }) }));
-      card.append(det);
+      body.append(det);
     } else if (review && !t.revealed && A.status === 'finished') {
-      card.append(h('div.notice.mt', icon('lock', 16), 'Учитель откроет ответы и разбор позже.'));
+      body.append(h('div.notice.mt', icon('lock', 16), 'Учитель откроет ответы и разбор позже.'));
     }
 
     // футер
@@ -213,7 +234,7 @@ export async function page({ params, query }) {
           (isOwner && active() ? h('button.btn.btn-ok', { type: 'button', onclick: () => finish() }, 'Завершить') : null),
       ),
     );
-    card.append(foot);
+    body.append(foot);
   }
 
   function essayGrading(it) {
@@ -265,47 +286,102 @@ export async function page({ params, query }) {
     clearInterval(timerId);
     toast('Работа завершена', 'ok');
     renderNums(); renderCard(); renderSide();
-    root.querySelector('.page-sub').textContent = kindLabel();
+    subEl.textContent = kindLabel();
   }
 
   // ---------- правая панель ----------
-  let progressEl = null;
+  let progressEl = null, ruleOpen = true;
   function renderProgress() {
     if (!progressEl) return;
     const n = A.items.filter((x) => x.answer || x.state?.essay).length;
-    progressEl.textContent = `Ответов: ${n} из ${A.items.length}`;
+    progressEl.textContent = `${n} из ${A.items.length}`;
   }
   function renderSide() {
     clear(side);
+    const it = A.items[cur] || {};
+    const t = it.task || {};
+    const meta = taskMeta(it.n, A.subject) || {};
     const finished = A.status === 'finished';
-    const box = h('div.side-card');
-    box.append(h('div.side-title', A.title));
-    if (finished || (!isExam && A.items.some((x) => x.checked))) {
+    const review = reviewMode(it);
+    const answered = A.items.filter((x) => x.answer || x.state?.essay).length;
+    const canPeek = !(active() && isOwner);
+    const rkey = t.rules?.[0];
+    const rule = rkey && ruleInfo(rkey);
+
+    // правило к заданию
+    if (rule) {
+      const ruleBody = h('div.ege-rule-body',
+        h('span.ege-rule-topic', (meta.title || '').toUpperCase() || 'ПРАВИЛО'),
+        h('h2', rule.title),
+        canPeek ? h('p', rule.text) : h('p', A.assignment ? 'Откройте правило — учитель увидит это в отчёте.' : 'Откройте правило, чтобы прочитать разбор.'),
+        h('a.ege-rule-link', { href: `/theory/${rule.theory}#${rule.anchor}`, target: '_blank', rel: 'noopener' }, 'Открыть теорию ', icon('chevronR', 14)),
+        !canPeek ? h('a.ege-rule-link', { href: '#', onclick: (e) => { e.preventDefault(); openRule(rkey); } }, 'Читать правило ', icon('chevronR', 14)) : null,
+      );
+      const ruleCard = h('section.ege-rule-card' + (ruleOpen ? ' is-open' : ''),
+        h('button.ege-rule-heading', { type: 'button', 'aria-expanded': String(ruleOpen), onclick: () => {
+          ruleOpen = !ruleOpen;
+          ruleCard.classList.toggle('is-open', ruleOpen);
+          if (ruleOpen) ruleCard.append(ruleBody); else ruleBody.remove();
+        } },
+          h('span.ege-rule-icon', icon('book', 16)),
+          h('span', null, h('small', 'ТЕОРИЯ'), h('b', rule.title)),
+          h('span.ege-rule-chevron', icon('chevronR', 16))),
+        ruleOpen ? ruleBody : null,
+      );
+      side.append(ruleCard);
+    }
+
+    // прогресс
+    const prog = h('section.ege-progress-card');
+    const kindShort = { exam: 'ПРОБНЫЙ ВАРИАНТ', training: 'ТРЕНИРОВКА', mistakes: 'РАБОТА НАД ОШИБКАМИ' }[A.kind] || 'ЗАДАНИЯ';
+    prog.append(h('div.ege-aside-overline', h('span', kindShort), h('span', A.fullExam ? 'ЕГЭ' : '2026')));
+    const scored = finished || (!isExam && A.items.some((x) => x.checked));
+    if (scored) {
       const pr = A.items.reduce((s, x) => s + (x.score || 0), 0);
       const mx = A.items.reduce((s, x) => s + (x.max || 0), 0);
-      box.append(h('div.row.mt', h('div.big-score', A.fullExam ? A.secondary : pr), h('div.muted.small', A.fullExam ? `тестовых баллов\n${pr} из ${mx} первичных` : `из ${mx} баллов`)));
+      prog.append(h('div.ege-progress-title', h('strong', A.fullExam ? A.secondary : pr), h('span', A.fullExam ? 'тестовых баллов' : `из ${mx} первичных`)));
+      prog.append(h('div.ege-progress-track', h('i', { style: { width: `${mx ? Math.min(100, (pr / mx) * 100) : 0}%` } })));
       if (A.fullExam && subj) {
         const thr = subj.thresholds;
-        box.append(h('p.small.muted.mt', A.secondary >= thr.vuz ? `Выше порога для поступления в вуз (${thr.vuz})` : A.secondary >= thr.attestat ? `Выше порога для аттестата (${thr.attestat}), до вузовского порога ${thr.vuz}` : `Ниже порога для аттестата (${thr.attestat})`));
+        prog.append(h('p.small.muted.mt', A.secondary >= thr.vuz ? `Выше порога для поступления в вуз (${thr.vuz})` : A.secondary >= thr.attestat ? `Выше порога для аттестата (${thr.attestat}), до вузовского порога ${thr.vuz}` : `Ниже порога для аттестата (${thr.attestat})`));
       }
+    } else {
+      prog.append(h('div.ege-progress-title', h('strong', answered), h('span', `из ${A.items.length} заданий`)));
+      prog.append(h('div.ege-progress-track', h('i', { style: { width: `${A.items.length ? (answered / A.items.length) * 100 : 0}%` } })));
     }
-    progressEl = h('div.muted.small.mt');
-    box.append(progressEl);
+    progressEl = h('b');
+    prog.append(
+      h('div.ege-progress-bottom', h('span', 'Ответы'), progressEl),
+      h('div.ege-progress-bottom', h('span', 'Текущая тема'), h('b', meta.title || '—')),
+      it.n ? h('div.ege-progress-bottom', h('span', 'Задание'), h('b', `${it.n} / ${A.items.length}`)) : null,
+    );
     renderProgress();
-    if (limit && active()) { timerEl = h('div.timer'); box.append(h('div.row.mt', icon('clock', 16), timerEl)); tick(); } else timerEl = null;
-    if (isOwner && active()) box.append(h('button.btn.btn-ok.btn-block.mt', { type: 'button', onclick: () => finish() }, isExam ? 'Завершить вариант' : 'Завершить тренировку'));
+    if (limit && active()) { timerEl = h('b.timer'); prog.append(h('div.ege-progress-bottom', h('span', 'Время'), timerEl)); tick(); } else timerEl = null;
+    if (isOwner && active()) prog.append(h('button.btn.btn-ok.btn-block.mt', { type: 'button', onclick: () => finish() }, isExam ? 'Завершить вариант' : 'Завершить тренировку'));
     if (finished) {
       const links = h('div.stack.mt');
       if (A.assignment) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/assignment/' + A.assignment }, icon('chart', 16), 'Таблица класса'));
       else if (A.variant) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/variant/' + A.variant }, icon('chart', 16), 'Таблица результатов'));
       if (isOwner && A.items.some((x) => x.score != null && x.score < x.max)) links.append(h('a.btn.btn-ghost.btn-block', { href: '/mistakes' }, icon('repeat', 16), 'Работа над ошибками'));
       if (isOwner && A.variant && !A.assignment) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: async () => { const r = await api('/attempts', { method: 'POST', body: { variant: A.variant, restart: true } }); navigate('/solve/' + r.attempt._id); } }, icon('repeat', 16), 'Решить ещё раз'));
-      box.append(links);
+      prog.append(links);
     }
-    side.append(box);
+    side.append(prog);
+
+    // пояснение
+    const coachText = review && it.score != null
+      ? `Задание ${it.n}: ${it.correct ? 'верно' : it.score > 0 ? 'частично верно' : 'есть ошибки'} — ${it.score} из ${it.max} баллов.`
+      : active() && isExam ? 'В пробном варианте ответы проверяются после завершения работы.'
+        : `Тема: ${meta.title || '—'}.${DIFF[t.difficulty] ? ` Сложность: ${DIFF[t.difficulty]}.` : ''}`;
+    side.append(h('section.ege-coach-note',
+      h('div.ege-coach-title', icon('bulb', 15), h('span', 'Пояснение')),
+      h('p', coachText),
+      rule && !canPeek ? h('button', { type: 'button', onclick: () => openRule(rkey) }, 'Читать правило ', icon('chevronR', 14)) : null,
+      review && t.revealed ? h('button', { type: 'button', onclick: () => { const d = body.querySelector('details.collapse'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } }, 'К разбору ', icon('chevronR', 14)) : null,
+    ));
 
     if (role === 'teacher') side.append(eventsCard());
-    else if (active() && isOwner) side.append(h('div.side-card.side-extra',
+    else if (active() && isOwner) side.append(h('section.ege-progress-card.side-extra',
       h('div.side-title', 'Подсказки по разметке'),
       h('ul.small.muted', { style: { paddingLeft: '18px', margin: 0 } },
         h('li', 'Нажмите на пропуск или наберите букву'),
@@ -318,7 +394,7 @@ export async function page({ params, query }) {
   }
   function eventsCard() {
     const ev = A.events || [];
-    return h('div.side-card',
+    return h('section.ege-progress-card',
       h('div.side-title', 'Подсказки и правила'),
       ev.length ? h('div.list', ev.slice(-30).reverse().map((e) => h('div.list-item.small',
         h('span', e.type === 'hint' ? icon('bulb', 14) : icon('book', 14), ` Задание ${e.n}: `, e.type === 'hint' ? `подсказка ${(e.data?.index ?? 0) + 1}` : (ruleInfo(e.data?.rule)?.title || e.data?.rule) + (e.data?.word ? ` («${e.data.word}»)` : '')),

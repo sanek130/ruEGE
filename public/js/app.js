@@ -1,4 +1,4 @@
-import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isTeacher, isAdmin, clear, toast, closePopover } from './core.js';
+import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isTeacher, isAdmin, clear, toast } from './core.js';
 import * as home from './pages/home.js';
 import * as auth from './pages/auth.js';
 import * as train from './pages/train.js';
@@ -47,63 +47,70 @@ function toggleTheme() {
   renderChrome();
 }
 
-let topbar, rail, drawer;
+let topbar, rail, menuOpen = false;
 function renderChrome() {
   const path = location.pathname;
   const u = store.user;
+  const light = document.documentElement.dataset.theme === 'light';
   clear(topbar).append(
-    h('button.icon-btn.only-mobile', { 'aria-label': 'Меню', onclick: openDrawer }, icon('menu')),
-    h('a.logo', { href: '/', 'aria-label': 'ruEGE — на главную' },
-      h('span.logo-mark', { html: '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 23V9h6.2c3 0 4.8 1.6 4.8 4.1 0 2-1.1 3.3-2.9 3.8L20.6 23h-3.4l-3.1-5.8h-1.9V23zm3.2-8.5h2.8c1.3 0 2-.6 2-1.6s-.7-1.6-2-1.6h-2.8z" fill="var(--bg)"/><circle cx="24" cy="22" r="2.2" fill="var(--ok)"/></svg>' }),
-      h('span.logo-text', 'ru', h('b', 'ЕГЭ'))),
-    h('nav.top-nav', { 'aria-label': 'Разделы' },
-      [['/train', 'Тренировки'], ['/variants', 'Варианты'], ['/theory', 'Теория'], ['/news', 'Новости']].map(([href, label]) => h('a', { href, class: 'top-link' + (path.startsWith(href) ? ' active' : '') }, label))),
-    h('div.top-subject', h('span.dot-live'), 'Русский язык · ЕГЭ 2026'),
-    h('div.top-right',
+    h('button.ege-mobile-menu', { type: 'button', 'aria-label': menuOpen ? 'Закрыть меню' : 'Открыть меню', 'aria-expanded': String(menuOpen), onclick: toggleMenu }, icon(menuOpen ? 'x' : 'menu', 19)),
+    h('a.ege-brand', { href: '/', 'aria-label': 'ruEGE — на главную' },
+      h('span.ege-brand-mark', icon('book', 19)),
+      h('span.ege-brand-word', 'ru', h('span', 'ЕГЭ'))),
+    h('nav.ege-top-links', { 'aria-label': 'Основные разделы' },
+      [['/train', 'Тренировка'], ['/variants', 'Варианты'], ['/theory', 'Теория'], ['/news', 'Новости']].map(([href, label]) => h('a', { href, class: path.startsWith(href) ? 'is-current' : '' }, label))),
+    h('div.ege-top-spacer'),
+    h('span.ege-course-label', h('i'), 'Русский язык ', h('b', '·'), ' ЕГЭ 2026'),
+    h('button.ege-theme-toggle', { type: 'button', 'aria-label': light ? 'Включить тёмную тему' : 'Включить светлую тему', title: light ? 'Включить тёмную тему' : 'Включить светлую тему', onclick: toggleTheme },
+      icon(light ? 'moon' : 'sun', 17), h('span', light ? 'Тёмная тема' : 'Светлая тема')),
+    h('div.ege-top-actions',
       u?.streak?.current ? h('a.streak-pill', { href: '/me', title: 'Дней подряд с решёнными заданиями' }, icon('fire', 15), u.streak.current) : null,
-      h('button.icon-btn', { 'aria-label': 'Сменить тему', onclick: toggleTheme }, icon(document.documentElement.dataset.theme === 'light' ? 'moon' : 'sun')),
       u ? h('a.user-chip', { href: '/me' }, h('span.avatar', (u.name || u.email || '?').trim()[0].toUpperCase()), h('span.user-name', u.name || u.email)) :
         h('a.btn.btn-primary.btn-sm', { href: '/login' }, 'Войти'),
     ),
   );
-  const navItem = (it) => h('a', { href: it.href, class: 'rail-item' + (isActive(it, path) ? ' active' : ''), title: it.label, 'aria-label': it.label }, icon(it.icon, 20), h('span.rail-label', it.label));
+  rail.classList.toggle('is-open', menuOpen);
+  const navItem = (it) => h('a', { href: it.href, class: isActive(it, path) ? 'is-current' : '', onclick: closeMenu }, icon(it.icon, 17), it.label);
+  const streak = u?.streak?.current;
   clear(rail).append(
-    h('nav.rail-nav', NAV.filter(visible).map(navItem)),
-    h('div.rail-sep'),
-    h('nav.rail-nav', NAV2.map(navItem)),
-  );
-}
-
-function openDrawer() {
-  closePopover();
-  const path = location.pathname;
-  const item = (it) => h('a', { href: it.href, class: 'drawer-item' + (isActive(it, path) ? ' active' : ''), onclick: closeDrawer }, icon(it.icon, 19), it.label);
-  clear(drawer).append(
-    h('div.drawer-panel',
-      h('div.drawer-head', h('span.logo-text', 'ru', h('b', 'ЕГЭ')), h('button.icon-btn', { 'aria-label': 'Закрыть', onclick: closeDrawer }, icon('x'))),
-      NAV.filter(visible).map(item), h('div.rail-sep'), NAV2.map(item),
-      store.user ? h('button.drawer-item', { onclick: logout }, icon('logout', 19), 'Выйти') : h('a.drawer-item', { href: '/login', onclick: closeDrawer }, icon('login', 19), 'Войти'),
+    h('div.ege-side-caption', 'РАЗДЕЛЫ'),
+    h('nav.ege-side-nav', { 'aria-label': 'Навигация по разделам' }, [...NAV.filter(visible), ...NAV2].map(navItem)),
+    h('div.ege-side-rule'),
+    h('div.ege-side-caption', 'ПРОГРЕСС'),
+    streak ? h('div.ege-daily-note',
+      h('span.ege-note-kicker', 'СЕРИЯ ДНЕЙ'),
+      h('strong', `${streak} ${pluralDays(streak)}`),
+      h('span.ege-daily-foot', h('b', streak), h('span', 'подряд')))
+      : h('div.ege-daily-note',
+        h('span.ege-note-kicker', 'ПРОГРЕСС'),
+        h('strong', u ? 'Решайте задания каждый день' : 'Войдите, чтобы сохранять прогресс'),
+        h('span.ege-daily-foot', h('b', 'ruЕГЭ'), h('span', 'бесплатно'))),
+    h('div.ege-side-bottom',
+      u ? h('span.ege-avatar', (u.name || u.email || '?').trim()[0].toUpperCase()) : h('span.ege-avatar', icon('book', 15)),
+      h('div', null, h('strong', u ? (u.name || u.email) : 'Гость'), h('span', u ? (isAdmin() ? 'Администратор' : isTeacher() ? 'Учитель' : 'Ученик') : 'Войдите, чтобы сохранять прогресс')),
+      u ? h('a', { href: '#', 'aria-label': 'Выйти', title: 'Выйти', onclick: (e) => { e.preventDefault(); logout(); } }, icon('logout', 16)) :
+        h('a', { href: '/login', 'aria-label': 'Войти', title: 'Войти' }, icon('login', 16)),
     ),
   );
-  drawer.classList.add('open');
 }
-function closeDrawer() { drawer.classList.remove('open'); }
+function pluralDays(n) { return n % 10 === 1 && n % 100 !== 11 ? 'день подряд' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'дня подряд' : 'дней подряд'; }
+function toggleMenu() { menuOpen = !menuOpen; rail.classList.toggle('is-open', menuOpen); }
+function closeMenu() { menuOpen = false; rail?.classList.remove('is-open'); }
 
 export async function logout() {
   await api('/auth/logout', { method: 'POST' });
   setUser(null);
-  closeDrawer();
+  closeMenu();
   toast('Вы вышли из аккаунта');
   navigate('/');
 }
 
 async function boot() {
   const app = document.getElementById('app');
-  topbar = h('header.topbar');
-  rail = h('aside.rail', { 'aria-label': 'Навигация' });
-  drawer = h('div.drawer', { onclick: (e) => { if (e.target === drawer) closeDrawer(); } });
-  const outlet = h('main#outlet.outlet', { tabindex: '-1' });
-  app.append(topbar, h('div.shell', rail, outlet), drawer);
+  topbar = h('header.ege-topbar');
+  rail = h('aside.ege-sidebar', { 'aria-label': 'Навигация' });
+  const outlet = h('main#outlet.outlet.ege-main', { tabindex: '-1' });
+  app.append(topbar, h('div.ege-body', rail, outlet));
 
   try {
     const [meta, me] = await Promise.all([api('/meta'), api('/auth/me', { silent: true }).catch(() => ({ user: null }))]);
