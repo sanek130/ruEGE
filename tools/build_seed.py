@@ -24,7 +24,7 @@ if ans_path.exists():
         line = line.strip()
         if line:
             rec = json.loads(line)
-            answers[rec['id']] = rec.get('answer', '')
+            answers[rec['id']] = rec
 
 notes = {}
 notes_path = TOOLS / 'fipi-bank-notes.md'
@@ -94,11 +94,39 @@ def split_instruction(text, n):
         return '\n\n'.join(ps[:2]), '\n\n'.join(ps[2:])
     return text, ''
 
-def merge_numbered(text):
-    """' 1)\\n\\nтекст' -> '1) текст' — номер варианта на той же строке."""
-    text = re.sub(r'(?m)^(\s*\d{1,2}\))\s*\n\s*\n', r'\1 ', text)
-    text = re.sub(r'(?m)^(\s*\d{1,2}\))\s*\n(?!\s*\d)', r'\1 ', text)
-    return text
+ROW_MARK = re.compile(r'^\s*(\d{1,2})\)\s*(.*)$')
+TAIL_BOILER = re.compile(
+    r'^\s*(?:Запишите в таблицу|Не забудьте перенести|Для ответа на это задание|'
+    r'Сочинение пишите|Объём сочинения|Работа, написанная|При выполнении|'
+    r'Часть\s+\d)', re.I)
+
+
+def format_numbered(tb):
+    """'1) \\n\\nтекст1\\n\\nтекст2\\n2) \\n\\nтекст3' -> '1) текст1 текст2\\n2) текст3'.
+    Строки служебных примечаний («Запишите в таблицу...» и т.п.) отбрасываются."""
+    items = []
+    cur = None
+    for raw in tb.split('\n'):
+        m = ROW_MARK.match(raw)
+        if m:
+            if cur is not None:
+                items.append(cur)
+            cur = [m.group(1), m.group(2).strip()]
+        elif cur is not None:
+            s = raw.strip()
+            if s and not TAIL_BOILER.match(s):
+                cur.append(s)
+    if cur is not None:
+        items.append(cur)
+    if not items:
+        return ''
+    out = []
+    for num, *parts in items:
+        text = ' '.join(p for p in parts if p).strip()
+        text = re.sub(r'\s+', ' ', text)
+        if text:
+            out.append(f'{num}) {text}')
+    return '\n'.join(out)
 
 # ---------- matching для n=22 «расстановка терминов» ----------
 def terms_matching(t, src):
@@ -126,10 +154,20 @@ def terms_matching(t, src):
         if q:
             left.append(q.group(0))
             continue
-        seg = re.sub(r'[_\s]+', ' ', seg)
-        seg = re.split(r'Запишите в таблицу|\s+и\s+|\s+–\s+|\s+\(', seg)[0]
-        seg = re.sub(r'\s+', ' ', seg).strip(' ,;:«»()')
-        left.append(seg[:90].strip())
+        seg = re.sub(r'[_\s]+', ' ', seg).strip()
+        m2 = re.match(r'^\(([^()]*)\)', seg)
+        if m2:
+            cand = m2.group(1)
+        else:
+            cand = re.split(r'\s+и\s+|\s+–\s+', seg)[0]
+        cand = re.sub(r'\s+', ' ', cand).strip(' ,;:«»()')
+        if len(cand) < 3:
+            # нет текста после пропуска — берём описание перед ним
+            pre = src[max(0, m.start() - 160):m.start()]
+            pre = re.split(r'[.»]\s*|\n', pre)[-1]
+            pre = re.sub(r'\s+', ' ', pre).strip(' ,;:–-')
+            cand = pre[-70:].strip()
+        left.append(cand[:90].strip())
     if len(left) < 2 or len(terms) < 4:
         return None, src
     return {'leftTitle': 'Пропуски', 'rightTitle': 'Термины', 'left': left[:4], 'right': terms}, src
@@ -191,12 +229,11 @@ for t in classified:
         elif cols and n in (8, 22):
             lt, rt = MATCH_TITLES.get(n, ('', ''))
             matching = {'leftTitle': lt, 'rightTitle': rt, 'left': cols[0], 'right': cols[1]}
-            # вопрос — часть instruction до заголовков колонок
-            q = re.split(r'ПРЕДЛОЖЕНИЯ|ГРАММАТИЧЕСКИЕ|Список терминов|ИЗОБРАЗИТЕЛЬНО', src)[0].strip()
-            instr = q or src
+            # src — уже только вопрос (содержимое ушло в tbody)
+            instr = re.split(r'Запишите в таблицу', src, flags=re.S)[0].strip() or src
         else:
             instr, body = split_instruction(src, n)
-            body = merge_numbered(tb) or body
+            body = format_numbered(tb) or body
     elif n == 22 and t.get('answer_kind') == 'Расстановка терминов':
         matching, _ = terms_matching(t, src)
         instr = src
@@ -214,21 +251,24 @@ for t in classified:
         else:
             instr, body = split_instruction(src, n)
     else:
-        instr, body = split_instruction(src, n)
-        body = merge_numbered(body)
+        instr = src
+        body = format_numbered(tb)
+        if not body and tb:
+            instr, body = split_instruction(src, n)
 
     if matching:
         body = ''
+    ans_rec = answers.get(bid) or {}
     tasks.append({
         'seedKey': key,
-        'n': n,
+        'n': ans_rec.get('n') or n,
         'type': 'fipi',
         'difficulty': 2,
         'instruction': instr,
         'body': body,
         'passage': pkey,
-        'answer': answers.get(bid, ''),
-        'answerType': t.get('answerType') or 'digits',
+        'answer': ans_rec.get('answer', ''),
+        'answerType': ans_rec.get('answerType') or t.get('answerType') or 'digits',
         'matching': matching,
         'hints': [],
         'rules': [],

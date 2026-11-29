@@ -25,19 +25,52 @@ def clean_lines(body: str) -> str:
     return text.strip()
 
 
+# Служебные строки-заголовки из выгрузки банка — не часть вопроса
+BOILERPLATE = {
+    'впишите правильный ответ.',
+    'выберите один или нескольких правильных ответов.',
+    'выберите один или несколько правильных ответов.',
+    'установите соответствие и впишите ответ.',
+    'дайте развернутый ответ.',
+}
+
+# маркер начала содержимого задания: первый нумерованный вариант «1)»
+# (варианты всегда идут с единицы; «13)» внутри диапазонов «9–13)» не считается),
+# заголовки колонок соответствия
+CONTENT_START = re.compile(r'^\s*1\)\s*')
+COLUMN_HEAD = re.compile(
+    r'^\s*(?:ГРАММАТИЧЕСКИЕ ОШИБКИ|Список терминов|ПРЕДЛОЖЕНИЯ\s+ИЗОБРАЗИТЕЛЬНО|'
+    r'ИЗОБРАЗИТЕЛЬНО-ВЫРАЗИТЕЛЬНЫЕ СРЕДСТВА)')
+
+
 def split_instruction_body(body: str):
+    """Делит тело задания на (вопрос, содержимое).
+
+    Содержимое начинается с первого нумерованного варианта «1)»,
+    буквы столбца «А)» или заголовка колонок соответствия.
+    """
     lines = body.split('\n')
     cut = None
     for i, ln in enumerate(lines):
-        if re.match(r'^\s*\d{1,2}\)\s+\S', ln) and i > 0:
+        s = ln.strip()
+        if COLUMN_HEAD.match(s):
             cut = i
             break
-        if 'Список терминов' in ln or 'ГРАММАТИЧЕСКИЕ ОШИБКИ' in ln:
+        if i > 0 and CONTENT_START.match(ln):
             cut = i
             break
     if cut is None:
-        return body.strip(), ''
-    return '\n'.join(lines[:cut]).strip(), '\n'.join(lines[cut:]).strip()
+        instruction, tbody = body.strip(), ''
+    else:
+        instruction = '\n'.join(lines[:cut]).strip()
+        tbody = '\n'.join(lines[cut:]).strip()
+
+    # убираем служебный заголовок банка из начала вопроса
+    ps = [p.strip() for p in instruction.split('\n\n') if p.strip()]
+    boiler = {b.rstrip('.') for b in BOILERPLATE}
+    if ps and ps[0].strip().lower().rstrip('.') in boiler:
+        ps = ps[1:]
+    return '\n\n'.join(ps).strip(), tbody
 
 
 def has(text, *words):
