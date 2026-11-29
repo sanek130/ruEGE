@@ -37,6 +37,13 @@ if notes_path.exists():
 # Битые/чужие записи банка: E1F55D — задание на НЕ/НИ старого формата,
 # в классификаторе ошибочно попало в n=2.
 SKIP_IDS = {'E1F55D'}
+# Ответы задания 4, исправленные по орфоэпическому списку ФИПИ.
+N4_ANSWER_OVERRIDES = {
+    'EFFBAA': '15',
+    'e3F954': '1245',
+    'e47c9F': '124',
+    'E5DF39': '124',
+}
 
 def clean(text):
     text = re.sub(r'<br\s*/?>', '\n', text)
@@ -275,6 +282,30 @@ def _n2_explanation(body, answer):
         return ''
     return 'Значение слова в тексте совпадает со словарным у: ' + ', '.join(words) + '.'
 
+def _udarenie_words(instr):
+    paras = [p.strip() for p in re.split(r'\n\s*\n', instr or '') if p.strip()]
+    if len(paras) < 6 or 'НЕВЕРНО выделена буква' not in paras[0]:
+        return []
+    return paras[1:]
+
+def _n4_rows(body):
+    rows = {}
+    for m in re.finditer(r'^\s*(\d{1,2})\)\s*(.+?)\s*$', body or '', re.M):
+        rows[int(m.group(1))] = m.group(2)
+    return rows
+
+def _n4_explanation(body, answer):
+    rows = _n4_rows(body)
+    nums = set(int(x) for x in re.findall(r'\d', str(answer or '')))
+    ok = [rows[n] for n in sorted(rows) if n in nums]
+    bad = [rows[n] for n in sorted(rows) if n not in nums]
+    parts = []
+    if ok:
+        parts.append('Верно выделено ударение: ' + ', '.join(ok) + '.')
+    if bad:
+        parts.append('Неверно выделено: ' + ', '.join(bad) + '.')
+    return ' '.join(parts)
+
 def mark_blank(body, instr):
     if not body:
         return body, False
@@ -357,6 +388,9 @@ for t in classified:
     task_n = ans_rec.get('n') or n
     answer = ans_rec.get('answer', '')
     answer_type = ans_rec.get('answerType') or t.get('answerType') or 'digits'
+    if task_n == 4 and bid in N4_ANSWER_OVERRIDES:
+        answer = N4_ANSWER_OVERRIDES[bid]
+        answer_type = 'digits'
     explanation = notes.get(bid.upper(), '')
     passage_ref = pkey
     if task_n == 2:
@@ -364,6 +398,23 @@ for t in classified:
             instr = instr.rstrip() + ' Запишите номера ответов.'
         if not explanation and answer:
             explanation = _n2_explanation(body, answer)
+    if task_n == 4:
+        if answer_type == 'word' and not body:
+            words = _udarenie_words(instr)
+            if len(words) == 5:
+                bad = str(answer).strip()
+                bad_idx = next((i for i, w in enumerate(words, 1) if w.strip().lower() == bad.lower()), None)
+                if bad_idx is None:
+                    bad_idx = next((i for i, w in enumerate(words, 1) if bad.lower() in w.lower() or w.lower() in bad.lower()), None)
+                if bad_idx:
+                    instr = 'Укажите варианты ответов, в которых верно выделена буква, обозначающая ударный гласный звук. Запишите номера ответов.'
+                    body = '\n'.join(f'{i}) {w}' for i, w in enumerate(words, 1))
+                    answer = ''.join(str(i) for i in range(1, 6) if i != bad_idx)
+                    answer_type = 'digits'
+        if 'Запишите номера ответов' not in instr:
+            instr = instr.rstrip() + ' Запишите номера ответов.'
+        if not explanation and answer:
+            explanation = _n4_explanation(body, answer)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
