@@ -381,6 +381,14 @@ def _n9_explanation(instr, answer, answer_type):
     return (f'Номера строк, где во всех словах пропущена безударная {kind} '
             f'гласная корня: {ans}.')
 
+def _n13_explanation(instr, answer, answer_type):
+    ans = str(answer or '').strip()
+    mode = 'раздельно' if 'РАЗДЕЛЬНО' in (instr or '').upper() else 'слитно'
+    if answer_type == 'word':
+        return (f'НЕ с выделенным словом в этом предложении пишется {mode}. '
+                f'Раскрытое слово — «{ans}».')
+    return f'Номера предложений, где НЕ (НИ) с выделенным словом пишется {mode}: {ans}.'
+
 def _gram_explanation(answer):
     ans = str(answer or '').strip()
     return (f'В одном из слов допущена ошибка в образовании формы слова. '
@@ -551,6 +559,21 @@ for t in classified:
                 body = '\n'.join(words)
         if not explanation:
             explanation = _n9_explanation(instr, answer, answer_type)
+    if task_n == 13:
+        ps = [p.strip() for p in re.split(r'\n\s*\n', instr or '') if p.strip()]
+        prompt = next((p for p in ps if 'НЕ' in p and ('СЛИТНО' in p.upper() or 'РАЗДЕЛЬНО' in p.upper() or 'НИ' in p)), ps[0] if ps else '')
+        if answer_type == 'word':
+            sents = [' '.join(p.split()) for p in ps[1:] if p.strip()]
+            if not sents and body:
+                sents = [re.sub(r'^\s*\d{1,2}\)\s*', '', l).strip() for l in body.split('\n') if l.strip()]
+            if prompt and sents:
+                instr = prompt
+                body = '\n'.join(f'{i}) {s}' for i, s in enumerate(sents, 1))
+        else:
+            if prompt:
+                instr = prompt
+        if not explanation:
+            explanation = _n13_explanation(instr, answer, answer_type)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
