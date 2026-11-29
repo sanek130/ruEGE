@@ -334,6 +334,16 @@ def _paronim_explanation(body, answer):
         return f'Неверно употреблён пароним «{best[1]}»; правильное слово — «{answer}».'
     return f'Исправьте лексическую ошибку: вместо неверно употреблённого паронима нужно записать «{answer}».'
 
+def _lexnorm_explanation(instr, answer):
+    ans = str(answer or '').strip()
+    if 'исключив лишнее слово или выражение' in instr:
+        return f'В предложении есть лишнее слово или выражение; его нужно исключить. Ответ: «{ans}».'
+    if 'исключив лишнее слово' in instr:
+        return f'В предложении есть лишнее слово, дублирующее смысл; его нужно исключить. Ответ: «{ans}».'
+    if 'заменив неверно употреблённое' in instr:
+        return f'Слово употреблено неверно; его нужно заменить нормативным вариантом. Ответ: «{ans}».'
+    return f'Исправьте лексическую ошибку. Ответ: «{ans}».'
+
 def mark_blank(body, instr):
     if not body:
         return body, False
@@ -367,8 +377,10 @@ for t in classified:
     n = t['n']
     h = t.get('passage_hash')
     pkey = passage_keys.get(h)
-    if pkey:
-        groups.setdefault(h, []).append(key)
+    # kes:3.3.3 в n=6 — это задания «значение слова по словарной статье»,
+    # а не лексические нормы; в задание 6 оставляем только leks-normy.
+    if n == 6 and t.get('note') == 'kes:3.3.3':
+        continue
 
     src = clean(t.get('instruction') or t.get('body') or '')
     tb = clean(t.get('tbody') or '')
@@ -453,6 +465,19 @@ for t in classified:
             body = '\n'.join(sents)
         if not explanation and answer:
             explanation = _paronim_explanation(body, answer)
+    if task_n == 6 and answer_type == 'word':
+        if not answer:
+            continue
+        blocks = [p.strip() for p in re.split(r'\n\s*\n', instr or '') if p.strip()]
+        prompt = blocks[0] if blocks and 'Отредактируйте предложение' in blocks[0] else None
+        sents = [' '.join(p.split()) for p in (blocks[1:] if prompt else []) if p.strip()]
+        if not sents and body:
+            sents = [re.sub(r'^\s*\d{1,2}\)\s*', '', l).strip() for l in body.split('\n') if l.strip()]
+        if prompt and sents:
+            instr = prompt
+            body = ' '.join(sents)
+        if not explanation:
+            explanation = _lexnorm_explanation(instr, answer)
     if task_n == 1 and pkey:
         raw_passage = passage_bodies.get(pkey, '')
         marked, ok = mark_blank(raw_passage, instr)
@@ -462,6 +487,8 @@ for t in classified:
             if not explanation and answer:
                 kind = re.search(r'подберите\s+([^,]+), которое', instr or '')
                 explanation = f'Пропуск обозначен многоточием. Нужное слово — «{answer}».' + (f' Оно должно быть {kind.group(1)}.' if kind else '')
+    if pkey:
+        groups.setdefault(h, []).append(key)
     tasks.append({
         'seedKey': key,
         'n': task_n,

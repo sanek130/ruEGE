@@ -12,7 +12,7 @@ import { passages as bankPassages, tasks as bankTasks, variants as bankVariants 
 const allPassages = [...seedPassages, ...bankPassages];
 // У демо-КИМ 2015–2027 задания 1–4 извлечены из старого формата и частично битые;
 // актуальные форматы берём из банка ФИПИ.
-const allTasks = [...seedTasks.filter((t) => t.n !== 1 && t.n !== 2 && t.n !== 3 && t.n !== 4 && t.n !== 5), ...bankTasks];
+const allTasks = [...seedTasks.filter((t) => t.n !== 1 && t.n !== 2 && t.n !== 3 && t.n !== 4 && t.n !== 5 && t.n !== 6), ...bankTasks];
 const allVariants = [...seedVariants, ...bankVariants];
 import { theory as seedTheoryRu } from '../seed/theory.js';
 import { theory as seedTheoryFipi } from '../seed/fipi-theory.js';
@@ -65,7 +65,7 @@ const taskById = new Map(catalogTasks.map((t) => [String(t._id), t]));
 const taskNBySeed = new Map([...seedTasks, ...bankTasks].map((t) => [t.seedKey, t.n]));
 const bankByN = new Map();
 for (const t of bankTasks) {
-  if (t.n !== 1 && t.n !== 2 && t.n !== 3 && t.n !== 4 && t.n !== 5) continue;
+  if (t.n !== 1 && t.n !== 2 && t.n !== 3 && t.n !== 4 && t.n !== 5 && t.n !== 6) continue;
   const arr = bankByN.get(t.n) || [];
   arr.push(t);
   bankByN.set(t.n, arr);
