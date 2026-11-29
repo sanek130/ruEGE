@@ -200,6 +200,81 @@ def passage_title(h):
             return p['title']
     return 'Текст'
 
+passage_bodies = {p['seedKey']: p['body'] for p in passages}
+
+# ---------- задание 1: видимый пропуск в тексте ----------
+def _paragraph_spans(body):
+    spans = []
+    start = 0
+    for m in re.finditer(r'\n\s*\n', body):
+        spans.append((start, m.start()))
+        start = m.end()
+    spans.append((start, len(body)))
+    out = []
+    for a, b in spans:
+        text = body[a:b].strip()
+        if text:
+            out.append((a, b, text))
+    return out
+
+def _target_span(body, instr):
+    m = re.search(r'(первом|втором|третьем|четвёртом|пятом|шестом|последнем)\s*(?:\((\d{1,2})\))?\s+(предложении|абзаце|текста)', instr or '', re.I)
+    if not m:
+        return None
+    word, num_s, unit = m.group(1).lower(), m.group(2), m.group(3).lower()
+    num = int(num_s) if num_s else {'первом': 1, 'втором': 2, 'третьем': 3, 'четвёртом': 4, 'пятом': 5, 'шестом': 6, 'последнем': -1}[word]
+    paras = _paragraph_spans(body)
+    if unit.startswith('абзац') or unit == 'текста':
+        usable = [p for p in paras if not re.match(r'^\(По\s', p[2])]
+        if not usable:
+            usable = paras
+        if num == -1:
+            p = usable[-1]
+        else:
+            p = usable[num - 1] if 0 < num <= len(usable) else None
+        return (p[0], p[1]) if p else None
+    # «предложение»: в банке часто одно предложение = абзац или пометка (1)(2)(3)
+    for p in paras:
+        if num_s and f'({num})' in p[2]:
+            return (p[0], p[1])
+    return None
+
+def _blank_candidates(body):
+    cands = set()
+    for m in re.finditer(r'[ \t]+', body):
+        a, b = m.span()
+        prev = body[a - 1] if a else ''
+        nxt = body[b] if b < len(body) else ''
+        if b - a >= 2 and '\n' not in body[a:b]:
+            cands.add((a, b)); continue
+        if prev == '\n' and re.match(r'[а-яё]', nxt):
+            cands.add((a, b)); continue
+        if re.search(r'\(\d+\)$', body[:a]) and (re.match(r'[а-яё]', nxt) or nxt in ',.;:!?'):
+            cands.add((a, b)); continue
+        if nxt in ',.;:!?':
+            cands.add((a, b))
+    for m in re.finditer(r'\(\d+\)(?=,)', body):
+        cands.add((m.end(), m.end()))
+    return sorted(cands)
+
+def mark_blank(body, instr):
+    if not body:
+        return body, False
+    cands = _blank_candidates(body)
+    if not cands:
+        return body, False
+    scope = _target_span(body, instr)
+    if len(cands) > 1 and scope:
+        inside = [c for c in cands if scope[0] <= c[0] <= scope[1]]
+        if inside:
+            cands = inside
+    a, b = cands[0]
+    if a == b:
+        return body[:a] + ' … ' + body[a:], True
+    lead = (a == 0 or body[a - 1] == '\n')
+    mark = '… ' if lead else ' … '
+    return body[:a] + mark + body[b:].lstrip(' \t'), True
+
 # ---------- tasks ----------
 tasks = []
 groups = {}
@@ -259,20 +334,34 @@ for t in classified:
     if matching:
         body = ''
     ans_rec = answers.get(bid) or {}
+    task_n = ans_rec.get('n') or n
+    answer = ans_rec.get('answer', '')
+    answer_type = ans_rec.get('answerType') or t.get('answerType') or 'digits'
+    explanation = notes.get(bid.upper(), '')
+    passage_ref = pkey
+    if task_n == 1 and pkey:
+        raw_passage = passage_bodies.get(pkey, '')
+        marked, ok = mark_blank(raw_passage, instr)
+        if ok:
+            body = marked
+            passage_ref = None
+            if not explanation and answer:
+                kind = re.search(r'подберите\s+([^,]+), которое', instr or '')
+                explanation = f'Пропуск обозначен многоточием. Нужное слово — «{answer}».' + (f' Оно должно быть {kind.group(1)}.' if kind else '')
     tasks.append({
         'seedKey': key,
-        'n': ans_rec.get('n') or n,
+        'n': task_n,
         'type': 'fipi',
         'difficulty': 2,
         'instruction': instr,
         'body': body,
-        'passage': pkey,
-        'answer': ans_rec.get('answer', ''),
-        'answerType': ans_rec.get('answerType') or t.get('answerType') or 'digits',
+        'passage': passage_ref,
+        'answer': answer,
+        'answerType': answer_type,
         'matching': matching,
         'hints': [],
         'rules': [],
-        'explanation': notes.get(bid.upper(), ''),
+        'explanation': explanation,
         'source': 'ФИПИ, открытый банк заданий',
         'visibility': 'public',
     })

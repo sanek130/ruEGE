@@ -10,7 +10,9 @@ import mongoose from 'mongoose';
 import { passages as seedPassages, tasks as seedTasks, variants as seedVariants } from '../seed/fipi-data.js';
 import { passages as bankPassages, tasks as bankTasks, variants as bankVariants } from '../seed/fipi-bank-data.js';
 const allPassages = [...seedPassages, ...bankPassages];
-const allTasks = [...seedTasks, ...bankTasks];
+// У демо-КИМ 2015–2027 задание 1 извлечено из старого формата и частично битое;
+// актуальный формат «подберите слово на место пропуска» берём из банка ФИПИ.
+const allTasks = [...seedTasks.filter((t) => t.n !== 1), ...bankTasks];
 const allVariants = [...seedVariants, ...bankVariants];
 import { theory as seedTheoryRu } from '../seed/theory.js';
 import { theory as seedTheoryFipi } from '../seed/fipi-theory.js';
@@ -60,11 +62,19 @@ export const catalogTasks = allTasks.map((t, i) => {
   return o;
 });
 const taskById = new Map(catalogTasks.map((t) => [String(t._id), t]));
+const taskNBySeed = new Map([...seedTasks, ...bankTasks].map((t) => [t.seedKey, t.n]));
+const bankN1 = bankTasks.filter((t) => t.n === 1);
+let n1Cursor = 0;
+const taskKeyForVariant = (key) => {
+  if (taskBySeed.has(key)) return key;
+  if (taskNBySeed.get(key) === 1 && bankN1.length) return bankN1[n1Cursor++ % bankN1.length].seedKey;
+  return key;
+};
 
 export const catalogVariants = allVariants.map((v, i) => ({
   _id: seedOid(v.seedKey), subject: v.subject || 'russian', title: v.title, description: v.description || '',
   kind: v.kind || 'exam', n: v.n, difficulty: v.difficulty, year: v.year,
-  tasks: (v.tasks || []).map((k) => taskBySeed.get(k)?._id).filter(Boolean),
+  tasks: (v.tasks || []).map(taskKeyForVariant).map((k) => taskBySeed.get(k)?._id).filter(Boolean),
   author: null, visibility: 'public', official: v.official !== false,
   code: codeFromSeed(v.seedKey),
   settings: { timeLimit: 0, allowHints: true, allowRules: true, showTable: true, ...(v.settings || {}) },
