@@ -685,6 +685,14 @@ a.list-item:hover { background: var(--surface-2); color: var(--text); }
 .drill-board .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drill-board .streak { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); font-weight: 700; }
 .drill-board .score { color: var(--text-3); font-size: var(--text-sm); }
+.drill-body { min-height: 120px; }
+.drill-foot { margin-top: 8px; }
+.drill-right { font-weight: 500; }
+.drill-right b { color: var(--text); }
+.drill-why { margin-top: 6px; font-size: var(--text-sm); }
+.drill-why p { margin: 0 0 8px; }
+.drill-why ul, .drill-why ol { margin: 0 0 8px; padding-left: 20px; }
+.drill .card { padding: 16px; }
 
 /* ---------- motion ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
@@ -799,3 +807,4 @@ html[data-theme="dark"] .grain { mix-blend-mode: screen; opacity: .05; }
   .cu-p { display: none; }
   .theme-wipe { display: none; }
 }
+.drill-quote { margin: 0 0 14px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--surface-2); color: var(--text-2); font-size: var(--text-sm); line-height: 1.55; }

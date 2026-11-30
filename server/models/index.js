@@ -84,6 +84,7 @@ const AttemptItemSchema = new Schema({
   state: { type: Schema.Types.Mixed, default: {} },
   checked: { type: Boolean, default: false },
   correct: { type: Boolean, default: false },
+  pending: { type: Boolean, default: false },
   score: { type: Number, default: 0 },
   max: { type: Number, default: 1 },
   hints: [Number],
@@ -223,4 +224,13 @@ const DrillStatSchema = new Schema({
 }, { ...opts });
 DrillStatSchema.index({ user: 1, cat: 1 }, { unique: true });
 export const DrillStat = model('DrillStat', DrillStatSchema);
+
+const PracticeStatSchema = new Schema({
+  user: ref('User'),
+  n: { type: Number, required: true, index: true },
+  answered: { type: Number, default: 0 },
+  correct: { type: Number, default: 0 },
+}, { ...opts });
+PracticeStatSchema.index({ user: 1, n: 1 }, { unique: true });
+export const PracticeStat = model('PracticeStat', PracticeStatSchema);
 export const isId = (v) => Types.ObjectId.isValid(String(v || ''));

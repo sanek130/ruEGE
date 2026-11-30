@@ -14,6 +14,7 @@ import classRoutes from './routes/classes.js';
 import statsRoutes from './routes/stats.js';
 import theoryRoutes from './routes/theory.js';
 import drillRoutes from './routes/drill.js';
+import practiceRoutes from './routes/practice.js';
 import contentRoutes from './routes/content.js';
 import { seedIfEmpty } from './seed/index.js';
 
@@ -52,6 +53,7 @@ api.use('/classes', classRoutes);
 api.use('/stats', statsRoutes);
 api.use('/theory', theoryRoutes);
 api.use('/drill', drillRoutes);
+api.use('/practice', practiceRoutes);
 api.use('/', contentRoutes);
 api.use((req, res) => res.status(404).json({ error: 'Не найдено' }));
 app.use('/api', api);
