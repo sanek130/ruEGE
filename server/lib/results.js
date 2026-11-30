@@ -35,6 +35,7 @@ export async function buildResults({ filter, variant, students = null, viewer, a
       if (mode === 'full') {
         row.cells = a.items.map((it) => ({
           n: it.n, score: a.status === 'finished' || it.checked ? it.score : null, max: it.max,
+          pending: !!it.pending,
           answered: !!it.answer, hints: it.hints?.length || 0, rules: it.rules?.length || 0,
         }));
       }

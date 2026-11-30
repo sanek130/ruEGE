@@ -18,13 +18,13 @@ async function statsFor(uid) {
   const id = new mongoose.Types.ObjectId(String(uid));
   const user = await User.findById(id).select('name email streak createdAt lastSeen role');
   if (!user) fail(404, 'Пользователь не найден');
-  const attempts = await Attempt.find({ user: id }).sort({ updatedAt: -1 }).select('title kind status primary secondary maxPrimary fullExam startedAt finishedAt items.n items.correct items.checked items.score items.max items.hints items.rules assignment variant');
+  const attempts = await Attempt.find({ user: id }).sort({ updatedAt: -1 }).select('title kind status primary secondary maxPrimary fullExam startedAt finishedAt items.n items.correct items.checked items.score items.max items.pending items.hints items.rules assignment variant');
   const byN = {};
   let solved = 0, right = 0, hints = 0, rules = 0;
   for (const a of attempts) {
     for (const it of a.items) {
       hints += it.hints?.length || 0; rules += it.rules?.length || 0;
-      if (!it.checked) continue;
+      if (!it.checked || it.pending) continue;   // спорные не искажают статистику
       solved++; if (it.correct) right++;
       const b = (byN[it.n] ||= { n: it.n, solved: 0, correct: 0, score: 0, max: 0 });
       b.solved++; if (it.correct) b.correct++; b.score += it.score || 0; b.max += it.max || 0;

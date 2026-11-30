@@ -132,6 +132,7 @@ export async function landing({ params }) {
 }
 
 export function cellClass(c) {
+  if (c?.pending) return 'cell cell-none';   // эталон ещё проверяется — клетка нейтральна
   if (!c || c.score == null) return c?.answered ? 'cell cell-none' : 'cell cell-none';
   if (c.score >= c.max) return 'cell cell-ok';
   if (c.score > 0) return 'cell cell-part';
@@ -150,7 +151,7 @@ export function resultsTable(data, { teacher = false } = {}) {
     h('td.num', r.status === 'finished' ? tag('сдано', 'ok') : r.status === 'active' ? tag('решает', 'warn') : tag('не начато')),
     teacher ? h('td.num', r.hints || r.rules ? `${r.hints || 0} / ${r.rules || 0}` : '—') : null,
     teacher ? h('td.num', r.duration != null ? `${r.duration} мин` : '—') : null,
-    full ? data.columns.map((c, j) => { const cell = r.cells?.[j]; return h('td.num', cell ? h('span', { class: cellClass(cell), title: cell.hints || cell.rules ? `подсказок: ${cell.hints}, правил: ${cell.rules}` : '' }, cell.score == null ? (cell.answered ? '·' : '') : cell.score, cell.hints || cell.rules ? h('sup', { style: { color: 'var(--warn)' } }, '•') : null) : ''); }) : null,
+    full ? data.columns.map((c, j) => { const cell = r.cells?.[j]; return h('td.num', cell ? h('span', { class: cellClass(cell), title: cell.hints || cell.rules ? `подсказок: ${cell.hints}, правил: ${cell.rules}` : '' }, cell.pending ? '?' : (cell.score == null ? (cell.answered ? '·' : '') : cell.score), cell.hints || cell.rules ? h('sup', { style: { color: 'var(--warn)' } }, '•') : null) : ''); }) : null,
   ));
   const avg = full ? h('tr', h('td.sticky-col'), h('td.sticky-col.muted', { style: { left: '36px' } }, 'Средний % по заданию'), h('td'), h('td'), teacher ? h('td') : null, teacher ? h('td') : null, data.avg.map((a) => h('td.num.muted', a == null ? '' : a + '%'))) : null;
   return h('div.table-wrap', h('table.table', h('thead', head), h('tbody', body, avg)));

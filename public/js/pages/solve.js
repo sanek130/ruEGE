@@ -344,8 +344,9 @@ export async function page({ params, query }) {
     prog.append(h('div.ege-aside-overline', h('span', kindShort), h('span', A.fullExam ? 'ЕГЭ' : '2026')));
     const scored = finished || (!isExam && A.items.some((x) => x.checked));
     if (scored) {
-      const pr = A.items.reduce((s, x) => s + (x.score || 0), 0);
-      const mx = A.items.reduce((s, x) => s + (x.max || 0), 0);
+      const counted = A.items.filter((x) => !x.pending);
+      const pr = counted.reduce((s, x) => s + (x.score || 0), 0);
+      const mx = counted.reduce((s, x) => s + (x.max || 0), 0);
       prog.append(h('div.ege-progress-title', h('strong', A.fullExam ? A.secondary : pr), h('span', A.fullExam ? 'тестовых баллов' : `из ${mx} первичных`)));
       prog.append(h('div.ege-progress-track', h('i', { style: { width: `${mx ? Math.min(100, (pr / mx) * 100) : 0}%` } })));
       if (A.fullExam && subj) {
@@ -369,7 +370,7 @@ export async function page({ params, query }) {
       const links = h('div.stack.mt');
       if (A.assignment) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/assignment/' + A.assignment }, icon('chart', 16), 'Таблица класса'));
       else if (A.variant) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/variant/' + A.variant }, icon('chart', 16), 'Таблица результатов'));
-      if (isOwner && A.items.some((x) => x.score != null && x.score < x.max)) links.append(h('a.btn.btn-ghost.btn-block', { href: '/mistakes' }, icon('repeat', 16), 'Работа над ошибками'));
+      if (isOwner && A.items.some((x) => !x.pending && x.score != null && x.score < x.max)) links.append(h('a.btn.btn-ghost.btn-block', { href: '/mistakes' }, icon('repeat', 16), 'Работа над ошибками'));
       if (isOwner && A.variant && !A.assignment) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await api('/attempts', { method: 'POST', body: { variant: A.variant, restart: true } }); navigate('/solve/' + r.attempt._id); }) }, icon('repeat', 16), 'Решить ещё раз'));
       prog.append(links);
     }

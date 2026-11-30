@@ -61,8 +61,12 @@ function scoreItem(item, task) {
 }
 
 function recompute(a) {
-  a.primary = a.items.reduce((s, it) => s + (it.score || 0), 0);
-  a.maxPrimary = a.items.reduce((s, it) => s + (it.max || 0), 0);
+  // Спорные задания (эталон ещё проверяется) не входят ни в числитель, ни в
+  // знаменатель: иначе «0 из 30» вместо «0 из 3» — ученик видит провал там,
+  // где половина заданий просто не оценивается.
+  const counted = a.items.filter((it) => !it.pending);
+  a.primary = counted.reduce((s, it) => s + (it.score || 0), 0);
+  a.maxPrimary = counted.reduce((s, it) => s + (it.max || 0), 0);
   const subj = getSubject(a.subject);
   a.secondary = a.fullExam ? toSecondary(subj, a.primary) : Math.round((a.primary / Math.max(1, a.maxPrimary)) * 100);
 }
