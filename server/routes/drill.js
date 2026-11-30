@@ -8,7 +8,7 @@ import { DrillStat, User } from '../models/index.js';
 import { requireAuth } from '../lib/auth.js';
 import {
   DRILL_CATEGORIES, DRILL_CATEGORY_BY_ID, tasksByN, solvedByN,
-  stressPool, rulesByN, firstSentence,
+  stressPool, rulesByN, promptVariants, distractorsFor,
 } from '../lib/drillbank.js';
 
 const router = Router();
@@ -25,11 +25,23 @@ function remember(q) {
   if (ISSUED.size > ISSUED_MAX) ISSUED.delete(ISSUED.keys().next().value);
 }
 
+// Недавно заданные вопросы, чтобы тренажёр не повторялся, пока есть свежие.
+// Хранится в памяти: при перезапуске повторяемость не важна.
+const RECENT = new Map();
+const RECENT_MAX = 400;
+function trimmed(map) {
+  if (map.size <= RECENT_MAX) return;
+  for (const k of [...map.keys()].slice(0, map.size - RECENT_MAX)) map.delete(k);
+}
+
 // ---------- механика 1: ударение ----------
 function stressQuestion() {
   const pool = stressPool();
   if (pool.length < 4) return null;
-  const right = pick(pool);
+  const fresh = pool.filter((p) => !RECENT.has(`s:${p.word}`));
+  const right = pick(fresh.length ? fresh : pool);
+  RECENT.set(`s:${right.word}`, Date.now());
+  trimmed(RECENT);
   const vowels = [...right.word].map((c, i) => (/[аеёиоуыэюя]/.test(c) ? i : -1)).filter((i) => i >= 0);
   const correctForm = right.form;
   const stressIdx = [...correctForm].findIndex((c) => /[А-ЯЁ]/.test(c) || c === 'Ё');
@@ -59,7 +71,10 @@ function stressQuestion() {
 function taskQuestion(n) {
   const list = solvedByN(n);
   if (!list.length) return null;
-  const t = pick(list);
+  const fresh = list.filter((t) => !RECENT.has(`t:${t.seedKey}`));
+  const t = pick(fresh.length ? fresh : list);
+  RECENT.set(`t:${t.seedKey}`, Date.now());
+  trimmed(RECENT);
   return {
     taskId: String(t._id),
     explain: t.explanation || '',
@@ -68,25 +83,25 @@ function taskQuestion(n) {
 }
 
 // ---------- механика 3: вопрос по правилу ----------
-// Проверяем узнавание правила: показываем формулировку и просим выбрать его
-// название. Дистракторы берём из СОСЕДНИХ номеров (та же тематическая группа),
-// иначе среди вариантов окажутся заведомо чужие темы и вопрос станет слишком
-// лёгким. Формулировки, где название правила «протекает» в тексте, отбрасываем.
-const THEMES = [[1, 3], [4, 8], [9, 15], [16, 21], [22, 26]]; // блоки КИМ
-const themeOf = (n) => THEMES.find(([a, b]) => n >= a && n <= b) || [1, 26];
-
+// Проверяем узнавание правила: показываем формулировку и просим его название.
 function ruleQuestion(n) {
-  const list = rulesByN(n).filter((r) => !firstSentence(r.text).toLowerCase().includes(r.title.toLowerCase().slice(0, 8)));
+  const list = rulesByN(n);
   if (!list.length) return null;
-  const right = pick(list);
-  const [lo, hi] = themeOf(n);
-  const neighbours = shuffle(rulesByN().filter((r) => r.n !== n && r.n >= lo && r.n <= hi && r.title !== right.title));
-  const distractors = [];
-  for (const r of neighbours) if (!distractors.includes(r.title)) distractors.push(r.title);
-  const options = shuffle([right.title, ...distractors.slice(0, 3)]);
+  // если правило уже спрашивали, пока не отработали остальные — смещаемся к
+  // наименее спрашиваемому: у некоторых номеров правил всего два.
+  // у номера может быть всего два правила — тогда набираем варианты
+  // формулировки одного и того же правила, чтобы вопрос не повторялся
+  const pairs = [];
+  for (const r of list) for (const v of promptVariants(r)) pairs.push({ rule: r, prompt: v });
+  const fresh = pairs.filter((p) => !RECENT.has(`p:${p.rule.key}|${p.prompt}`));
+  const chosen = pick(fresh.length ? fresh : pairs);
+  const right = chosen.rule;
+  RECENT.set(`p:${right.key}|${chosen.prompt}`, Date.now());
+  trimmed(RECENT);
+  const options = shuffle([right.title, ...distractorsFor(right, n)]);
   if (options.length < 4) return null;
   return {
-    q: `Как называется правило?\n\n«${firstSentence(right.text)}»`,
+    q: `Как называется правило?\n\n«${chosen.prompt}»`,
     options,
     answer: options.indexOf(right.title),
     explain: `**${right.title}** (задание ${n}). ${right.text.slice(0, 700)}`,

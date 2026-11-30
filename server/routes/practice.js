@@ -5,7 +5,7 @@
 // Если по номеру ещё нет задания с подтверждённым эталоном, отдаём вопрос на
 // узнавание правила: нарешка остаётся бесконечной в любом случае.
 import { Router } from 'express';
-import { tasksByN, solvedByN, rulesByN, firstSentence } from '../lib/drillbank.js';
+import { tasksByN, solvedByN, rulesByN, promptVariants, distractorsFor } from '../lib/drillbank.js';
 import { scoreAnswer } from '../../shared/scoring.js';
 import { taskMeta } from '../../shared/subjects/index.js';
 import { PracticeStat, User } from '../models/index.js';
@@ -67,17 +67,17 @@ function taskExercise(n) {
 
 // Вопрос на узнавание правила — резерв для номеров без подтверждённых ответов.
 function ruleQuiz(n) {
-  const list = rulesByN(n).filter((r) => !firstSentence(r.text).toLowerCase().includes(r.title.toLowerCase().slice(0, 8)));
+  const list = rulesByN(n);
   if (!list.length) return null;
-  const right = pick(list);
-  const neighbours = shuffle(rulesByN().filter((r) => r.n !== n && Math.abs(r.n - n) <= 4 && r.title !== right.title));
-  const distractors = [];
-  for (const r of neighbours) if (!distractors.includes(r.title)) distractors.push(r.title);
-  const options = shuffle([right.title, ...distractors.slice(0, 3)]);
+  const pairs = [];
+  for (const r of list) for (const v of promptVariants(r)) pairs.push({ rule: r, prompt: v });
+  const chosen = pick(pairs);
+  const right = chosen.rule;
+  const options = shuffle([right.title, ...distractorsFor(right, n)]);
   if (options.length < 4) return null;
   return {
     id: uid(), n, kind: 'rules',
-    q: `Как называется правило?\n\n«${firstSentence(right.text)}»`,
+    q: `Как называется правило?\n\n«${chosen.prompt}»`,
     options, answer: options.indexOf(right.title),
     explain: `**${right.title}** (задание ${n}). ${right.text.slice(0, 700)}`,
   };
