@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { Task, Passage, Variant, Theory, News, Project, Setting, User, Klass, Assignment } from '../models/index.js';
 import { news, projects } from './tasks.js';
-import { catalogTheory, variantBySeedKey, seedOid } from '../lib/catalog.js';
+import { catalogTheory, variantBySeedKey, seedOid, catalogVariants } from '../lib/catalog.js';
 
 // Контент (задания, варианты, теория, тексты) больше не хранится в БД —
 // он загружается в память из server/seed/*.js (см. server/lib/catalog.js).
@@ -48,12 +48,12 @@ async function seedDemo() {
   const s2 = await User.create({ email: 'student2@demo.ru', name: 'Мария Ковалёва', role: 'student', passwordHash: hash });
   await User.create({ email: 'admin@demo.ru', name: 'Администратор', role: 'admin', passwordHash: hash });
   const k = await Klass.create({ name: '11 «А» · русский язык', teacher: teacher._id, code: 'DEMO11', students: [student._id, s2._id] });
-  // варианты из каталога (ФИПИ) — их _id детерминированы из seedKey
-  const v = variantBySeedKey('v-fipi-2025');
-  const v2 = variantBySeedKey('v-fipi-2024');
+  // варианты из каталога — их _id детерминированы из seedKey
+  const v = variantBySeedKey('v-ruege-n18-1') || catalogVariants[0];
+  const v2 = variantBySeedKey('v-ruege-p-c1c6d14a68') || catalogVariants[1];
   if (v && v2) {
-    await Assignment.create({ class: k._id, variant: v._id, teacher: teacher._id, title: 'Демо-вариант ЕГЭ 2025', deadline: new Date(Date.now() + 5 * 86400000), settings: { showTable: 'full' } });
-    await Assignment.create({ class: k._id, variant: v2._id, teacher: teacher._id, title: 'Демо-вариант ЕГЭ 2024', settings: { showTable: 'scores' } });
+    await Assignment.create({ class: k._id, variant: v._id, teacher: teacher._id, title: `Демо: ${v.title}`, deadline: new Date(Date.now() + 5 * 86400000), settings: { showTable: 'full' } });
+    await Assignment.create({ class: k._id, variant: v2._id, teacher: teacher._id, title: `Демо: ${v2.title}`, settings: { showTable: 'scores' } });
   }
   console.log('[seed] демо: teacher@demo.ru / student@demo.ru / admin@demo.ru, пароль demo1234');
 }

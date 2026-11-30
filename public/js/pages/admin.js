@@ -1,4 +1,4 @@
-import { h, icon, api, store, pageHead, empty, tag, fmtDateTime, fmtDate, toast, isAdmin, confirmDialog, modal, select, debounce } from '../core.js';
+import { h, icon, api, store, pageHead, empty, tag, fmtDateTime, fmtDate, toast, isAdmin, confirmDialog, modal, select, debounce, pageLoading, animateIn } from '../core.js';
 import { reportsTab } from './teacher.js';
 
 const ROLES = [['student', 'Ученик'], ['teacher', 'Учитель'], ['admin', 'Администратор']];
@@ -11,7 +11,7 @@ export async function page({ query }) {
   const body = h('div');
   const drawTabs = () => tabs.replaceChildren(...T.map(([k, l]) => h('button', { type: 'button', class: tab === k ? 'on' : '', onclick: () => { tab = k; history.replaceState({}, '', '/admin?tab=' + k); drawTabs(); load(); } }, l)));
   const views = { overview, users, news, projects, tickets, reports: () => reportsTab(true), settings };
-  async function load() { body.replaceChildren(h('div.page-loading', h('div.spinner'))); body.replaceChildren(await views[tab]()); }
+  async function load() { body.replaceChildren(pageLoading()); body.replaceChildren(await views[tab]()); animateIn(body); }
   drawTabs(); load();
   return h('div', pageHead('Администрирование', 'Пользователи, контент сайта, обращения и настройки.'), tabs, body);
 }

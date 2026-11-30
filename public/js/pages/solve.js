@@ -1,4 +1,4 @@
-import { h, icon, api, store, clear, toast, modal, confirmDialog, onCleanup, navigate, debounce, taskMeta, subject, md, DIFF, pluralN, fmtDateTime, setUser } from '../core.js';
+import { h, icon, api, store, clear, toast, modal, confirmDialog, onCleanup, navigate, debounce, taskMeta, subject, md, DIFF, pluralN, fmtDateTime, setUser, btnLoading, curtainIn } from '../core.js';
 import { createTaskView, showRule, ruleInfo } from '../engine/task.js';
 import { buildExplanation } from '../engine/explain.js';
 
@@ -33,6 +33,7 @@ export async function page({ params, query }) {
   const isExam = A.kind === 'exam';
   let cur = Math.max(0, Math.min(A.items.length - 1, Number(query.i) || 0));
   let view = null;
+  let wasFinished = false;
   const flagged = new Set();
   const subj = subject(A.subject);
 
@@ -120,6 +121,7 @@ export async function page({ params, query }) {
     cur = i;
     history.replaceState({}, '', `/solve/${A._id}?i=${i}`);
     renderNums(); renderCard(); renderSide();
+    body.classList.remove('clip-w'); void body.offsetWidth; body.classList.add('clip-w');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const navKeys = (e) => {
@@ -187,7 +189,11 @@ export async function page({ params, query }) {
       },
       openRule, onReport: (word) => reportDialog({ task: t._id, word }),
     });
-    body.append(t.instruction ? h('div.task-instr', { html: md(t.instruction) }) : null, view.el);
+    body.append(
+      ...(t.official ? [h('div.muted.small.mb', 'Задание составлено по материалам ', h('a', { href: 'https://fipi.ru', target: '_blank', rel: 'noopener' }, 'ФИПИ'), ' — открытый банк заданий.')] : []),
+      ...(t.instruction ? [h('div.task-instr', { html: md(t.instruction) })] : []),
+      view.el,
+    );
 
     // подсказки
     const hintsCount = t.hintsCount || 0;
@@ -228,10 +234,10 @@ export async function page({ params, query }) {
       h('div.row', h('button.btn.btn-ghost', { type: 'button', disabled: cur === 0, onclick: () => go(cur - 1) }, icon('chevronL', 16), 'Назад'),
         h('button.link-btn.small', { type: 'button', onclick: () => reportDialog({ task: t._id }) }, icon('flag', 13), 'Ошибка в задании')),
       h('div.row',
-        isOwner && active() && !isExam && !it.checked && t.answerType !== 'essay' ? h('button.btn.btn-primary', { type: 'button', onclick: () => check() }, icon('check', 16), 'Проверить') : null,
-        isOwner && active() && !isExam && !it.checked && t.answerType === 'essay' ? h('button.btn.btn-primary', { type: 'button', onclick: () => check() }, 'Сохранить и оценить') : null,
+        isOwner && active() && !isExam && !it.checked && t.answerType !== 'essay' ? h('button.btn.btn-primary', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, icon('check', 16), 'Проверить') : null,
+        isOwner && active() && !isExam && !it.checked && t.answerType === 'essay' ? h('button.btn.btn-primary', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, 'Сохранить и оценить') : null,
         cur < A.items.length - 1 ? h('button', { type: 'button', class: 'btn ' + (isExam || it.checked ? 'btn-primary' : 'btn-ghost'), onclick: () => go(cur + 1) }, 'Далее', icon('chevronR', 16)) :
-          (isOwner && active() ? h('button.btn.btn-ok', { type: 'button', onclick: () => finish() }, 'Завершить') : null),
+          (isOwner && active() ? h('button.btn.btn-ok', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, 'Завершить') : null),
       ),
     );
     body.append(foot);
@@ -253,11 +259,11 @@ export async function page({ params, query }) {
       !canGrade && !it.essay ? h('p.muted', 'Сочинение проверит учитель.') : null,
       h('div.table-wrap', table),
       h('div.row-between.mt', h('span', 'Итого: ', total), canGrade ? h('button.btn.btn-primary', {
-        type: 'button', onclick: async () => {
+        type: 'button', onclick: (e) => btnLoading(e.currentTarget, async () => {
           const r = await api(`/attempts/${A._id}/items/${A.items.indexOf(it)}/essay`, { method: 'PUT', body: { scores } });
           it.essay = r.item.essay; it.score = r.item.score; it.checked = true; A.primary = r.primary; A.secondary = r.secondary;
           toast('Оценка сохранена', 'ok'); renderNums(); renderCard(); renderSide();
-        },
+        }),
       }, 'Сохранить оценку') : null),
     );
   }
@@ -357,16 +363,18 @@ export async function page({ params, query }) {
     );
     renderProgress();
     if (limit && active()) { timerEl = h('b.timer'); prog.append(h('div.ege-progress-bottom', h('span', 'Время'), timerEl)); tick(); } else timerEl = null;
-    if (isOwner && active()) prog.append(h('button.btn.btn-ok.btn-block.mt', { type: 'button', onclick: () => finish() }, isExam ? 'Завершить вариант' : 'Завершить тренировку'));
+    if (isOwner && active()) prog.append(h('button.btn.btn-ok.btn-block.mt', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, isExam ? 'Завершить вариант' : 'Завершить тренировку'));
     if (finished) {
       const links = h('div.stack.mt');
       if (A.assignment) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/assignment/' + A.assignment }, icon('chart', 16), 'Таблица класса'));
       else if (A.variant) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/variant/' + A.variant }, icon('chart', 16), 'Таблица результатов'));
       if (isOwner && A.items.some((x) => x.score != null && x.score < x.max)) links.append(h('a.btn.btn-ghost.btn-block', { href: '/mistakes' }, icon('repeat', 16), 'Работа над ошибками'));
-      if (isOwner && A.variant && !A.assignment) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: async () => { const r = await api('/attempts', { method: 'POST', body: { variant: A.variant, restart: true } }); navigate('/solve/' + r.attempt._id); } }, icon('repeat', 16), 'Решить ещё раз'));
+      if (isOwner && A.variant && !A.assignment) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await api('/attempts', { method: 'POST', body: { variant: A.variant, restart: true } }); navigate('/solve/' + r.attempt._id); }) }, icon('repeat', 16), 'Решить ещё раз'));
       prog.append(links);
     }
     side.append(prog);
+    if (finished && !wasFinished) requestAnimationFrame(() => curtainIn(prog));
+    wasFinished = finished;
 
     // пояснение
     const coachText = review && it.score != null

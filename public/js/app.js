@@ -42,10 +42,17 @@ function isActive(item, path) {
   return path === item.href || path.startsWith(item.href + '/');
 }
 
-function toggleTheme() {
+function toggleTheme(e) {
   const cur = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = cur;
   try { localStorage.setItem('ruege-theme', cur); } catch { /* */ }
+  const wipe = h('div.theme-wipe');
+  const hasPos = e && e.clientX > 0;
+  wipe.style.setProperty('--cx', (hasPos ? (e.clientX / innerWidth) * 100 : 50) + '%');
+  wipe.style.setProperty('--cy', (hasPos ? (e.clientY / innerHeight) * 100 : 50) + '%');
+  document.body.append(wipe);
+  requestAnimationFrame(() => requestAnimationFrame(() => wipe.classList.add('go')));
+  setTimeout(() => wipe.remove(), 800);
   renderChrome();
 }
 
@@ -57,8 +64,7 @@ function renderChrome() {
   clear(topbar).append(
     h('button.ege-mobile-menu', { type: 'button', 'aria-label': menuOpen ? 'Закрыть меню' : 'Открыть меню', 'aria-expanded': String(menuOpen), onclick: toggleMenu }, icon(menuOpen ? 'x' : 'menu', 19)),
     h('a.ege-brand', { href: '/', 'aria-label': 'ruEGE — на главную' },
-      h('span.ege-brand-mark', icon('book', 19)),
-      h('span.ege-brand-word', 'ru', h('span', 'ЕГЭ'))),
+      h('img.ege-brand-logo', { src: '/logo.png', alt: 'ruEGE', width: 128, height: 57 })),
     h('nav.ege-top-links', { 'aria-label': 'Основные разделы' },
       [['/train', 'Тренировка'], ['/variants', 'Варианты'], ['/theory', 'Теория'], ['/news', 'Новости']].map(([href, label]) => h('a', { href, class: path.startsWith(href) ? 'is-current' : '' }, label))),
     h('div.ege-top-spacer'),
@@ -88,7 +94,7 @@ function renderChrome() {
         h('strong', u ? 'Решайте задания каждый день' : 'Войдите, чтобы сохранять прогресс'),
         h('span.ege-daily-foot', h('b', 'ruЕГЭ'), h('span', 'бесплатно'))),
     h('div.ege-side-bottom',
-      u ? h('span.ege-avatar', (u.name || u.email || '?').trim()[0].toUpperCase()) : h('span.ege-avatar', icon('book', 15)),
+      u ? h('span.ege-avatar', (u.name || u.email || '?').trim()[0].toUpperCase()) : h('span.ege-avatar', icon('user', 15)),
       h('div', null, h('strong', u ? (u.name || u.email) : 'Гость'), h('span', u ? (isAdmin() ? 'Администратор' : isTeacher() ? 'Учитель' : 'Ученик') : 'Войдите, чтобы сохранять прогресс')),
       u ? h('a', { href: '#', 'aria-label': 'Выйти', title: 'Выйти', onclick: (e) => { e.preventDefault(); logout(); } }, icon('logout', 16)) :
         h('a', { href: '/login', 'aria-label': 'Войти', title: 'Войти' }, icon('login', 16)),

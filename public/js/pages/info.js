@@ -22,7 +22,7 @@ export async function newsItem({ params }) {
 function donateLinks() {
   const s = store.meta?.site || {};
   const list = (s.donate || []).filter((d) => d.url);
-  return list.length ? h('div.grid.grid-2', list.map((d) => h('a.card.donate-card', { href: d.url, target: '_blank', rel: 'noopener', style: { color: 'var(--text)' } },
+  return list.length ? h('div.grid.grid-2', list.map((d) => h('a.card.donate-card.tilt', { href: d.url, target: '_blank', rel: 'noopener', style: { color: 'var(--text)' } },
     h('div.row', icon('heart', 18), h('b', d.title)), d.note ? h('p.muted.small.mt', d.note) : null))) : h('p.muted', 'Ссылки для поддержки скоро появятся.');
 }
 

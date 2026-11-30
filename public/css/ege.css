@@ -1,73 +1,73 @@
 .ege-root {
-  --page: #181e26;
-  --page-soft: #1c232c;
-  --panel: #202833;
-  --panel-raised: #252f3a;
-  --panel-sunk: #1b222b;
-  --ink: #e6edf4;
-  --ink-soft: #bdc9d5;
-  --muted: #96a4b2;
-  --faint: #7d8ea0;
-  --line: #35414e;
-  --line-strong: #465462;
-  --blue: #83b5e4;
-  --blue-deep: #172331;
-  --blue-soft: rgba(111, 166, 215, 0.13);
-  --blue-wash: rgba(111, 166, 215, 0.06);
-  --yellow: #ddbd7b;
-  --yellow-soft: rgba(221, 189, 123, 0.12);
-  --green: #84bca4;
-  --green-soft: rgba(132, 188, 164, 0.13);
-  --red: #df9999;
-  --red-soft: rgba(223, 153, 153, 0.1);
-  --accent-ink: #172331;
-  --sidebar-bg: #1b222b;
-  --sidebar-surface: #242e39;
-  --sidebar-ink: #e6edf4;
-  --sidebar-muted: #a8b5c2;
-  --sidebar-line: #34414d;
-  --sidebar-active: #293c50;
-  --sidebar-accent: #91bee7;
+  --page: #0f0f0f;
+  --page-soft: #141414;
+  --panel: #191919;
+  --panel-raised: #222222;
+  --panel-sunk: #141414;
+  --ink: #ededed;
+  --ink-soft: #a3a3a3;
+  --muted: #8a8a8a;
+  --faint: #4d4d4d;
+  --line: #222222;
+  --line-strong: #3a3a3a;
+  --blue: #ededed;
+  --blue-deep: #0f0f0f;
+  --blue-soft: rgba(237, 237, 237, 0.1);
+  --blue-wash: rgba(237, 237, 237, 0.05);
+  --yellow: #e0b457;
+  --yellow-soft: rgba(224, 180, 87, 0.14);
+  --green: #57c785;
+  --green-soft: rgba(87, 199, 133, 0.14);
+  --red: #e06c6c;
+  --red-soft: rgba(224, 108, 108, 0.12);
+  --accent-ink: #0f0f0f;
+  --sidebar-bg: #121212;
+  --sidebar-surface: #1c1c1c;
+  --sidebar-ink: #ededed;
+  --sidebar-muted: #8a8a8a;
+  --sidebar-line: #222222;
+  --sidebar-active: #262626;
+  --sidebar-accent: #ededed;
   color-scheme: dark;
   min-height: 100dvh;
   background: var(--page);
   color: var(--ink);
-  font-family: 'Golos Text', 'Segoe UI', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   overflow: clip;
 }
 
 [data-theme="light"] .ege-root {
-  --page: #f0f3f6;
-  --page-soft: #e9eef3;
-  --panel: #f8fafc;
-  --panel-raised: #edf2f6;
-  --panel-sunk: #e5ebf1;
-  --ink: #1d2a37;
-  --ink-soft: #465766;
-  --muted: #617383;
-  --faint: #8496a8;
-  --line: #d5dee7;
-  --line-strong: #b8c6d3;
-  --blue: #286b9f;
-  --blue-deep: #1e5c8d;
-  --blue-soft: rgba(40, 107, 159, 0.1);
-  --blue-wash: rgba(40, 107, 159, 0.05);
-  --yellow: #83651e;
-  --yellow-soft: rgba(131, 101, 30, 0.1);
-  --green: #34785b;
-  --green-soft: rgba(52, 120, 91, 0.1);
-  --red: #a34d4d;
-  --red-soft: rgba(163, 77, 77, 0.1);
-  --accent-ink: #f7fafc;
-  --sidebar-bg: #e9eef3;
-  --sidebar-surface: #e1e9f0;
-  --sidebar-ink: #1d2a37;
-  --sidebar-muted: #526575;
-  --sidebar-line: #d2dce5;
-  --sidebar-active: #d7e5f1;
-  --sidebar-accent: #245f8e;
+  --page: #fcfcfc;
+  --page-soft: #f6f6f6;
+  --panel: #f6f6f6;
+  --panel-raised: #f0f0f0;
+  --panel-sunk: #ffffff;
+  --ink: #212121;
+  --ink-soft: #717171;
+  --muted: #949494;
+  --faint: #cdcdcd;
+  --line: #f6f6f6;
+  --line-strong: #e0e0e0;
+  --blue: #212121;
+  --blue-deep: #000000;
+  --blue-soft: rgba(0, 0, 0, 0.07);
+  --blue-wash: rgba(0, 0, 0, 0.04);
+  --yellow: #9a6a15;
+  --yellow-soft: rgba(154, 106, 21, 0.12);
+  --green: #23824f;
+  --green-soft: rgba(35, 130, 79, 0.12);
+  --red: #c03d3d;
+  --red-soft: rgba(192, 61, 61, 0.1);
+  --accent-ink: #fcfcfc;
+  --sidebar-bg: #f6f6f6;
+  --sidebar-surface: #f0f0f0;
+  --sidebar-ink: #212121;
+  --sidebar-muted: #717171;
+  --sidebar-line: #e8e8e8;
+  --sidebar-active: #ececec;
+  --sidebar-accent: #212121;
   color-scheme: light;
 }
 
@@ -104,25 +104,10 @@
   flex: none;
 }
 
-.ege-brand-mark {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  color: var(--accent-ink);
-  background: var(--blue);
-  border-radius: 9px 9px 9px 3px;
-}
-
-.ege-brand-word {
-  font-family: 'Literata', Georgia, serif;
-  font-size: 18px;
-  font-weight: 650;
-  letter-spacing: -0.055em;
-}
-
-.ege-brand-word span {
-  color: var(--blue);
+.ege-brand-logo {
+  display: block;
+  height: 32px;
+  width: auto;
 }
 
 .ege-top-links {
@@ -133,6 +118,7 @@
 }
 
 .ege-top-links a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 0 15px;
@@ -140,6 +126,24 @@
   border-bottom: 2px solid transparent;
   font-size: 13px;
   transition: color 150ms ease, border-color 150ms ease;
+}
+
+.ege-top-links a:not(.is-current)::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 0;
+  height: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s cubic-bezier(.22, .61, .36, 1);
+}
+
+.ege-top-links a:not(.is-current):hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 .ege-top-links a:hover,
@@ -186,7 +190,7 @@
   color: var(--ink-soft);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 12px;
   transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
@@ -194,7 +198,6 @@
 
 .ege-theme-toggle:hover {
   border-color: var(--blue);
-  transform: translateY(-1px);
 }
 
 .ege-theme-toggle svg {
@@ -271,7 +274,7 @@
   color: var(--sidebar-accent);
   background: color-mix(in srgb, var(--sidebar-accent) 12%, transparent);
   border-radius: 4px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
 }
 
@@ -451,10 +454,10 @@
 .ege-heading h1 {
   margin: 6px 0 0;
   color: var(--ink);
-  font-family: 'Literata', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(27px, 3vw, 39px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   line-height: 1.19;
 }
 
@@ -492,7 +495,7 @@
 
 .ege-session-ring span {
   color: var(--blue);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 13px;
 }
 
@@ -526,7 +529,6 @@
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 3px 12px rgba(28, 29, 24, 0.045);
   animation: ege-arrive 450ms 40ms ease both;
 }
 
@@ -552,7 +554,7 @@
 
 .ege-task-number {
   color: var(--blue);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 20px;
   letter-spacing: -0.08em;
 }
@@ -639,14 +641,13 @@
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
   transition: background 140ms ease, color 140ms ease, transform 140ms ease;
 }
 
 .ege-question-steps button:hover {
   color: var(--ink);
-  transform: translateY(-1px);
 }
 
 .ege-question-steps button.is-current {
@@ -657,7 +658,7 @@
 .ege-question-strip > .ege-step-of {
   margin-left: 4px;
   color: var(--faint);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 9px;
 }
 
@@ -703,7 +704,7 @@
 
 .ege-text-margin span {
   color: var(--faint);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 7px;
   letter-spacing: 0.13em;
   writing-mode: vertical-rl;
@@ -739,7 +740,7 @@
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
   line-height: 1;
   transform: translateY(-1px);
@@ -748,7 +749,6 @@
 
 .ege-punct-slot:hover {
   border-color: color-mix(in srgb, var(--blue) 42%, transparent);
-  transform: translateY(-2px);
 }
 
 .ege-punct-slot.is-selected {
@@ -812,7 +812,7 @@
   background: var(--panel-sunk);
   border: 1px solid var(--line-strong);
   border-radius: 5px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -821,7 +821,7 @@
 
 .ege-answer-field > span {
   color: var(--faint);
-  font-family: 'Golos Text', 'Segoe UI', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 10px;
   font-weight: 400;
   letter-spacing: 0;
@@ -840,26 +840,29 @@
 }
 
 .ege-check-button {
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   margin-left: auto;
-  padding: 0 16px;
+  padding: 0 24px;
   color: var(--accent-ink);
   background: var(--blue);
-  border: 1px solid var(--blue);
-  border-radius: 5px;
+  border: 1.5px solid var(--blue);
+  border-radius: 999px;
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  transition: transform 150ms ease, filter 150ms ease;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 150ms ease, background 150ms ease;
 }
 
 .ege-check-button:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--blue) 88%, #000);
+}
+
+.ege-check-button:active {
+  transform: scale(.96);
 }
 
 .ege-work-tools {
@@ -922,7 +925,7 @@
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 3px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 8px;
 }
 
@@ -1097,9 +1100,9 @@
 .ege-rule-body h2 {
   margin: 7px 0 7px;
   color: var(--ink);
-  font-family: 'Literata', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.3;
 }
@@ -1162,7 +1165,7 @@
 
 .ege-aside-overline {
   color: var(--faint);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 8px;
   letter-spacing: 0.1em;
 }
@@ -1372,7 +1375,6 @@
     width: min(280px, 84vw);
     height: calc(100dvh - 68px);
     min-height: 0;
-    box-shadow: 18px 18px 38px rgba(0, 0, 0, 0.19);
     opacity: 0;
     pointer-events: none;
     transform: translateX(-10px);
@@ -1409,13 +1411,8 @@
     gap: 10px;
   }
 
-  .ege-brand-mark {
-    width: 31px;
-    height: 31px;
-  }
-
-  .ege-brand-word {
-    font-size: 16px;
+  .ege-brand-logo {
+    height: 27px;
   }
 
   .ege-sidebar {
@@ -1611,3 +1608,5 @@
 @media (max-width: 640px) {
   .ege-exercise-body { padding: 6px 14px 16px; }
 }
+
+.ege-avatar .ico { display: block; }

@@ -1,4 +1,4 @@
-import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, DIFF, fmtDateTime, pluralN, toast, isTeacher, copyText, confirmDialog, requireLogin, taskMeta, subject, select, promptDialog } from '../core.js';
+import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, DIFF, fmtDateTime, pluralN, toast, isTeacher, copyText, confirmDialog, requireLogin, taskMeta, subject, select, promptDialog, pageLoading, animateIn } from '../core.js';
 import { stripBody } from '/shared/dsl.js';
 
 const preview = (t) => (stripBody(t.body || '').replace(/\{[^}]*\}/g, '..').replace(/\n/g, ' ').slice(0, 120) || t.instruction?.slice(0, 120) || (t.matching ? 'Соответствие' : ''));
@@ -15,11 +15,12 @@ export async function cabinet({ query }) {
   const drawTabs = () => tabs.replaceChildren(...T.map(([k, l]) => h('button', { type: 'button', class: tab === k ? 'on' : '', onclick: () => { tab = k; history.replaceState({}, '', '/teacher?tab=' + k); drawTabs(); load(); } }, l)));
   drawTabs();
   async function load() {
-    body.replaceChildren(h('div.page-loading', h('div.spinner')));
+    body.replaceChildren(pageLoading());
     if (tab === 'tasks' || tab === 'bank') body.replaceChildren(await tasksTab(tab === 'tasks'));
     if (tab === 'variants') body.replaceChildren(await variantsTab());
     if (tab === 'theory') body.replaceChildren(await theoryTab());
     if (tab === 'reports') body.replaceChildren(await reportsTab());
+    animateIn(body);
   }
   load();
   const cls = await api('/classes');

@@ -22,6 +22,7 @@ export function publicTask(t, { reveal = false, full = false } = {}) {
     rules: t.rules?.length ? t.rules : (meta.rules || []),
     author: userBrief(t.author),
     visibility: t.visibility,
+    official: !!t.official,
     source: t.source,
     stats: t.stats,
     revealed: !!(reveal || full),

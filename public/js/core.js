@@ -130,6 +130,7 @@ export const mdEl = (text, cls = 'prose') => h('div', { class: cls, html: md(tex
 let toastBox;
 export function toast(text, kind = 'info') {
   if (!toastBox) { toastBox = h('div.toasts', { role: 'status', 'aria-live': 'polite' }); document.body.append(toastBox); }
+  while (toastBox.children.length >= 3) toastBox.firstElementChild.remove();
   const t = h('div', { class: `toast toast-${kind}` }, text);
   toastBox.append(t);
   setTimeout(() => t.classList.add('out'), 3200);
@@ -144,7 +145,7 @@ export function modal({ title, body, actions = [], wide = false, onClose } = {})
   const card = h('div', { class: 'modal' + (wide ? ' modal-wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || 'Окно' },
     h('div.modal-head', h('h2.modal-title', title || ''), h('button.icon-btn', { onclick: close, 'aria-label': 'Закрыть' }, icon('x'))),
     h('div.modal-body', body),
-    actions.length ? h('div.modal-actions', actions.map((a) => h('button', { class: 'btn ' + (a.primary ? 'btn-primary' : a.danger ? 'btn-danger' : 'btn-ghost'), onclick: async () => { const r = await a.onClick?.(); if (r !== false) close(); } }, a.label))) : null,
+    actions.length ? h('div.modal-actions', actions.map((a) => h('button', { class: 'btn ' + (a.primary ? 'btn-primary' : a.danger ? 'btn-danger' : 'btn-ghost'), onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await a.onClick?.(); if (r !== false) close(); }) }, a.label))) : null,
   );
   const wrap = h('div.modal-wrap', { onmousedown: (e) => { if (e.target === wrap) close(); } }, card);
   document.body.append(wrap);
@@ -234,11 +235,12 @@ export async function render() {
     if (m) {
       const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
       clear(outlet);
-      outlet.append(h('div.page-loading', h('div.spinner')));
+      outlet.append(pageLoading());
       try {
         const el = await r.handler({ params, query: Object.fromEntries(url.searchParams) });
         clear(outlet);
         if (el) outlet.append(el);
+        animateIn(outlet);
       } catch (e) {
         clear(outlet);
         outlet.append(errorState(e));
@@ -301,9 +303,126 @@ export function debounce(fn, ms = 600) {
   f.flush = (...a) => { clearTimeout(t); fn(...a); };
   return f;
 }
+export async function btnLoading(btn, fn) {
+  if (!btn || btn.classList.contains('is-loading')) return;
+  btn.classList.add('is-loading');
+  const sp = h('span.spin', { 'aria-hidden': 'true' });
+  btn.append(sp);
+  try {
+    const r = await fn();
+    sp.remove();
+    const ok = icon('check', 16);
+    ok.classList.add('spin-ok');
+    btn.append(ok);
+    await new Promise((res) => setTimeout(res, 420));
+    return r;
+  } catch (e) {
+    btn.classList.add('is-shake');
+    setTimeout(() => btn.classList.remove('is-shake'), 550);
+    throw e;
+  } finally {
+    btn.querySelector('.spin, .spin-ok')?.remove();
+    btn.classList.remove('is-loading');
+  }
+}
 export function copyText(text) {
   navigator.clipboard?.writeText(text).then(() => toast('Скопировано'), () => toast(text));
 }
+export function pageLoading() {
+  return h('div.page-loading', h('div.sk-wrap', h('div.sk.sk-a'), h('div.sk.sk-b'), h('div.sk.sk-c'), h('div.sk.sk-d')));
+}
+export function splitLetters(el) {
+  if (el.dataset.splitDone) return;
+  const wrap = document.createElement('span');
+  wrap.className = 'ts-wrap';
+  while (el.firstChild) wrap.append(el.firstChild);
+  el.append(wrap);
+  let i = 0;
+  const split = (node) => {
+    for (const ch of [...node.childNodes]) {
+      if (ch.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        [...ch.nodeValue].forEach((c) => {
+          const s = document.createElement('span');
+          s.textContent = c === ' ' ? ' ' : c;
+          s.style.setProperty('--i', i++);
+          frag.append(s);
+        });
+        node.replaceChild(frag, ch);
+      } else if (ch.nodeType === 1) split(ch);
+    }
+  };
+  split(el);
+  el.dataset.splitDone = '1';
+  el.classList.add('ts');
+}
+export function curtainIn(el, { delay = 0 } = {}) {
+  if (!el || el.dataset.cu || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.dataset.cu = '1';
+  el.classList.add('cu-box');
+  const l = h('span.cu-p.l'), r = h('span.cu-p.r');
+  el.append(l, r);
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => el.classList.add('cu-on'), delay)));
+  setTimeout(() => { l.remove(); r.remove(); el.classList.remove('cu-box', 'cu-on'); delete el.dataset.cu; }, 900 + delay);
+}
+export function flipSwap(container, node, keyOf = (el) => el.textContent) {
+  const first = new Map([...container.querySelectorAll('[data-flip]')].map((el) => [keyOf(el), el.getBoundingClientRect()]));
+  container.replaceChildren(node);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  container.querySelectorAll('[data-flip]').forEach((el) => {
+    const f = first.get(keyOf(el));
+    if (!f) return;
+    const l = el.getBoundingClientRect(), dx = f.left - l.left, dy = f.top - l.top;
+    if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.22,.61,.36,1)' });
+  });
+}
+export function countUp(el, to = Number(el.dataset.count), dur = 900) {
+  if (!Number.isFinite(to)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to.toLocaleString('ru-RU'); return; }
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e).toLocaleString('ru-RU');
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const ANIM_SEL = '.card, .v-card, .subject-card, .theory-card, .news-card, .feature, .kpi, .num-tile, .drill-card, .task-card, .stat-card, .pick-row';
+export function animateIn(root) {
+  const items = [...root.querySelectorAll(ANIM_SEL)].filter((el) => !el.parentElement.closest(ANIM_SEL));
+  items.slice(0, 32).forEach((el, i) => { el.style.setProperty('--i', Math.min(i, 14)); el.classList.add('anim-in'); });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.btn-primary, .btn-ghost, .btn-ok, .btn-danger');
+  if (!b || b.classList.contains('is-loading')) return;
+  const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height);
+  const cx = e.clientX || r.left + r.width / 2, cy = e.clientY || r.top + r.height / 2;
+  const w = h('span.rip-wave');
+  Object.assign(w.style, { width: size + 'px', height: size + 'px', left: (cx - r.left - size / 2) + 'px', top: (cy - r.top - size / 2) + 'px' });
+  b.append(w);
+  w.addEventListener('animationend', () => w.remove());
+  setTimeout(() => w.remove(), 1200);
+});
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let magEl = null, tiltEl = null;
+document.addEventListener('pointermove', (e) => {
+  if (RM) return;
+  const mag = e.target?.closest?.('.magnetic');
+  if (mag !== magEl) { magEl?.style.removeProperty('transform'); magEl = mag; }
+  if (mag) {
+    const r = mag.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy);
+    mag.style.transform = d < 140 ? `translate(${(dx / 140 * 10).toFixed(1)}px, ${(dy / 140 * 10).toFixed(1)}px)` : '';
+  }
+  const t = e.target?.closest?.('.tilt');
+  if (t !== tiltEl) { tiltEl?.style.removeProperty('transform'); tiltEl = t; }
+  if (t) {
+    const r = t.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    t.style.transform = `perspective(800px) rotateY(${((px - .5) * 6).toFixed(2)}deg) rotateX(${((.5 - py) * 6).toFixed(2)}deg)`;
+  }
+});
 export function requireLogin(msg = 'Войдите, чтобы продолжить') {
   if (store.user) return true;
   toast(msg, 'info');

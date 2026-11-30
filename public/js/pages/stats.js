@@ -1,7 +1,11 @@
-import { h, icon, api, store, setUser, navigate, pageHead, empty, tag, fmtDate, fmtDateTime, pluralN, toast, subject, taskMeta, requireLogin, confirmDialog, md } from '../core.js';
+import { h, icon, api, store, setUser, navigate, pageHead, empty, tag, fmtDate, fmtDateTime, pluralN, toast, subject, taskMeta, requireLogin, confirmDialog, md, countUp } from '../core.js';
 import { logout } from '../app.js';
 
-function kpi(label, value, sub) { return h('div.kpi', h('div.kpi-label', label), h('div.kpi-value', value ?? '—'), sub ? h('div.kpi-sub', sub) : null); }
+function kpi(label, value, sub) {
+  const v = h('div.kpi-value', value ?? '—');
+  if (Number.isInteger(value)) { v.dataset.count = value; v.textContent = '0'; }
+  return h('div.kpi', h('div.kpi-label', label), v, sub ? h('div.kpi-sub', sub) : null);
+}
 
 function activity(days) {
   const cells = [];
@@ -20,7 +24,7 @@ function statsView(st, { self }) {
   const s = subject();
   const byN = Object.fromEntries(st.byN.map((b) => [b.n, b]));
   const kindName = { exam: 'Пробник', training: 'Тренировка', mistakes: 'Ошибки' };
-  return h('div',
+  const root = h('div',
     h('div.kpis',
       kpi('Решено заданий', t.solved, `верно ${t.right} · ${t.percent}%`),
       kpi('Средний балл за пробник', t.avgSecondary, t.exams ? `${pluralN(t.exams, 'полный вариант', 'полных варианта', 'полных вариантов')}, лучший — ${t.bestSecondary}` : 'полных вариантов ещё нет'),
@@ -49,6 +53,8 @@ function statsView(st, { self }) {
           h('td.num', `${a.hints} / ${a.rules}`),
           h('td.muted', fmtDateTime(a.finishedAt || a.startedAt))))))) : empty('Пока пусто', 'Решите тренировку или вариант.', h('a.btn.btn-primary', { href: '/train' }, 'К тренировкам'))),
   );
+  root.querySelectorAll('[data-count]').forEach((el) => countUp(el));
+  return root;
 }
 
 export async function me() {

@@ -9,7 +9,8 @@ export async function index() {
   const list = h('div');
   let q = '';
   const card = (t) => h('a.theory-card', { href: '/theory/' + t.slug },
-    h('div.row-between', h('span.n', t.n?.length ? 'Задание ' + t.n.join(', ') : 'Общее'), !t.official ? tag(VIS[t.visibility], t.visibility === 'private' ? 'warn' : '') : null),
+    h('div.row-between', h('span.n', t.n?.length ? 'Задание ' + t.n.join(', ') : 'Общее'),
+      h('span', t.official && /^zadanie-\d+$/.test(t.slug) ? h('span.tag', 'РУСТЬЮТОРС') : null, !t.official ? tag(VIS[t.visibility], t.visibility === 'private' ? 'warn' : '') : null)),
     h('b', t.title), t.summary ? h('span.muted.small', t.summary) : null,
     !t.official && t.author ? h('span.muted.small', 'Автор: ' + t.author.name) : null);
   const draw = () => {
@@ -60,7 +61,7 @@ export async function article({ params }) {
     h('div.theory-layout',
       h('div', toc.children.length ? toc : null),
       h('article.article',
-        h('div.tags', t.official ? tag('ruEGE', 'ok') : tag('Автор: ' + (t.author?.name || 'учитель')), !t.official ? tag(VIS[t.visibility]) : null, t.forkedFrom ? h('a.tag', { href: '/theory/' + t.forkedFrom }, 'на основе общей теории') : null),
+        h('div.tags', t.official ? tag('ruEGE', 'ok') : tag('Автор: ' + (t.author?.name || 'учитель')), t.official && /^zadanie-\d+$/.test(t.slug) ? h('a.tag', { href: 'https://rustutors.ru', target: '_blank', rel: 'noopener', title: 'Развёрнутая теория и разбор заданий' }, 'Развёрнутая теория — РУСТЬЮТОРС') : null, !t.official ? tag(VIS[t.visibility]) : null, t.forkedFrom ? h('a.tag', { href: '/theory/' + t.forkedFrom }, 'на основе общей теории') : null),
         h('h1.page-title.mt', t.title),
         t.summary ? h('p.page-sub', t.summary) : null,
         h('div.row.mt.mb',

@@ -1,4 +1,4 @@
-import { h, icon, api, store, navigate, pageHead, empty, toast } from '../core.js';
+import { h, icon, api, store, navigate, pageHead, empty, toast, curtainIn } from '../core.js';
 
 async function leaderboard(cat) {
   const box = h('div.leaderboard');
@@ -7,7 +7,7 @@ async function leaderboard(cat) {
     box.append(
       h('h3.section-title', 'Таблица лидеров'),
       rows.length
-        ? h('ol.drill-board', rows.map((r) => h('li', { class: r.me ? 'is-me' : '' },
+        ? h('ol.drill-board', rows.map((r) => h('li', { class: r.me ? 'is-me' : '', 'data-flip': '' },
             h('span.rank', r.rank),
             h('span.name', r.name),
             h('span.streak', icon('fire', 14), r.bestStreak),
@@ -109,6 +109,7 @@ async function play(cat) {
       ),
     );
     foot.replaceChildren(await leaderboard(cat));
+    requestAnimationFrame(() => curtainIn(body.querySelector('.drill-result')));
   };
 
   draw();

@@ -1,4 +1,4 @@
-import { h, api, setUser, navigate, toast, store } from '../core.js';
+import { h, api, setUser, navigate, toast, store, btnLoading } from '../core.js';
 
 function nextUrl(query) { const n = query.next || '/'; return n.startsWith('/') && !n.startsWith('//') ? n : '/'; }
 
@@ -9,13 +9,20 @@ export function login({ query }) {
   const form = h('form.stack', {
     onsubmit: async (e) => {
       e.preventDefault();
-      const r = await api('/auth/login', { method: 'POST', body: { email: email.value, password: pass.value } });
-      setUser(r.user); toast('С возвращением', 'ok'); navigate(nextUrl(query));
+      try {
+        await btnLoading(e.submitter, async () => {
+          const r = await api('/auth/login', { method: 'POST', body: { email: email.value, password: pass.value } });
+          setUser(r.user); toast('С возвращением', 'ok'); navigate(nextUrl(query));
+        });
+      } catch {
+        form.classList.remove('has-error'); void form.offsetWidth; form.classList.add('has-error');
+      }
     },
   },
   h('label.field', h('span.label', 'Email'), email),
   h('label.field', h('span.label', 'Пароль'), pass),
   h('button.btn.btn-primary.btn-lg', { type: 'submit' }, 'Войти'));
+  form.addEventListener('input', () => form.classList.remove('has-error'));
   return h('div.card.auth-card',
     h('h1.page-title', 'Вход'),
     h('p.muted', 'Нет аккаунта? ', h('a', { href: '/register' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') }, 'Зарегистрируйтесь')),
@@ -31,8 +38,14 @@ export function register({ query }) {
   const form = h('form.stack', {
     onsubmit: async (e) => {
       e.preventDefault();
-      const r = await api('/auth/register', { method: 'POST', body: { name: name.value, email: email.value, password: pass.value, role } });
-      setUser(r.user); toast('Аккаунт создан', 'ok'); navigate(nextUrl(query) === '/' ? (r.user.role === 'teacher' ? '/teacher' : '/train') : nextUrl(query));
+      try {
+        await btnLoading(e.submitter, async () => {
+          const r = await api('/auth/register', { method: 'POST', body: { name: name.value, email: email.value, password: pass.value, role } });
+          setUser(r.user); toast('Аккаунт создан', 'ok'); navigate(nextUrl(query) === '/' ? (r.user.role === 'teacher' ? '/teacher' : '/train') : nextUrl(query));
+        });
+      } catch {
+        form.classList.remove('has-error'); void form.offsetWidth; form.classList.add('has-error');
+      }
     },
   },
   seg,
@@ -40,6 +53,7 @@ export function register({ query }) {
   h('label.field', h('span.label', 'Email'), email),
   h('label.field', h('span.label', 'Пароль'), pass, h('span.hint-text', 'Не короче 6 символов')),
   h('button.btn.btn-primary.btn-lg', { type: 'submit' }, 'Создать аккаунт'));
+  form.addEventListener('input', () => form.classList.remove('has-error'));
   return h('div.card.auth-card',
     h('h1.page-title', 'Регистрация'),
     h('p.muted', 'Уже есть аккаунт? ', h('a', { href: '/login' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') }, 'Войдите')),

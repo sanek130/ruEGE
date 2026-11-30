@@ -1,4 +1,4 @@
-import { h, icon, api, store, subject, fmtDate, isTeacher } from '../core.js';
+import { h, icon, api, store, subject, fmtDate, isTeacher, splitLetters } from '../core.js';
 import { createTaskView } from '../engine/task.js';
 
 const demoTask = {
@@ -25,15 +25,17 @@ export async function page() {
     ['chart', 'Первичные и тестовые баллы', `Перевод по шкале ЕГЭ ${s.year}: максимум ${s.maxPrimary} первичных баллов.`],
   ];
 
-  return h('div',
+  const mqHalf = 'Подготовка к ЕГЭ · 27 заданий · Теория · Пробные варианты · Тренажёр · Работа над ошибками · Классы и статистика · ';
+  const root = h('div',
     h('section.hero',
       h('div',
         h('span.tag.tag-accent', `ЕГЭ ${s.year} · русский язык`),
         h('h1.mt', 'Готовьтесь к ЕГЭ, ', h('em', 'размечая задания'), ' прямо на странице'),
+        h('svg.hero-line', { viewBox: '0 0 300 12', 'aria-hidden': 'true', html: '<path d="M2 8 C 60 2, 120 10, 180 6 S 280 3, 298 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" pathLength="100"/>' }),
         h('p', 'Пробные варианты, тренировки по каждому из 27 номеров, теория и разбор ошибок. Учителя собирают свои варианты и следят за прогрессом класса.'),
         h('div.row.mt-lg',
-          h('a.btn.btn-primary.btn-lg', { href: '/train' }, icon('target', 18), 'Начать тренировку'),
-          h('a.btn.btn-ghost.btn-lg', { href: '/variants' }, 'Пробные варианты')),
+          h('a.btn.btn-primary.btn-lg.magnetic', { href: '/train' }, icon('target', 18), 'Начать тренировку'),
+          h('a.btn.btn-ghost.btn-lg.magnetic', { href: '/variants' }, 'Пробные варианты')),
         !store.user ? h('p.small.muted.mt', 'Решать можно без регистрации. Аккаунт нужен, чтобы сохранять статистику и выполнять работы учителя.') : null,
       ),
       h('div.hero-demo',
@@ -41,6 +43,8 @@ export async function page() {
         h('p.small.muted', 'Укажите варианты, в которых в обоих словах пропущена одна и та же буква.'),
         demo.el),
     ),
+
+    h('div.mq', { 'aria-hidden': 'true' }, h('div.mq-track', h('span', mqHalf.repeat(4)), h('span', mqHalf.repeat(4)))),
 
     continueList.length ? h('section.section',
       h('h2.section-title', 'Продолжить'),
@@ -50,8 +54,8 @@ export async function page() {
     h('section.section',
       h('h2.section-title', 'Предметы'),
       h('div.grid.grid-3',
-        h('a.subject-card', { href: '/train' }, h('div.subject-ico', 'Аа'), h('div', h('b', s.title), h('div.muted.small', `${s.exam} ${s.year} · 27 заданий · ${s.duration / 60} ч ${s.duration % 60} мин`))),
-        store.meta.upcoming.map((u) => h('div.subject-card.soon', h('div.subject-ico', u.title[0]), h('div', h('b', u.title), h('div.muted.small', 'скоро')))),
+        h('a.subject-card.tilt', { href: '/train' }, h('div.subject-ico', 'Аа'), h('div', h('b', s.title), h('div.muted.small', `${s.exam} ${s.year} · 27 заданий · ${s.duration / 60} ч ${s.duration % 60} мин`))),
+        store.meta.upcoming.map((u) => h('div.subject-card.soon.tilt', h('div.subject-ico', u.title[0]), h('div', h('b', u.title), h('div.muted.small', 'скоро')))),
       )),
 
     h('section.section',
@@ -72,10 +76,13 @@ export async function page() {
 
     h('section.section.donate-band',
       h('div', h('h2', 'ruEGE бесплатный'), h('p.muted', { style: { margin: 0 } }, site.about || 'Проект развивается на донаты. Если платформа помогает — поддержите её.')),
-      h('div.row', h('a.btn.btn-primary', { href: '/donate' }, icon('heart', 16), 'Поддержать'), h('a.btn.btn-ghost', { href: '/support' }, 'Написать нам'))),
+      h('div.row', h('a.btn.btn-primary.magnetic', { href: '/donate' }, icon('heart', 16), 'Поддержать'), h('a.btn.btn-ghost.magnetic', { href: '/support' }, 'Написать нам'))),
 
     h('footer.footer',
       h('span', `ruEGE · ${new Date().getFullYear()} · подготовка к ЕГЭ`),
       h('span.row', h('a', { href: '/projects' }, 'Другие проекты'), h('a', { href: '/support' }, 'Поддержка'), h('a', { href: '/theory/kak-reshat' }, 'Как пользоваться'))),
   );
+  root.querySelectorAll('h1, .section-title').forEach(splitLetters);
+  requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.ts').forEach((el) => el.classList.add('in'))));
+  return root;
 }

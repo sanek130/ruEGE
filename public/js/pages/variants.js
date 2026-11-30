@@ -1,4 +1,4 @@
-import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, subject, copyText, modal, isTeacher, fmtDateTime, pluralN, select, toast } from '../core.js';
+import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, subject, copyText, modal, isTeacher, fmtDateTime, pluralN, select, toast, pageLoading, flipSwap, animateIn } from '../core.js';
 
 export function scoreText(my) {
   if (!my) return '';
@@ -10,7 +10,7 @@ export function variantCard(v) {
   const startUrl = '/v/' + v.code;
   const action = my?.active ? h('a.btn.btn-primary.btn-sm', { href: '/solve/' + my.active }, 'Продолжить')
     : h('a.btn.btn-primary.btn-sm', { href: startUrl }, 'Выполнить');
-  return h('article.v-card',
+  return h('article.v-card', { 'data-flip': v._id },
     h('div.tags',
       tag(v.kind === 'training' ? 'Тренировка' : 'Пробник', v.kind === 'training' ? '' : 'accent'),
       v.official ? tag('ruEGE', 'ok') : v.author ? tag(v.author.name || 'Учитель') : null,
@@ -34,7 +34,7 @@ export async function catalog({ query }) {
   const list = h('div');
   const pager = h('div.pager');
   async function load() {
-    list.replaceChildren(h('div.page-loading', h('div.spinner')));
+    list.replaceChildren(pageLoading());
     let data;
     if (tab === 'mine') data = await api('/variants/mine');
     else {
@@ -44,8 +44,10 @@ export async function catalog({ query }) {
       if (q) p.set('q', q);
       data = await api('/variants?' + p);
     }
-    list.replaceChildren(data.items.length ? h('div.grid.grid-auto', data.items.map(variantCard)) :
-      empty(tab === 'mine' ? 'Вы ещё не создавали варианты' : 'Ничего не нашлось', tab === 'mine' ? 'Сгенерируйте вариант из банка или соберите свой в кабинете учителя.' : 'Попробуйте изменить фильтры.'));
+    flipSwap(list, data.items.length ? h('div.grid.grid-auto', data.items.map(variantCard)) :
+      empty(tab === 'mine' ? 'Вы ещё не создавали варианты' : 'Ничего не нашлось', tab === 'mine' ? 'Сгенерируйте вариант из банка или соберите свой в кабинете учителя.' : 'Попробуйте изменить фильтры.'),
+      (el) => el.dataset.flip);
+    animateIn(list);
     pager.replaceChildren();
     if (data.total > data.limit) {
       const pages = Math.ceil(data.total / data.limit);
