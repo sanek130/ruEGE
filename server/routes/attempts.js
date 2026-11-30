@@ -40,6 +40,15 @@ async function canView(req, a) {
 
 function scoreItem(item, task) {
   const meta = taskMeta(task.subject, task.n) || {};
+  // Задание без проверенного эталона ответа: не оцениваем как ошибку.
+  const unverified = (task.answerStatus && task.answerStatus !== 'ok') || !String(task.answer ?? '').length;
+  if (unverified && (task.answerType || meta.answer) !== 'essay') {
+    item.pending = true;
+    item.correct = false;
+    item.score = 0;
+    item.max = meta.max ?? 1;
+    return;
+  }
   if ((task.answerType || meta.answer) === 'essay') {
     const sum = item.essay ? Object.values(item.essay).reduce((s, x) => s + (Number(x) || 0), 0) : 0;
     item.score = Math.min(meta.max ?? 22, sum);
@@ -81,8 +90,8 @@ async function present(req, a, role) {
         const reveal = showAnswers || (it.checked && a.kind !== 'exam');
         return {
           task: publicTask(byId[String(it.task)], { reveal }) || { _id: it.task, n: it.n, missing: true },
-          n: it.n, answer: it.answer, state: it.state, checked: it.checked,
-          correct: (reveal || a.status === 'finished') ? it.correct : undefined,
+          n: it.n, answer: it.answer, state: it.state, checked: it.checked, pending: !!it.pending,
+          correct: it.pending ? undefined : ((reveal || a.status === 'finished') ? it.correct : undefined),
           score: (reveal || a.status === 'finished') ? it.score : undefined,
           max: it.max, hints: it.hints, rules: it.rules, essay: it.essay,
         };
@@ -213,7 +222,7 @@ r.post('/:id/items/:i/check', wrap(async (req, res) => {
   if (!it.checked) {
     scoreItem(it, task);
     it.checked = true;
-    if ((task.answerType) !== 'essay') await recordResult(a.user, task, it.correct, it.answer);
+    if ((task.answerType) !== 'essay' && !it.pending) await recordResult(a.user, task, it.correct, it.answer);
   }
   recompute(a);
   if (a.items.every((x) => x.checked)) { a.status = 'finished'; a.finishedAt = new Date(); }
@@ -285,7 +294,7 @@ r.post('/:id/finish', wrap(async (req, res) => {
       scoreItem(it, t);
       if (t.answerType !== 'essay') {
         it.checked = true;
-        if (it.answer) await recordResult(a.user, t, it.correct, it.answer);
+        if (it.answer && !it.pending) await recordResult(a.user, t, it.correct, it.answer);
       }
     }
     a.status = 'finished';

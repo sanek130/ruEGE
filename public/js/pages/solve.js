@@ -272,10 +272,11 @@ export async function page({ params, query }) {
     const it = A.items[cur];
     pending.delete(cur);
     const r = await api(`/attempts/${A._id}/items/${cur}/check`, { method: 'POST', body: { answer: view.getAnswer(), state: view.getState() } });
-    Object.assign(it, { checked: true, correct: r.item.correct, score: r.item.score, max: r.item.max, task: r.item.task, answer: r.item.answer, state: r.item.state });
+    Object.assign(it, { checked: true, correct: r.item.correct, pending: r.item.pending, score: r.item.score, max: r.item.max, task: r.item.task, answer: r.item.answer, state: r.item.state });
     A.primary = r.primary; A.maxPrimary = r.maxPrimary; A.status = r.status;
     if (r.streak && store.user) setUser({ ...store.user, streak: r.streak });
     if (it.task.answerType === 'essay') { renderNums(); renderCard(); renderSide(); return; }
+    if (it.pending) { toast('Ответ сохранён. К этому заданию эталон ещё проверяется — оно не влияет на балл.', 'warn'); renderNums(); renderCard(); renderSide(); return; }
     toast(it.correct ? 'Верно' : it.score > 0 ? 'Частично верно' : 'Неверно — посмотрите разбор', it.correct ? 'ok' : 'error');
     renderNums(); renderCard(); renderSide();
   }
