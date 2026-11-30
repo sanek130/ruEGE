@@ -9,7 +9,4 @@ export const news = [
 
 export const projects = [
   { seedKey: 'pr-1', title: 'Bot Helper Project', description: 'Бот-помощник для повседневных задач.', url: 'https://github.com/sanek130/Bot-Helper-Project', tag: 'Бот', order: 1 },
-  { seedKey: 'pr-2', title: 'Heuristica', description: 'Проект об эвристиках и решении задач.', url: 'https://github.com/sanek130/Heuristica', tag: 'Веб', order: 2 },
-  { seedKey: 'pr-3', title: 'Learn English Words', description: 'Тренажёр для запоминания английских слов.', url: 'https://github.com/sanek130/learn_english_words', tag: 'Обучение', order: 3 },
-  { seedKey: 'pr-4', title: 'Cursor Effects', description: 'Набор эффектов для курсора на сайте.', url: 'https://github.com/sanek130/cursor-effects', tag: 'Фронтенд', order: 4 },
 ];

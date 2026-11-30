@@ -2,6 +2,7 @@
 // Якоря <a id="..."></a> совпадают с ключами правил в shared/subjects/russian-rules.js.
 
 import { rustutorsTheory } from './rustutors-theory.js';
+import rules from '../../shared/subjects/russian-rules.js';
 
 const A = (id) => `<a id="${id}"></a>`;
 
@@ -710,7 +711,17 @@ ${A('vyraz-figury')}
 // про задание отдельным разделом с указанием источника.
 const RUSTUTORS_NOTE = `\n\n---\n\n## Развёрнутая теория и разбор — [РУСТЬЮТОРС](https://rustutors.ru/)\n\nПодробный материал подготовлен методистами образовательной платформы «Рустьюторс» (rustutors.ru). Формулировки заданий и примеры из демонстрационных версий — ФИПИ.`;
 
+// Якоря для ссылок из правил (shared/subjects/russian-rules.js) сохраняем,
+// чтобы переходы «правило → теория» работали и без прежнего текста статьи.
+const anchorsBySlug = {};
+for (const r of rules) {
+  if (!r.theory) continue;
+  (anchorsBySlug[r.theory] ||= []).push(A(r.anchor));
+}
+
 export const theory = theoryBase.map((t) => {
   const extra = rustutorsTheory[t.slug];
-  return extra ? { ...t, body: t.body + RUSTUTORS_NOTE + '\n\n' + extra } : t;
+  if (!extra) return t;
+  const anchors = (anchorsBySlug[t.slug] || []).join('');
+  return { ...t, body: anchors + RUSTUTORS_NOTE + '\n\n' + extra };
 });

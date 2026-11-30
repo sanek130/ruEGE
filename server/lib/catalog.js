@@ -12,8 +12,7 @@ const allPassages = seedPassages;
 const allTasks = seedTasks;
 const allVariants = seedVariants;
 import { theory as seedTheoryRu } from '../seed/theory.js';
-import { theory as seedTheoryFipi } from '../seed/fipi-theory.js';
-const seedTheory = [...seedTheoryRu, ...seedTheoryFipi];
+const seedTheory = seedTheoryRu;
 import { Task, Passage, Variant, Theory, Attempt, TaskStat, isId } from '../models/index.js';
 
 const { Types } = mongoose;

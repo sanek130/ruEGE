@@ -27,10 +27,24 @@ async function users() {
   const box = h('div');
   const load = async () => {
     const { items } = await api('/admin/users?q=' + encodeURIComponent(q.value));
-    box.replaceChildren(items.length ? h('div.table-wrap', h('table.table', h('thead', h('tr', h('th', 'Пользователь'), h('th', 'Роль'), h('th', 'Регистрация'), h('th', 'Был'))),
-      h('tbody', items.map((u) => h('tr', h('td', h('a', { href: '/students/' + u._id }, u.name || '—'), h('div.muted.small', u.email)),
-        h('td', select(ROLES, u.role, { disabled: u._id === store.user._id, onchange: async (e) => { await api('/admin/users/' + u._id, { method: 'PATCH', body: { role: e.target.value } }); toast('Роль изменена', 'ok'); } })),
-        h('td.small', fmtDate(u.createdAt)), h('td.small', fmtDateTime(u.lastSeen))))))) : empty('Никого не найдено'));
+    const delBtn = (u) => h('button.icon-btn', {
+      type: 'button', 'aria-label': 'Удалить пользователя',
+      onclick: async () => {
+        if (await confirmDialog('Удалить пользователя ' + (u.email || '') + '? Его данные и попытки будут удалены.', { danger: true, ok: 'Удалить' })) {
+          await api('/admin/users/' + u._id, { method: 'DELETE' });
+          toast('Пользователь удалён', 'ok'); load();
+        }
+      },
+    }, icon('trash', 16));
+    const row = (u) => h('tr',
+      h('td', h('a', { href: '/students/' + u._id }, u.name || '—'), h('div.muted.small', u.email)),
+      h('td', select(ROLES, u.role, { disabled: u._id === store.user._id, onchange: async (e) => { await api('/admin/users/' + u._id, { method: 'PATCH', body: { role: e.target.value } }); toast('Роль изменена', 'ok'); } })),
+      h('td.small', fmtDate(u.createdAt)), h('td.small', fmtDateTime(u.lastSeen)),
+      h('td', u._id === store.user._id ? null : delBtn(u)));
+    const table = h('table.table',
+      h('thead', h('tr', h('th', 'Пользователь'), h('th', 'Роль'), h('th', 'Регистрация'), h('th', 'Был'), h('th'))),
+      h('tbody', items.map(row)));
+    box.replaceChildren(items.length ? h('div.table-wrap', table) : empty('Никого не найдено'));
   };
   q.addEventListener('input', debounce(load, 350));
   await load();

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { News, Project, Setting, Ticket, Report, Task, User } from '../models/index.js';
+import { News, Project, Setting, Ticket, Report, Task, User, Attempt } from '../models/index.js';
 import { catalogTasks, findTaskAny, getTasksByIds } from '../lib/catalog.js';
 import { requireAuth, requireAdmin, isAdmin, isTeacher } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
@@ -120,6 +120,18 @@ r.patch('/admin/users/:id', requireAdmin, wrap(async (req, res) => {
   if (!['student', 'teacher', 'admin'].includes(req.body.role)) fail(400, 'Неизвестная роль');
   const u = await User.findByIdAndUpdate(req.params.id, { role: req.body.role }, { new: true }).select('email name role');
   res.json({ user: u });
+}));
+r.delete('/admin/users/:id', requireAdmin, wrap(async (req, res) => {
+  if (String(req.params.id) === String(req.user._id)) fail(400, 'Нельзя удалить самого себя');
+  const target = await User.findById(req.params.id);
+  if (!target) fail(404, 'Пользователь не найден');
+  if (target.role === 'admin') {
+    const admins = await User.countDocuments({ role: 'admin' });
+    if (admins <= 1) fail(400, 'Нельзя удалить последнего администратора');
+  }
+  await Attempt.deleteMany({ user: target._id });
+  await User.deleteOne({ _id: target._id });
+  res.json({ ok: true });
 }));
 r.get('/admin/overview', requireAdmin, wrap(async (req, res) => {
   const [users, teachers, tickets, reports] = await Promise.all([

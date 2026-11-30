@@ -34,6 +34,7 @@ async function pruneSeedContent() {
     Passage.deleteMany({ seedKey: { $exists: true, $ne: null } }),
     Variant.deleteMany({ seedKey: { $exists: true, $ne: null } }),
     Theory.deleteMany({ slug: { $in: slugs }, official: true }),
+    Project.deleteMany({ seedKey: { $exists: true, $ne: null, $nin: projects.map((p) => p.seedKey) } }),
   ]);
   const total = tasks.deletedCount + passages.deletedCount + variants.deletedCount + theory.deletedCount;
   if (total) console.log(`[seed] контент теперь в репозитории, удалено из БД: заданий ${tasks.deletedCount}, текстов ${passages.deletedCount}, вариантов ${variants.deletedCount}, статей ${theory.deletedCount}`);
