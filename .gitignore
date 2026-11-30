@@ -2,5 +2,3 @@ node_modules/
 .env
 *.log
 .DS_Store
-tools/fipi-bank-tasks.json
-tools/fipi-bank-classified.json

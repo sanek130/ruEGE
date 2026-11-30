@@ -36,6 +36,9 @@ npm run dev          # встроенная MongoDB в памяти + демо-�
 # открыть http://localhost:3000
 ```
 
+Если `npm run dev` падает с `libcrypto.so.1.1` (на системах с OpenSSL 3), используйте скачанный бинарник MongoDB 8:
+`MONGOMS_VERSION=8.0.4 npm run dev`.
+
 Демо-аккаунты (пароль `demo1234`): `teacher@demo.ru`, `student@demo.ru`, `student2@demo.ru`, `admin@demo.ru`. Код демо-класса — `DEMO11`.
 
 С реальной базой: `MONGODB_URI="mongodb+srv://..." npm start`.
