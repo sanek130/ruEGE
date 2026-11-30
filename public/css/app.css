@@ -468,6 +468,13 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 
 .w { position: relative; display: inline; border-radius: 4px; padding: 1px 1px; cursor: pointer; transition: background .12s; }
 .w-text { position: relative; }
+/* Слова, выделенные в КИМ (подчёркивание / заглавные): жирные и светлее
+   остального текста. «Светлее» трактуем по теме: в тёмной — ближе к белому,
+   в светлой — мягче серого, чтобы выделение читалось как акцент, а не как
+   провал в контрасте. */
+.w.is-emph .w-text { font-weight: 700; color: var(--accent-2); letter-spacing: .01em; }
+.w.is-emph .w-text .stress { color: inherit; }
+[data-theme="light"] .w.is-emph .w-text { color: color-mix(in srgb, var(--text) 45%, #ffffff); }
 .w:hover { background: var(--surface-3); }
 .is-readonly .w { cursor: default; }
 .w-label { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - .55em); white-space: nowrap; font-family: var(--font); font-size: 11px; line-height: 1.2; font-weight: 600; color: var(--accent); background: var(--surface); padding: 1px 5px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); pointer-events: none; z-index: 2; }

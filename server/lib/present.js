@@ -18,6 +18,10 @@ export function publicTask(t, { reveal = false, full = false } = {}) {
     matching: t.matching && t.matching.left?.length ? { leftTitle: t.matching.leftTitle, rightTitle: t.matching.rightTitle, left: t.matching.left, right: t.matching.right } : null,
     answerType: t.answerType || meta.answer || 'digits',
     answerStatus: t.answerStatus || 'ok',
+    // Слова, которые в КИМ выделены (подчёркнуты или набраны заглавными),
+    // движок показывает жирным. В части номеров заглавные — обычные
+    // аббревиатуры (СМИ, РФ), там флаг не ставим.
+    hintCaps: !!meta.hintCaps,
     max: meta.max ?? 1,
     hintsCount: (t.hints || []).length,
     rules: t.rules?.length ? t.rules : (meta.rules || []),

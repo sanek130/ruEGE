@@ -69,6 +69,18 @@ export function createTaskView(o) {
   const meta = taskMeta(task.n, task.subject) || { auto: null, answer: task.answerType };
   const auto = meta.auto;
   const answerType = task.answerType || meta.answer;
+  // Слова условия, которые в КИМ выделяют (подчёркивание или заглавные),
+  // показываем жирным: так видно, о чём именно спрашивают.
+  const emphasis = !!(task.hintCaps ?? meta.hintCaps);
+  // Выделение — это ЗАГЛАВНЫЕ буквы, а не обычная заглавная в начале
+  // предложения: «ЦЕЛЫЙ» выделено, «Изящное» — нет. Смешанный регистр
+  // («КАКИМ(ТО)», «(НЕ)РАСПУСТИВШИЕСЯ») тоже считается выделением.
+  const isEmph = (txt) => {
+    if (!emphasis) return false;
+    const letters = String(txt).replace(/[^А-Яа-яЁё]/g, '');
+    if (letters.length < 2) return false;
+    return /[А-ЯЁ]/.test(letters.slice(1));
+  };
   let reveal = !!o.reveal;
   const readonly = !!o.readonly;
   let state = normState(o.state);
@@ -291,6 +303,8 @@ export function createTaskView(o) {
     const label = wordLabel(ann);
     if (label) el.append(h('span.w-label', label));
     const txt = h('span.w-text');
+    const plain = wd.segs.filter((sg) => sg.t === 'x').map((sg) => sg.v).join('');
+    if (isEmph(plain)) el.classList.add('is-emph');
     let charPos = 0;
     for (const sg of wd.segs) {
       if (sg.t === 'x') {
