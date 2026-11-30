@@ -47,7 +47,7 @@ export const catalogTasks = allTasks.map((t, i) => {
     difficulty: t.difficulty || 1, instruction: t.instruction || '', body: t.body || '',
     passage: t.passage ? (passageBySeed.get(t.passage) || null) : null,
     matching: t.matching && t.matching.left?.length ? t.matching : undefined,
-    answer: t.answer ?? '', answerType: t.answerType || 'digits',
+    answer: t.answer ?? '', answerType: t.answerType || 'digits', answerStatus: t.answerStatus || (t.answer ? 'ok' : 'ok'),
     year: t.year || (t.source?.match(/(\d{4})/) ? Number(t.source.match(/(\d{4})/)[1]) : undefined),
     hints: t.hints || [], explanation: t.explanation || '', rules: t.rules || [],
     author: null, visibility: 'public', official: true, source: t.source || 'ruEGE',
