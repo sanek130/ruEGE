@@ -10,7 +10,10 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "MEMORY_DB=1 node --watch server/index.js",
-    "seed": "node server/seed/run.js"
+    "seed": "node server/seed/run.js",
+    "build:seed": "node tools/build-seed.mjs",
+    "verify": "node tools/verify-content.mjs",
+    "verify:all": "node tools/build-seed.mjs && node tools/verify-content.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

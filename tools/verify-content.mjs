@@ -1,0 +1,149 @@
+// Проверка целостности контента. Запуск: node tools/verify-content.mjs (npm run verify)
+// Падает (exit 1) при любом нарушении; предупреждения — в stderr, не валят сборку.
+
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { passages, tasks, variants } from '../server/seed/ruege-data.js';
+import { theory } from '../server/seed/theory.js';
+import { parseBody } from '../shared/dsl.js';
+import rules from '../shared/subjects/russian-rules.js';
+import { taskMeta } from '../shared/subjects/index.js';
+import { dupKey } from './content/normalize.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const errors = [];
+const warns = [];
+const err = (m) => errors.push(m);
+const warn = (m) => warns.push(m);
+
+const ruleByKey = Object.fromEntries(rules.map((r) => [r.key, r]));
+const AUTO = {
+  2: 'rows', 9: 'rows', 10: 'rows', 11: 'rows', 13: 'rows', 14: 'rows', 16: 'rows', 23: 'rows', 24: 'rows',
+  4: 'rows', 17: 'commas', 18: 'commas', 19: 'commas', 20: 'commas', 21: 'sentences', 26: 'sentences',
+  15: 'nn', 8: 'links', 22: 'links',
+};
+const ROW_NS = new Set([2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 23, 24, 25]);
+
+// 1. Битые символы
+for (const t of tasks) {
+  if (/\uFFFD/u.test(t.body || '') || /\uFFFD/u.test(t.instruction || '')) err(`U+FFFD в задании ${t.seedKey}`);
+}
+
+// 2. Дубли
+const seen = new Map();
+for (const t of tasks) {
+  const k = dupKey(t);
+  if (seen.has(k)) err(`дубль задания: ${seen.get(k)} = ${t.seedKey}`);
+  seen.set(k, t.seedKey);
+}
+
+// 3. seedKey уникальны, n в диапазоне
+const sk = new Set();
+for (const t of tasks) {
+  if (sk.has(t.seedKey)) err(`повтор seedKey ${t.seedKey}`);
+  sk.add(t.seedKey);
+  if (!Number.isInteger(t.n) || t.n < 1 || t.n > 27) err(`некорректный n у ${t.seedKey}`);
+}
+
+// 4. Тело/текст, интерактивные элементы, консистентность ответа
+const passagesByKey = new Map(passages.map((p) => [p.seedKey, p]));
+for (const t of tasks) {
+  const hasBody = !!(t.body || '').trim();
+  const hasPassage = !!t.passage;
+  const hasMatching = !!(t.matching && t.matching.left?.length);
+  if (!hasBody && !hasPassage && !hasMatching) err(`нет ни тела, ни текста: ${t.seedKey} (n=${t.n})`);
+  if (t.passage && !passagesByKey.has(t.passage)) err(`битая ссылка на текст: ${t.seedKey} -> ${t.passage}`);
+
+  const meta = taskMeta('russian', t.n) || {};
+  // answerType должен совпадать с метаданными
+  if (meta.answer && t.answerType !== meta.answer) err(`answerType ${t.answerType} != meta ${meta.answer} у ${t.seedKey} (n=${t.n})`);
+
+  // matching для 8/22
+  if ((t.n === 8 || t.n === 22) && !(t.matching && t.matching.left?.length && t.matching.right?.length)) {
+    err(`нет matching у ${t.seedKey} (n=${t.n})`);
+  }
+
+  const auto = AUTO[t.n];
+  if (auto === 'rows' && ROW_NS.has(t.n)) {
+    if (hasBody) {
+      const r = parseBody(t.body, { n: t.n, auto });
+      const nrows = r.lines.filter((l) => l.row != null).length;
+      const gaps = Object.keys(r.gaps).length;
+      if (nrows < 2 && gaps < 2) err(`нет строк/пропусков для выбора: ${t.seedKey} (n=${t.n})`);
+    }
+  }
+  if (auto === 'commas' && hasBody) {
+    const r = parseBody(t.body, { n: t.n, auto });
+    if (Object.keys(r.slots).length < 1) err(`нет позиций (N) для запятых: ${t.seedKey} (n=${t.n})`);
+  }
+  if (auto === 'nn' && hasBody) {
+    const r = parseBody(t.body, { n: t.n, auto });
+    if (!Object.values(r.gaps).some((g) => g.kind === 'nn' && g.label)) err(`нет пропусков Н/НН: ${t.seedKey}`);
+  }
+  if (auto === 'sentences' && hasBody) {
+    const r = parseBody(t.body, { n: t.n, auto });
+    if (!r.lines.some((l) => l.items.some((i) => i.t === 'num'))) err(`нет номеров предложений: ${t.seedKey}`);
+  }
+
+  // Ответ: ok => непустой и парсится; draft/blocked => пустой
+  if (t.answerStatus === 'ok' && t.n !== 1 && t.n !== 27) {
+    if (!String(t.answer ?? '').trim()) err(`answerStatus=ok, но ответ пуст: ${t.seedKey}`);
+  }
+  if (t.answerStatus && t.answerStatus !== 'ok' && String(t.answer ?? '').trim()) {
+    err(`answerStatus=${t.answerStatus}, но ответ непуст: ${t.seedKey}`);
+  }
+  // цифровой ответ: все цифры допустимы (для rows — номера строк/позиций)
+  if (t.answerStatus === 'ok' && t.answerType === 'digits' && t.answer) {
+    if (!/^\d+$/.test(t.answer)) err(`ответ не из цифр: ${t.seedKey} = ${t.answer}`);
+  }
+}
+
+// 5. Правила существуют и принадлежат своему номеру
+for (const t of tasks) {
+  for (const rk of t.rules || []) {
+    const r = ruleByKey[rk];
+    if (!r) { err(`неизвестное правило ${rk} у ${t.seedKey}`); continue; }
+    if (r.n !== t.n) err(`правило ${rk} (n=${r.n}) привязано к заданию n=${t.n} (${t.seedKey})`);
+  }
+}
+
+// 6. Варианты
+const taskSet = new Set(tasks.map((t) => t.seedKey));
+for (const v of variants) {
+  if (!v.tasks.length) err(`пустой вариант ${v.seedKey}`);
+  for (const k of v.tasks) if (!taskSet.has(k)) err(`вариант ${v.seedKey} ссылается на отсутствующее задание ${k}`);
+}
+
+// 7. Теория: статьи 1–27 + kak-reshat, якоря правил
+const theoryBySlug = new Map(theory.map((t) => [t.slug, t]));
+for (let n = 1; n <= 27; n++) {
+  const a = theoryBySlug.get(`zadanie-${n}`);
+  if (!a) { err(`нет статьи zadanie-${n}`); continue; }
+  if (!a.body || a.body.length < 100) err(`статья zadanie-${n} пустая`);
+  if (!(a.n || []).includes(n)) err(`у статьи zadanie-${n} неверное n=${JSON.stringify(a.n)}`);
+}
+if (!theoryBySlug.has('kak-reshat')) err('нет статьи kak-reshat');
+for (const r of rules) {
+  const a = theoryBySlug.get(`zadanie-${r.n}`);
+  if (!a) continue;
+  if (!a.body.includes(`<a id="${r.anchor}"></a>`) && !a.body.includes(`<a id="${r.anchor}">`)) {
+    // якорь не критичен, но фиксируем как предупреждение
+    warn(`нет якоря ${r.anchor} в zadanie-${r.n} (правило ${r.key})`);
+  }
+}
+
+// 8. Отчёт по статусам
+const byStatus = {};
+for (const t of tasks) byStatus[t.answerStatus || '?'] = (byStatus[t.answerStatus || '?'] || 0) + 1;
+
+console.log(`Задания: ${tasks.length}, тексты: ${passages.length}, варианты: ${variants.length}, статьи: ${theory.length}`);
+console.log('Статусы ответов:', JSON.stringify(byStatus));
+if (warns.length) { console.log(`\nПредупреждения (${warns.length}):`); for (const w of warns.slice(0, 40)) console.log('  ⚠', w); if (warns.length > 40) console.log(`  … ещё ${warns.length - 40}`); }
+if (errors.length) {
+  console.error(`\nОШИБКИ (${errors.length}):`);
+  for (const e of errors.slice(0, 80)) console.error('  ✖', e);
+  if (errors.length > 80) console.error(`  … ещё ${errors.length - 80}`);
+  process.exit(1);
+}
+console.log('\n✔ Проверка контента пройдена.');
