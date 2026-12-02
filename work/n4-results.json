@@ -1,0 +1,1358 @@
+[
+ {
+  "seedKey": "t-011aa6",
+  "answer": "234",
+  "problem": null,
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-0e759d",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-11c9ff",
+  "answer": "1",
+  "problem": null,
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-11f8ad",
+  "answer": "1",
+  "problem": null,
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-121c9d",
+  "answer": "234",
+  "problem": null,
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-129cd6",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "?",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-1429a7",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "?",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-161e5e",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-16ec80",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-19a46a",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-1d6c06",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-1f69b3",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "ok",
+   "bad",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-27368c",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "?",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-2bf8a3",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "bad",
+   "?",
+   "bad",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-2e758b",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "?",
+   "ok",
+   "bad",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-31cb51",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "ok",
+   "bad",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-32203b",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-3278d2",
+  "answer": "1",
+  "problem": null,
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-333879",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-347983",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-34a537",
+  "answer": null,
+  "problem": "два и более неверных варианта (3)",
+  "verdicts": [
+   "bad",
+   "bad",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-366012",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "bad",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-37807f",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "bad",
+   "bad",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-39507b",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "bad",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-3c988a",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-3cec0e",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "bad",
+   "?",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-3d42df",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "ok",
+   "ok",
+   "bad",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-3d5603",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-428bff",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "bad",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-42dc9b",
+  "answer": "1245",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "ok",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-441e65",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-44bd0e",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-453385",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "?",
+   "bad",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-458fef",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "?",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-4e6e33",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-51f287",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "bad",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-52440a",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "?",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-53656e",
+  "answer": null,
+  "problem": "не хватает словаря (4)",
+  "verdicts": [
+   "?",
+   "bad",
+   "?",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-564f81",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-564fc6",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "ok",
+   "?",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-5c069d",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "?",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-5e2837",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "bad",
+   "?",
+   "ok",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-61b25c",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-674d9c",
+  "answer": "4",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-69e49f",
+  "answer": "2",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-6a530e",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-71187c",
+  "answer": "5",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-738248",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "ok",
+   "ok",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-7756b9",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "bad",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-7e19ab",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "?",
+   "?",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-8130c5",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "?",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-828cbc",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "bad",
+   "ok",
+   "bad",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-915c48",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-97f8eb",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "bad",
+   "?",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-985484",
+  "answer": "2",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-9b2535",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "bad",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-9d14f3",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-9f6d86",
+  "answer": "2",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-a0403a",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-a14c23",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "?",
+   "bad",
+   "?",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-a7b6ea",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-a7fa5f",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-a827d9",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "bad",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-aae143",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-aeb788",
+  "answer": "1",
+  "problem": null,
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-b05882",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "?",
+   "bad",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-b22d89",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "ok",
+   "bad",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-b4814b",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "bad",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-b6fbdf",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "?",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-b851d5",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "?",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-b8970e",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-b89ad3",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-b8b6f7",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "?",
+   "bad",
+   "?",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-bb5ba8",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "ok",
+   "?",
+   "bad",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-bc85f1",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "ok",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-c26bda",
+  "answer": null,
+  "problem": "не хватает словаря (0)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-c26f4b",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "ok",
+   "?",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-c57d87",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "?",
+   "?",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-c8cfe0",
+  "answer": null,
+  "problem": "не хватает словаря (4)",
+  "verdicts": [
+   "?",
+   "?",
+   "?",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-cacb9d",
+  "answer": "145",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "bad",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-ccca97",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "?",
+   "?",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-cd2264",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "?",
+   "ok",
+   "bad",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-cd6f3d",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "?",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-ce3cb3",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "ok",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-cec4ca",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "ok",
+   "?",
+   "bad",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-ceeefc",
+  "answer": "3",
+  "problem": null,
+  "verdicts": [
+   "ok",
+   "ok",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-d1c396",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "?",
+   "ok",
+   "ok",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-d3d11a",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "?",
+   "?",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-d4f0cf",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "?",
+   "ok",
+   "?",
+   "bad",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-d882b0",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-d949e3",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "?",
+   "ok",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-daa9cb",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "?",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-db4776",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "bad",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-db85c3",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "?",
+   "ok",
+   "bad",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-de0170",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "bad",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-df4f14",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-df5743",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "bad",
+   "ok",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-dfe8c9",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "ok",
+   "?",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-e14eb6",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "?",
+   "ok",
+   "ok",
+   "ok",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-e32f82",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "?",
+   "bad",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-e3f954",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "?",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-e47c9f",
+  "answer": null,
+  "problem": "не хватает словаря (3)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-e92465",
+  "answer": null,
+  "problem": "не хватает словаря (4)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-ea05e1",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "?",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-ea06c4",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "ok",
+   "?",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-eb9d54",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "?",
+   "?",
+   "bad",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-ed0e72",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "?",
+   "ok",
+   "bad",
+   "ok",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-efdbcf",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "bad",
+   "bad",
+   "?",
+   "?",
+   "ok"
+  ]
+ },
+ {
+  "seedKey": "t-effbaa",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "bad",
+   "?",
+   "bad",
+   "bad",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-fd0c05",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "bad",
+   "?",
+   "ok",
+   "ok",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-fe8ff6",
+  "answer": null,
+  "problem": "два и более неверных варианта (2)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "ok",
+   "bad",
+   "bad"
+  ]
+ },
+ {
+  "seedKey": "t-ff49bf",
+  "answer": null,
+  "problem": "не хватает словаря (2)",
+  "verdicts": [
+   "ok",
+   "ok",
+   "bad",
+   "?",
+   "?"
+  ]
+ },
+ {
+  "seedKey": "t-fffe6e",
+  "answer": null,
+  "problem": "не хватает словаря (1)",
+  "verdicts": [
+   "bad",
+   "ok",
+   "ok",
+   "?",
+   "bad"
+  ]
+ }
+]
