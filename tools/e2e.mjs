@@ -44,8 +44,8 @@ const c2 = byId.get(String(d2.attempt.items[0].task._id));
 const [, bad] = await post(`/api/attempts/${a2.attempt._id}/items/0/check`, { answer: c2.answer === '1' ? '2' : '1', state: {} });
 check('неверный ответ отклонён', bad?.item?.pending || bad?.item?.correct === false);
 
-// №15: большая часть заданий спорная — они не должны попадать в балл
-// статистика накопительная, поэтому сравниваем прирост за эту работу
+// №15: каждое задание оценено, спорных быть не должно — все 69 разобраны по правилам.
+// Статистика накопительная, поэтому сравниваем прирост за эту работу.
 const [, stBefore] = await req('/api/stats/me');
 const solvedBefore = stBefore.byN?.find((x) => x.n === 15)?.solved || 0;
 const [, a15] = await post('/api/attempts', { training: { n: 15, count: 30 } });
@@ -57,16 +57,32 @@ for (let i = 0; i < a15.attempt.items.length; i++) {
 }
 const [, fin] = await post(`/api/attempts/${id15}/finish`, {});
 const counted = fin.attempt.items.filter((x) => !x.pending);
-check(`спорные есть (${fin.attempt.items.length - counted.length} из ${fin.attempt.items.length})`,
-  counted.length < fin.attempt.items.length);
-check('спорные не входят в знаменатель балла',
+check(`№15: все задания проверяемые (спорных ${fin.attempt.items.length - counted.length})`,
+  counted.length === fin.attempt.items.length);
+check('№15: балл считается по всем заданиям',
   fin.attempt.maxPrimary === counted.reduce((s, x) => s + (x.max || 0), 0));
 
-// статистика не засчитывает спорные
+// Статистика растёт ровно на оценённые задания.
 const [, st] = await req('/api/stats/me');
 const solvedAfter = st.byN?.find((x) => x.n === 15)?.solved || 0;
 const delta = solvedAfter - solvedBefore;
 check(`статистика выросла ровно на оценённые задания (${delta} = ${counted.length})`, delta === counted.length);
+
+// Спорные не входят в знаменатель балла: проверяем на задании №2, где часть
+// ответов ещё не выведена (статус draft) — оно должно попасть в «спорные».
+const [, a2s] = await post('/api/attempts', { training: { n: 2, count: 25 } });
+const id2s = a2s.attempt._id;
+for (let i = 0; i < a2s.attempt.items.length; i++) {
+  const [, det] = await req('/api/attempts/' + id2s);
+  const cat = byId.get(String(det.attempt.items[i].task._id));
+  await post(`/api/attempts/${id2s}/items/${i}/check`, { answer: cat.answer || '1', state: {} });
+}
+const [, fin2] = await post(`/api/attempts/${id2s}/finish`, {});
+const counted2 = fin2.attempt.items.filter((x) => !x.pending);
+check(`спорные есть (${fin2.attempt.items.length - counted2.length} из ${fin2.attempt.items.length})`,
+  counted2.length < fin2.attempt.items.length);
+check('спорные не входят в знаменатель балла',
+  fin2.attempt.maxPrimary === counted2.reduce((s, x) => s + (x.max || 0), 0));
 
 console.log(fail ? `\nПРОВАЛОВ: ${fail}` : '\nСквозной сценарий ученика пройден');
 process.exit(fail ? 1 : 0);

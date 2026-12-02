@@ -6,6 +6,7 @@
 import { rows } from './text.mjs';
 import { buildStressDict, buildMinimumDict, stressIndex, stressKey } from './stresses.mjs';
 import { isWord } from './spell.mjs';
+import { nGaps } from './neni.mjs';
 import rules from '../../shared/subjects/russian-rules.js';
 
 const ruleTitle = Object.fromEntries(rules.map((r) => [r.key, r.title]));
@@ -112,34 +113,32 @@ function solve4(t, dict) {
   return { answer: '', answerStatus: 'draft', explanation, confidence: 'low' };
 }
 
-// ---------- Задание 15: Н/НН по существованию словоформы ----------
+// ---------- Задание 15: Н/НН по разобранным правилам ----------
 function solve15(t) {
-  const body = String(t.body || '');
-  const re = /[а-яёА-ЯЁ]+\((\d)\)[а-яёА-ЯЁ]+/g;
-  const gaps = [];
-  for (const mm of body.matchAll(re)) {
-    const full = mm[0], idx = mm[1];
-    const at = full.indexOf('(' + idx + ')');
-    const stem = full.slice(0, at), tail = full.slice(at + 3);
-    const vN = (stem + 'н' + tail).toLowerCase();
-    const vNN = (stem + 'нн' + tail).toLowerCase();
-    gaps.push({ idx, N: isWord(vN), NN: isWord(vNN), vN, vNN });
-  }
+  const gaps = nGaps(t.body);
   if (gaps.length < 2) return null;
-  const nn = gaps.filter((g) => g.NN && !g.N).map((g) => g.idx);
-  const n = gaps.filter((g) => g.N && !g.NN).map((g) => g.idx);
-  const unsure = gaps.filter((g) => (g.N && g.NN) || (!g.N && !g.NN));
-  // Надёжно только если каждая позиция однозначна (ровно одна из форм — слово).
-  if (unsure.length) {
-    const lines = gaps.map((g) => {
-      const tag = g.N && !g.NN ? 'Н' : g.NN && !g.N ? 'НН' : 'обе формы возможны — решает правило';
-      return `(${g.idx}) ${tag}`;
-    });
-    return { answer: '', answerStatus: 'draft', explanation: `**Н/НН по позициям:**\n\n${lines.join('\n')}\n\nОднозначно по словарю не выводится — нужна проверка по правилу.`, confidence: 'low' };
-  }
-  const answer = nn.join('');
-  const lines = gaps.map((g) => `(${g.idx}) ${g.NN && !g.N ? '**НН** (' + g.vNN + ')' : '**Н** (' + g.vN + ')'}`);
-  return { answer, answerStatus: 'ok', explanation: `**Н/НН по позициям:**\n\n${lines.join('\n')}\n\nПишем НН там, где существует форма с удвоенной Н.`, confidence: 'medium' };
+  const wantNN = /пишется НН/i.test(t.instruction);
+  const want = wantNN ? 'нн' : 'н';
+  const unsure = gaps.filter((g) => !g.norm);
+  const answer = unsure.length ? null : gaps.filter((g) => g.norm === want).map((g) => g.idx).join('');
+
+  const show = gaps.map((g) => {
+    const word = g.before + (g.norm === 'нн' ? 'нн' : g.norm === 'н' ? 'н' : '??') + g.after;
+    if (!g.norm) return `(${g.idx}) ${g.before}??${g.after} — слово не разобрано, нужна ручная проверка.`;
+    const hit = g.norm === want ? ' — **подходит**' : '';
+    return `(${g.idx}) **${word}** — пишем ${g.norm === 'нн' ? 'НН' : 'Н'}${hit}.`;
+  });
+
+  const head = wantNN
+    ? '**Ищем НН.** Разбираем каждое слово по правилам статьи «Н и НН».'
+    : '**Ищем одну Н.** Разбираем каждое слово по правилам статьи «Н и НН».';
+  const tail = answer
+    ? `\n\n**Ответ: ${answer}.**`
+    : `\n\n_Задание отмечено как спорное: ${unsure.map((g) => g.before + '??' + g.after).join(', ')}._`;
+  const explanation = `${head}\n\n${show.join('\n')}${tail}`;
+
+  if (answer) return { answer, answerStatus: 'ok', explanation, confidence: 'high' };
+  return { answer: '', answerStatus: 'draft', explanation, confidence: 'low' };
 }
 
 // ---------- Универсальный draft-разбор ----------
