@@ -68,9 +68,9 @@ const solvedAfter = st.byN?.find((x) => x.n === 15)?.solved || 0;
 const delta = solvedAfter - solvedBefore;
 check(`статистика выросла ровно на оценённые задания (${delta} = ${counted.length})`, delta === counted.length);
 
-// Спорные не входят в знаменатель балла: проверяем на задании №2, где часть
+// Спорные не входят в знаменатель балла: проверяем на задании №5, где часть
 // ответов ещё не выведена (статус draft) — оно должно попасть в «спорные».
-const [, a2s] = await post('/api/attempts', { training: { n: 2, count: 25 } });
+const [, a2s] = await post('/api/attempts', { training: { n: 5, count: 25 } });
 const id2s = a2s.attempt._id;
 for (let i = 0; i < a2s.attempt.items.length; i++) {
   const [, det] = await req('/api/attempts/' + id2s);
