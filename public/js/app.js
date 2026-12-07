@@ -103,6 +103,45 @@ function toggleTheme() {
   topbar.querySelector('.ege-theme-toggle')?.focus({ preventScroll: true });
 }
 
+const comfortKey = 'ruege-comfort';
+const comfortDefaults = { scale: 'normal', width: 'normal', contrast: false, motion: false, focus: false };
+function comfortSettings() {
+  try { return { ...comfortDefaults, ...JSON.parse(localStorage.getItem(comfortKey) || '{}') }; }
+  catch { return { ...comfortDefaults }; }
+}
+function applyComfort(value = comfortSettings()) {
+  const root = document.documentElement;
+  root.dataset.textScale = value.scale;
+  root.dataset.readingWidth = value.width;
+  root.classList.toggle('user-high-contrast', Boolean(value.contrast));
+  root.classList.toggle('user-reduced-motion', Boolean(value.motion));
+  root.classList.toggle('user-focus-mode', Boolean(value.focus));
+}
+function openComfort() {
+  const value = comfortSettings();
+  const choice = (title, description, control) => h('label.comfort-row', h('span', h('strong', title), h('small', description)), control);
+  const scale = h('select.input', {}, ...[['normal', 'Обычный'], ['large', 'Крупный'], ['xlarge', 'Очень крупный']]
+    .map(([key, label]) => h('option', { value: key, selected: value.scale === key }, label)));
+  const width = h('select.input', {}, ...[['normal', 'Обычная'], ['narrow', 'Узкая для чтения'], ['wide', 'Широкая']]
+    .map(([key, label]) => h('option', { value: key, selected: value.width === key }, label)));
+  const check = (key) => h('input', { type: 'checkbox', checked: Boolean(value[key]) });
+  const contrast = check('contrast'), motion = check('motion'), focus = check('focus');
+  const body = h('div.comfort-list',
+    choice('Размер текста', 'Увеличивает интерфейс и условия заданий.', scale),
+    choice('Ширина чтения', 'Можно сделать строки короче или вместить больше текста.', width),
+    choice('Повышенный контраст', 'Усиливает границы, текст и состояния элементов.', contrast),
+    choice('Минимум движения', 'Отключает анимации и плавные перемещения.', motion),
+    choice('Режим фокуса', 'Скрывает боковое меню во время самостоятельной работы.', focus));
+  modal({ title: 'Удобство и доступность', body });
+  const save = () => {
+    const next = { scale: scale.value, width: width.value, contrast: contrast.checked, motion: motion.checked, focus: focus.checked };
+    try { localStorage.setItem(comfortKey, JSON.stringify(next)); } catch { /* local storage unavailable */ }
+    applyComfort(next);
+  };
+  body.addEventListener('change', save);
+  body.append(h('div.comfort-help', h('kbd', 'Ctrl'), ' + ', h('kbd', 'Shift'), ' + ', h('kbd', 'F'), ' — режим фокуса'));
+}
+
 let topbar, rail, menuOpen = false;
 function renderChrome() {
   const path = location.pathname;
@@ -127,6 +166,7 @@ function renderChrome() {
     h('div.ege-side-caption', 'Личный кабинет'),
     h('nav.ege-side-nav', { 'aria-label': 'Личный кабинет' }, NAV.slice(7).filter(visible).map(navItem)),
     h('div.workspace-side-footer', h('a', { href: '/subjects', onclick: closeMenu }, icon('grid', 17), 'Предметы ЕГЭ'), h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 17), 'Горячие клавиши и разметка'),
+      h('button', { type: 'button', onclick: () => { closeMenu(); openComfort(); } }, icon('edit', 17), 'Удобство и доступность'),
       h('a', { href: '/support', onclick: closeMenu }, icon('heart', 17), 'Поддержка')),
   );
 }
@@ -142,6 +182,7 @@ export async function logout() {
 }
 
 async function boot() {
+  applyComfort();
   const app = document.getElementById('app');
   topbar = h('header.ege-topbar');
   rail = h('aside.ege-sidebar', { 'aria-label': 'Навигация' });
@@ -203,6 +244,15 @@ async function boot() {
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK' && !document.querySelector('.modal-wrap')) {
       e.preventDefault();
       searchTopics();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyF') {
+      e.preventDefault();
+      const current = comfortSettings();
+      current.focus = !current.focus;
+      try { localStorage.setItem(comfortKey, JSON.stringify(current)); } catch { /* local storage unavailable */ }
+      applyComfort(current);
+      renderChrome();
+      toast(current.focus ? 'Режим фокуса включён' : 'Режим фокуса выключен');
     }
   });
   renderChrome();

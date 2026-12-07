@@ -799,3 +799,32 @@ html[data-theme="dark"] .grain { mix-blend-mode: screen; opacity: .05; }
   .theme-wipe { display: none; }
 }
 .drill-quote { margin: 0 0 14px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--surface-2); color: var(--text-2); font-size: var(--text-sm); line-height: 1.55; }
+
+/* Personal comfort settings */
+.skip-link { position: fixed; left: 16px; top: 10px; z-index: 5000; padding: 10px 14px; border-radius: 9px; background: var(--btn1-bg); color: var(--btn1-text); transform: translateY(-160%); }
+.skip-link:focus { transform: none; }
+.comfort-list { display: grid; gap: 2px; min-width: min(520px, 80vw); }
+.comfort-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.comfort-row > span { display: grid; gap: 3px; }
+.comfort-row small { color: var(--text-3); font-weight: 400; }
+.comfort-row .input { width: auto; min-width: 150px; }
+.comfort-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
+.comfort-help { padding-top: 15px; color: var(--text-3); font-size: var(--text-sm); }
+html[data-text-scale="large"] { font-size: 17px; }
+html[data-text-scale="xlarge"] { font-size: 19px; }
+html[data-reading-width="narrow"] .ege-main { max-width: 1180px; margin-inline: auto; }
+html[data-reading-width="narrow"] .prose { max-width: 68ch; }
+html[data-reading-width="wide"] .ege-main { max-width: none; }
+html.user-high-contrast { --border: color-mix(in srgb, var(--text) 35%, transparent); --text-3: color-mix(in srgb, var(--text) 76%, transparent); }
+html.user-high-contrast .btn, html.user-high-contrast .input, html.user-high-contrast .card { border-width: 2px; }
+html.user-reduced-motion *, html.user-reduced-motion *::before, html.user-reduced-motion *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+html.user-focus-mode .ege-sidebar { display: none; }
+html.user-focus-mode .ege-body { grid-template-columns: minmax(0, 1fr); }
+html.user-focus-mode .ege-main { margin-left: 0; }
+html.user-focus-mode .workspace-subject { display: none; }
+.workspace-side-footer button { appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+@media (max-width: 620px) {
+  .comfort-list { min-width: 0; }
+  .comfort-row { align-items: flex-start; gap: 14px; }
+  .comfort-row .input { min-width: 120px; }
+}

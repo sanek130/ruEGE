@@ -81,6 +81,16 @@ export async function page({ query }) {
     type: 'button', disabled: true, onclick: (event) => btnLoading(event.currentTarget, () =>
       startStudy({ training: { ...state, count: Number(quantity.value), bank: true } })),
   }, 'Решать подборку');
+  const random = h('button.btn.btn-ghost.btn-sm', {
+    type: 'button', disabled: true, title: 'Открыть одно случайное задание из результатов',
+    onclick: (event) => btnLoading(event.currentTarget, async () => {
+      const randomPage = Math.max(0, Math.floor(Math.random() * Math.ceil(report.total / report.limit)));
+      const params = new URLSearchParams(Object.entries({ ...state, page: randomPage }).filter(([, value]) => value));
+      const data = await api('/tasks/study?' + params, { silent: true });
+      const task = data.items[Math.floor(Math.random() * data.items.length)];
+      if (task) return startStudy({ task: task._id });
+    }),
+  }, icon('repeat', 15), 'Случайное');
   const deferred = debounce(() => { if (input.isConnected) reload(); }, 230);
   const input = h('input.input', {
     type: 'search', value: state.q, placeholder: 'Тема, код или фрагмент условия', 'aria-label': 'Поиск в банке',
@@ -273,6 +283,7 @@ export async function page({ query }) {
       list.replaceChildren(...(data.items.length ? data.items.map(card) : [empty('Заданий нет', 'Попробуйте убрать один из фильтров.',
         h('button.btn.btn-ghost', { type: 'button', onclick: () => reset.click() }, 'Сбросить фильтры'))]));
       start.disabled = !data.items.length;
+      random.disabled = !data.items.length;
       const pages = Math.ceil(data.total / data.limit);
       pager.replaceChildren(...(pages > 1 ? [
         h('button.btn.btn-ghost.btn-sm', { type: 'button', disabled: !page, onclick: () => step(-1) }, 'Назад'),
@@ -286,7 +297,7 @@ export async function page({ query }) {
 
   drawView();
   drawPresets();
-  main.append(h('div.study-controls', h('div.row', sort, viewButtons), h('div.row', quantity, start)), active, list, pager);
+  main.append(h('div.study-controls', h('div.row', sort, viewButtons), h('div.row', random, quantity, start)), active, list, pager);
   await load();
   return h('div.study-bank',
     pageHead('Банк заданий', 'ЕГЭ · Русский язык', h('a.btn.btn-ghost', { href: '/train' }, 'Тренировка по номерам')),
