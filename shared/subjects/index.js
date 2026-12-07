@@ -5,11 +5,21 @@ export const subjects = { russian };
 
 // Предметы, которые показываются на главной как «скоро»
 export const upcoming = [
-  { slug: 'math', title: 'Математика' },
-  { slug: 'social', title: 'Обществознание' },
-  { slug: 'literature', title: 'Литература' },
-  { slug: 'history', title: 'История' },
-  { slug: 'english', title: 'Английский язык' },
+  { slug: 'math-basic', title: 'Математика', detail: 'Базовый уровень', icon: '∑' },
+  { slug: 'math', title: 'Математика', detail: 'Профильный уровень', icon: 'π' },
+  { slug: 'social', title: 'Обществознание', icon: 'Об' },
+  { slug: 'history', title: 'История', icon: 'Ис' },
+  { slug: 'informatics', title: 'Информатика', icon: '01' },
+  { slug: 'physics', title: 'Физика', icon: 'Ф' },
+  { slug: 'chemistry', title: 'Химия', icon: 'Х' },
+  { slug: 'biology', title: 'Биология', icon: 'Б' },
+  { slug: 'geography', title: 'География', icon: 'Г' },
+  { slug: 'literature', title: 'Литература', icon: 'Л' },
+  { slug: 'english', title: 'Английский язык', icon: 'En' },
+  { slug: 'german', title: 'Немецкий язык', icon: 'De' },
+  { slug: 'french', title: 'Французский язык', icon: 'Fr' },
+  { slug: 'spanish', title: 'Испанский язык', icon: 'Es' },
+  { slug: 'chinese', title: 'Китайский язык', icon: '中' },
 ];
 
 export function getSubject(slug = 'russian') {

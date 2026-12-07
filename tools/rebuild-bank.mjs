@@ -123,7 +123,7 @@ for (const row of rows) {
     : meta.types.find(([key]) => key === 'mix')?.[0] || meta.types[0][0];
   const modernEssay = /^.*проблеме[^\n]*[«„]/i.test(instruction);
   tasks.push({
-    seedKey: 't-bank-' + row.fipi_id, sourceId: row.fipi_id, n, type,
+    seedKey: 't-bank-' + row.fipi_id, sourceId: row.fipi_id, n, type, topic: flat(row.topic) || meta.title,
     difficulty: { 'Базовая': 1, 'Повышенная': 2, 'Высокая': 3 }[row.difficulty] || 2,
     instruction, body, passage, matching, answer: n === 27 ? '' : answer, answerType,
     answerStatus: answer || n === 27 ? 'ok' : 'pending',

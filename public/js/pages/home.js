@@ -40,6 +40,8 @@ export async function page() {
           h('a.btn.btn-ghost', { href: '/variants' }, 'Открыть варианты')),
         h('dl.workspace-counts', [['Номеров ЕГЭ', s.tasks.length], ['Заданий в банке', total.toLocaleString('ru-RU')], ['На пробник', '3 ч 30 мин']].map(([label, value]) => h('div', h('dt', label), h('dd', value))))),
       sample()),
+    h('div.row-between.home-subject-bar',
+      h('strong', 'Предметы ЕГЭ'), h('a.link-btn', { href: '/subjects' }, 'Все предметы', icon('chevronR', 15))),
     h('div.workspace-columns',
       h('section', h('div.workspace-section-head', h('h2', 'Тренировка по номерам'), h('p', 'Выберите тему, с которой хотите начать.')), topicCatalog(rows)),
       h('aside.workspace-aside', h('h2', 'Режимы подготовки'),

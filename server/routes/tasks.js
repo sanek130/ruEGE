@@ -11,10 +11,13 @@ import {
 } from '../lib/catalog.js';
 
 import {
-  studyPool, studyProgress, matchesProgress, progressLabels, savedTasks, saveTask, studyRule, STUDY_STATUSES,
+  studyPool, studyProgress, progressLabels, savedTasks, saveTask, studyRule,
 } from '../lib/study.js';
 
+import { studyFormat, studyHasAnswer, selectStudy } from '../lib/study-facets.js';
+
 const r = Router();
+const bankTopics = [...new Set(catalogTasks.map((task) => task.topic).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
 const authorPop = { path: 'author', select: 'name role' };
 
 function visibleFilter(user) {
@@ -79,24 +82,23 @@ r.get('/counts', wrap(async (req, res) => {
 }));
 
 r.get('/study', wrap(async (req, res) => {
-  const n = req.query.n ? Number(req.query.n) : undefined;
-  const status = STUDY_STATUSES.includes(req.query.status) ? req.query.status : '';
-  const [pool, progress] = await Promise.all([studyPool(req.query), studyProgress(req, n)]);
-  const counts = Object.fromEntries(['', ...STUDY_STATUSES].map((key) => [key, pool.filter((task) => matchesProgress(task, key, progress)).length]));
+  const [pool, progress] = await Promise.all([studyPool({ q: req.query.q }), studyProgress(req)]);
+  const { filtered, facets, counts } = selectStudy(pool, progress, req.query);
   const limit = Math.max(1, Math.min(50, Math.trunc(Number(req.query.limit) || 12)));
   const page = Math.max(0, Math.trunc(Number(req.query.page) || 0));
-  const filtered = pool.filter((task) => matchesProgress(task, status, progress));
   const sorters = {
     hard: (a, b) => b.difficulty - a.difficulty || a.n - b.n,
     easy: (a, b) => a.difficulty - b.difficulty || a.n - b.n,
+    recent: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
     fresh: (a, b) => Number(progress.answered.has(String(a._id))) - Number(progress.answered.has(String(b._id))) || cmpTasks(a, b),
   };
   const sorter = Object.hasOwn(sorters, req.query.sort) ? sorters[req.query.sort] : cmpTasks;
   const items = filtered.sort(sorter).slice(page * limit, (page + 1) * limit).map((task) => {
     const item = publicTask({ ...task, passage: null });
-    return { ...item, progress: progressLabels(task, progress), hasPassage: Boolean(task.passage) };
+    return { ...item, progress: progressLabels(task, progress), hasPassage: Boolean(task.passage),
+      hasAnswer: studyHasAnswer(task), canReveal: task.official && studyHasAnswer(task), format: studyFormat(task) };
   });
-  res.json({ items, counts, total: filtered.length, limit });
+  res.json({ items, facets, counts, topics: pool.some((t) => !t.topic) ? [...bankTopics, 'Авторские задания'] : bankTopics, total: filtered.length, limit });
 }));
 
 r.get('/saved', wrap(async (req, res) => res.json({ ids: [...await savedTasks(req)] })));
@@ -110,6 +112,13 @@ r.put('/:id/saved', wrap(async (req, res) => {
   }
   await saveTask(req, req.params.id, req.body.saved);
   res.json({ saved: req.body.saved });
+}));
+
+r.get('/:id/bank-answer', wrap(async (req, res) => {
+  if (!isId(req.params.id)) fail(404, 'Задание не найдено');
+  const task = await findTaskAny(req.params.id);
+  if (!task || !task.official || task.visibility !== 'public' || task.archived || !studyHasAnswer(task)) fail(404, 'Ответ недоступен');
+  res.json({ answer: task.answer, explanation: task.explanation });
 }));
 
 r.get('/:id', wrap(async (req, res) => {

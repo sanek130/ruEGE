@@ -11,6 +11,7 @@ import {
   sampleTasksCombined,
 } from '../lib/catalog.js';
 
+import { selectStudy } from '../lib/study-facets.js';
 import { studyOwner, studyPool, studyProgress, matchesProgress, trainingSet, similarTasks, STUDY_STATUSES } from '../lib/study.js';
 
 const r = Router();
@@ -162,13 +163,16 @@ r.post('/', wrap(async (req, res) => {
   } else if (b.training) {
     const n = Number(b.training.n);
     const meta = taskMeta('russian', n);
-    if (!meta && (!b.training.bank || b.training.n)) fail(400, 'Неизвестный номер задания');
+    if (!meta && !b.training.bank) fail(400, 'Неизвестный номер задания');
     const f = { subject: 'russian', ...(meta ? { n } : {}), visibility: 'public' };
     if (b.training.type) f.type = String(b.training.type);
     if (b.training.difficulty) f.difficulty = Number(b.training.difficulty);
     const count = Math.min(30, Math.max(1, Math.trunc(Number(b.training.count) || 10)));
     const status = STUDY_STATUSES.includes(b.training.status) ? b.training.status : '';
-    if (status || b.training.rule || b.training.q || b.training.bank) {
+    if (b.training.bank) {
+      const [pool, progress] = await Promise.all([studyPool({ q: b.training.q }), studyProgress(req)]);
+      taskList = trainingSet(selectStudy(pool, progress, b.training).filtered, progress, count);
+    } else if (status || b.training.rule || b.training.q) {
       const [pool, progress] = await Promise.all([
         studyPool({ ...f, rule: b.training.rule, q: b.training.q }),
         status ? studyProgress(req, n) : null,

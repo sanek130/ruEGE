@@ -9,6 +9,7 @@ export function publicTask(t, { reveal = false, full = false } = {}) {
   const o = {
     _id: t._id,
     sourceId: t.sourceId,
+    topic: t.topic,
     archived: !!t.archived,
     subject: t.subject,
     n: t.n,

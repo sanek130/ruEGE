@@ -115,5 +115,21 @@ const [, shortRight] = await post('/api/practice/13/answer', {
 });
 check('верный ответ убирает упражнение из повторения', shortRight.ok && shortRight.reviewCount === 0);
 
+const [, faceted] = await req('/api/tasks/study?n=1,2&difficulty=1,2&material=text,key&limit=50');
+check('фильтры объединяют номера и одновременно учитывают сложность и материалы',
+  faceted.items.length > 0 && faceted.items.every((t) => [1, 2].includes(t.n) && [1, 2].includes(t.difficulty) && t.hasPassage && t.hasAnswer));
+check('счётчики доступных соседних номеров остаются в панели',
+  Number.isInteger(faceted.facets.n['3']) && faceted.facets.n['3'] > 0);
+const previewTask = faceted.items.find((t) => t.canReveal);
+const [, keyPreview] = await req('/api/tasks/' + previewTask._id + '/bank-answer');
+check('ответ виден по отдельному запросу и отсутствует в списке',
+  keyPreview.answer && !('answer' in previewTask));
+const [, combinedSet] = await post('/api/attempts', {
+  training: { n: '1,2', difficulty: '1,2', material: 'text,key', count: 8, bank: true },
+});
+check('запуск подборки применяет те же фильтры, что и список',
+  combinedSet.attempt.items.length === 8 &&
+  combinedSet.attempt.items.every(({ task }) => [1, 2].includes(task.n) && [1, 2].includes(task.difficulty) && task.passage));
+
 console.log(fail ? `\nПРОВАЛОВ: ${fail}` : '\nСквозной сценарий ученика пройден');
 process.exit(fail ? 1 : 0);

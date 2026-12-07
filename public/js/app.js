@@ -1,4 +1,6 @@
 import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isTeacher, isAdmin, clear, toast, modal, subject } from './core.js';
+import { avatar } from './avatar.js';
+import * as subjects from './pages/subjects.js';
 import * as home from './pages/home.js';
 import * as auth from './pages/auth.js';
 import * as bank from './pages/bank.js';
@@ -93,18 +95,12 @@ function isActive(item, path) {
   return path === item.href || path.startsWith(item.href + '/');
 }
 
-function toggleTheme(e) {
-  const cur = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = cur;
-  try { localStorage.setItem('ruege-theme', cur); } catch { /* */ }
-  const wipe = h('div.theme-wipe');
-  const hasPos = e && e.clientX > 0;
-  wipe.style.setProperty('--cx', (hasPos ? (e.clientX / innerWidth) * 100 : 50) + '%');
-  wipe.style.setProperty('--cy', (hasPos ? (e.clientY / innerHeight) * 100 : 50) + '%');
-  document.body.append(wipe);
-  requestAnimationFrame(() => requestAnimationFrame(() => wipe.classList.add('go')));
-  setTimeout(() => wipe.remove(), 800);
+function toggleTheme() {
+  const mode = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = mode;
+  try { localStorage.setItem('ruege-theme', mode); } catch { /* local storage unavailable */ }
   renderChrome();
+  topbar.querySelector('.ege-theme-toggle')?.focus({ preventScroll: true });
 }
 
 let topbar, rail, menuOpen = false;
@@ -115,12 +111,12 @@ function renderChrome() {
   clear(topbar).append(
     h('button.ege-mobile-menu', { type: 'button', 'aria-label': menuOpen ? 'Закрыть меню' : 'Открыть меню', 'aria-expanded': String(menuOpen), onclick: toggleMenu }, icon(menuOpen ? 'x' : 'menu', 19)),
     h('a.workspace-brand', { href: '/', 'aria-label': 'ruEGE — на главную' }, h('span', 'Р'), h('strong', 'ruEGE')),
-    h('a.workspace-subject', { href: '/train' }, 'Русский язык'),
+    h('a.workspace-subject', { href: '/subjects' }, 'Предметы', icon('chevronD', 14)),
     h('div.ege-top-spacer'),
     h('button.workspace-search', { type: 'button', onclick: searchTopics, 'aria-label': 'Найти тему' }, icon('search', 16), h('span', 'Найти тему'), h('kbd', 'Ctrl K')),
     h('button.ege-theme-toggle', { type: 'button', 'aria-label': light ? 'Включить тёмную тему' : 'Включить светлую тему', onclick: toggleTheme }, icon(light ? 'moon' : 'sun', 18)),
-    u ? h('a.user-chip', { href: '/me' }, h('span.avatar', (u.name || u.email || '?').trim()[0].toUpperCase()), h('span.user-name', u.name || u.email)) :
-      h('a.btn.btn-primary.btn-sm', { href: '/login?next=' + encodeURIComponent(path + location.search) }, 'Войти'),
+    u ? h('a.user-chip', { href: '/me' }, avatar(u), h('span.user-name', u.name || u.email)) :
+      h('a.btn.btn-primary.btn-sm.workspace-login', { href: '/login?next=' + encodeURIComponent(path + location.search) }, avatar(null), 'Войти'),
   );
   rail.classList.toggle('is-open', menuOpen);
   const navItem = (it) => h('a', { href: it.href, class: isActive(it, path) ? 'is-current' : '', 'aria-current': isActive(it, path) ? 'page' : undefined, onclick: closeMenu }, icon(it.icon, 18), it.label);
@@ -130,7 +126,7 @@ function renderChrome() {
     h('div.ege-side-rule'),
     h('div.ege-side-caption', 'Личный кабинет'),
     h('nav.ege-side-nav', { 'aria-label': 'Личный кабинет' }, NAV.slice(7).filter(visible).map(navItem)),
-    h('div.workspace-side-footer', h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 17), 'Горячие клавиши и разметка'),
+    h('div.workspace-side-footer', h('a', { href: '/subjects', onclick: closeMenu }, icon('grid', 17), 'Предметы ЕГЭ'), h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 17), 'Горячие клавиши и разметка'),
       h('a', { href: '/support', onclick: closeMenu }, icon('heart', 17), 'Поддержка')),
   );
 }
@@ -165,6 +161,7 @@ async function boot() {
   document.addEventListener('routechange', renderChrome);
 
   route("/", home.page);
+  route('/subjects', subjects.page);
   route('/login', auth.login);
   route('/register', auth.register);
   route('/train', train.index);

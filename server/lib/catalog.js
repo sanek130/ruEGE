@@ -58,7 +58,7 @@ const taskBySeed = new Map();
 const taskRecords = allTasks.map((t, i) => {
   const o = {
     _id: seedOid(t.seedKey), subject: t.subject || 'russian', n: t.n, type: t.type || '',
-    difficulty: t.difficulty || 1, sourceId: t.sourceId, instruction: t.instruction || '', body: t.archived ? t.body || '' : annotateWordGaps(t, russian.tasks[t.n - 1]?.letters),
+    difficulty: t.difficulty || 1, sourceId: t.sourceId, topic: t.topic, instruction: t.instruction || '', body: t.archived ? t.body || '' : annotateWordGaps(t, russian.tasks[t.n - 1]?.letters),
     passage: t.passage ? (passageBySeed.get(t.passage) || null) : null,
     matching: t.matching && t.matching.left?.length ? t.matching : undefined,
     answer: t.answer ?? '', answerType: t.answerType || 'digits', answerStatus: t.answerStatus || (t.answer ? 'ok' : 'ok'),
