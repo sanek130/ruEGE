@@ -8,11 +8,25 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { passages as seedPassages, tasks as seedTasks, variants as seedVariants } from '../seed/ruege-data.js';
-const allPassages = seedPassages;
-const allTasks = seedTasks;
-const allVariants = seedVariants;
+import { readFileSync } from 'node:fs';
 import { theory as seedTheoryRu } from '../seed/theory.js';
-const seedTheory = seedTheoryRu;
+import { lessons } from '../seed/lessons.js';
+import { annotateWordGaps } from '../seed/gap-notes.js';
+import { russian } from '../../shared/subjects/russian.js';
+
+const bank = JSON.parse(readFileSync(new URL('../seed/src/new-bank.json', import.meta.url), 'utf8'));
+const allPassages = [...bank.passages, ...seedPassages];
+const allTasks = [...bank.tasks, ...seedTasks.map((task) => ({ ...task, archived: true }))];
+const allVariants = [...bank.variants, ...seedVariants.map((variant) => ({ ...variant, archived: true }))];
+const seedTheory = seedTheoryRu.map((article) => {
+  const match = article.slug.match(/^zadanie-(\d+)$/);
+  const n = Number(match?.[1]);
+  if (!lessons[n]) return article;
+  const [notes, , ...examples] = lessons[n];
+  const quick = examples.slice(0, 3).map(([context, , answer, , , why]) => `- **${context}** → ${answer}. ${why}`).join('\n');
+  return { ...article, title: `Задание ${n}. ${russian.tasks[n - 1].title}`, summary: '',
+    body: `## Как решать\n\n${notes}\n\n## Примеры\n\n${quick}\n\n---\n\n${article.body}` };
+});
 import { Task, Passage, Variant, Theory, Attempt, TaskStat, isId } from '../models/index.js';
 
 const { Types } = mongoose;
@@ -41,36 +55,38 @@ export const catalogPassages = allPassages.map((p, i) => {
 const passageById = new Map(catalogPassages.map((p) => [String(p._id), p]));
 
 const taskBySeed = new Map();
-export const catalogTasks = allTasks.map((t, i) => {
+const taskRecords = allTasks.map((t, i) => {
   const o = {
     _id: seedOid(t.seedKey), subject: t.subject || 'russian', n: t.n, type: t.type || '',
-    difficulty: t.difficulty || 1, instruction: t.instruction || '', body: t.body || '',
+    difficulty: t.difficulty || 1, sourceId: t.sourceId, instruction: t.instruction || '', body: t.archived ? t.body || '' : annotateWordGaps(t, russian.tasks[t.n - 1]?.letters),
     passage: t.passage ? (passageBySeed.get(t.passage) || null) : null,
     matching: t.matching && t.matching.left?.length ? t.matching : undefined,
     answer: t.answer ?? '', answerType: t.answerType || 'digits', answerStatus: t.answerStatus || (t.answer ? 'ok' : 'ok'),
     year: t.year || (t.source?.match(/(\d{4})/) ? Number(t.source.match(/(\d{4})/)[1]) : undefined),
     hints: t.hints || [], explanation: t.explanation || '', rules: t.rules || [],
     author: null, visibility: 'public', official: true, source: t.source || 'ruEGE',
-    seedKey: t.seedKey, stats: { attempts: 0, correct: 0 },
+    seedKey: t.seedKey, archived: Boolean(t.archived), examEligible: Boolean(t.examEligible), stats: { attempts: 0, correct: 0 },
     createdAt: at(i), updatedAt: at(i),
   };
   taskBySeed.set(t.seedKey, o);
   return o;
 });
-const taskById = new Map(catalogTasks.map((t) => [String(t._id), t]));
+export const catalogTasks = taskRecords.filter((task) => !task.archived);
+const taskById = new Map(taskRecords.map((t) => [String(t._id), t]));
 const taskKeyForVariant = (key) => (taskBySeed.has(key) ? key : null);
 
-export const catalogVariants = allVariants.map((v, i) => ({
+const variantRecords = allVariants.map((v, i) => ({
   _id: seedOid(v.seedKey), subject: v.subject || 'russian', title: v.title, description: v.description || '',
   kind: v.kind || 'exam', n: v.n, difficulty: v.difficulty, year: v.year,
   tasks: (v.tasks || []).map(taskKeyForVariant).map((k) => taskBySeed.get(k)?._id).filter(Boolean),
   author: null, visibility: 'public', official: v.official !== false,
   code: codeFromSeed(v.seedKey),
   settings: { timeLimit: 0, allowHints: true, allowRules: true, showTable: true, ...(v.settings || {}) },
-  seedKey: v.seedKey, attemptsCount: 0, createdAt: at(i), updatedAt: at(i),
+  seedKey: v.seedKey, archived: Boolean(v.archived), attemptsCount: 0, createdAt: at(i), updatedAt: at(i),
 }));
-const variantById = new Map(catalogVariants.map((v) => [String(v._id), v]));
-const variantByCode = new Map(catalogVariants.map((v) => [v.code, v]));
+export const catalogVariants = variantRecords.filter((variant) => !variant.archived);
+const variantById = new Map(variantRecords.map((v) => [String(v._id), v]));
+const variantByCode = new Map(variantRecords.map((v) => [v.code, v]));
 
 export const catalogTheory = seedTheory.map((t, i) => ({
   _id: seedOid(`theory:${t.slug}`), subject: t.subject || 'russian', slug: t.slug, title: t.title,
@@ -89,7 +105,7 @@ export const isCatalogVariant = (id) => variantById.has(String(id));
 export const catalogVariantByCode = (code) => { const v = variantByCode.get(String(code).toUpperCase()); return v ? clone(v) : null; };
 export const catalogTheoryBySlug = (slug) => { const t = theoryBySlug.get(slug); return t ? clone(t) : null; };
 export const catalogPassage = (id) => passageById.get(String(id)) || null;
-export const variantBySeedKey = (key) => catalogVariants.find((v) => v.seedKey === key) || null;
+export const variantBySeedKey = (key) => variantRecords.find((v) => v.seedKey === key) || null;
 
 const authorPop = { path: 'author', select: 'name role' };
 

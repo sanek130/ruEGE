@@ -11,6 +11,8 @@ import {
   sampleTasksCombined,
 } from '../lib/catalog.js';
 
+import { studyOwner, studyPool, studyProgress, matchesProgress, trainingSet, similarTasks, STUDY_STATUSES } from '../lib/study.js';
+
 const r = Router();
 
 function isOwner(req, a) {
@@ -108,7 +110,7 @@ async function present(req, a, role) {
 // Создать (или продолжить) попытку
 r.post('/', wrap(async (req, res) => {
   const b = req.body || {};
-  const owner = req.user ? { user: req.user._id } : { user: null, guestKey: req.guestKey };
+  const owner = studyOwner(req);
   let doc = { ...owner, subject: 'russian', settings: { timeLimit: 0, allowHints: true, allowRules: true, showAnswers: true } };
   let taskList = [];
 
@@ -139,18 +141,43 @@ r.post('/', wrap(async (req, res) => {
     const map = await getTasksByIds(v.tasks || []);
     taskList = (v.tasks || []).map((id) => map.get(String(id))).filter(Boolean);
     if (!v.seedKey) await Variant.updateOne({ _id: v._id }, { $inc: { attemptsCount: 1 } });
+  } else if (b.quick === 5 || b.quick === 15) {
+    const [pool, progress] = await Promise.all([studyPool({ countReady: true }), studyProgress(req)]);
+    const selected = b.quick === 5 ? pool.filter((task) => !task.passage && ![8, 22].includes(task.n)) : pool;
+    taskList = trainingSet(selected, progress, b.quick === 5 ? 3 : 8, { quick: true });
+    Object.assign(doc, { kind: 'training', title: 'Короткая тренировка · ' + b.quick + ' минут' });
+  } else if (b.similar) {
+    if (!isId(b.similar)) fail(404, 'Задание не найдено');
+    const source = await findTaskAny(b.similar);
+    if (!source || source.visibility !== 'public' || source.archived) fail(404, 'Задание не найдено');
+    const exclude = Array.isArray(b.exclude) ? b.exclude.slice(0, 80) : [];
+    taskList = await similarTasks(req, source, exclude);
+    Object.assign(doc, { kind: 'training', title: 'Похожее задание · № ' + source.n });
+  } else if (b.task) {
+    if (!isId(b.task)) fail(404, 'Задание не найдено');
+    const t = await findTaskAny(b.task);
+    if (!t || t.visibility !== 'public' || t.archived) fail(404, 'Задание не найдено');
+    taskList = [t];
+    Object.assign(doc, { kind: 'training', title: 'Задание ' + t.n + (t.sourceId ? ' · ' + t.sourceId : '') });
   } else if (b.training) {
     const n = Number(b.training.n);
     const meta = taskMeta('russian', n);
-    if (!meta) fail(400, 'Неизвестный номер задания');
-    const f = { subject: 'russian', n, visibility: 'public' };
+    if (!meta && (!b.training.bank || b.training.n)) fail(400, 'Неизвестный номер задания');
+    const f = { subject: 'russian', ...(meta ? { n } : {}), visibility: 'public' };
     if (b.training.type) f.type = String(b.training.type);
     if (b.training.difficulty) f.difficulty = Number(b.training.difficulty);
-    const count = Math.min(30, Math.max(1, Number(b.training.count) || 10));
-    taskList = await sampleTasksCombined(f, count);
+    const count = Math.min(30, Math.max(1, Math.trunc(Number(b.training.count) || 10)));
+    const status = STUDY_STATUSES.includes(b.training.status) ? b.training.status : '';
+    if (status || b.training.rule || b.training.q || b.training.bank) {
+      const [pool, progress] = await Promise.all([
+        studyPool({ ...f, rule: b.training.rule, q: b.training.q }),
+        status ? studyProgress(req, n) : null,
+      ]);
+      taskList = trainingSet(pool.filter((task) => matchesProgress(task, status, progress)), progress, count);
+    } else taskList = await sampleTasksCombined(f, count);
     if (!taskList.length) fail(404, 'Пока нет заданий с такими параметрами — попробуйте другой тип или уровень');
-    const tname = meta.types.find((t) => t[0] === b.training.type)?.[1];
-    Object.assign(doc, { kind: 'training', title: `Тренировка · задание ${n}${tname ? ' · ' + tname : ''}` });
+    const tname = meta?.types.find((t) => t[0] === b.training.type)?.[1];
+    Object.assign(doc, { kind: 'training', title: meta ? `Тренировка · задание ${n}${tname ? ' · ' + tname : ''}` : 'Подборка из банка' });
   } else if (b.mistakes) {
     if (!req.user) fail(401, 'Работа над ошибками доступна после входа');
     const f = { user: req.user._id, resolved: false };
@@ -162,12 +189,13 @@ r.post('/', wrap(async (req, res) => {
     Object.assign(doc, { kind: 'mistakes', title: b.mistakes.n ? `Работа над ошибками · задание ${b.mistakes.n}` : 'Работа над ошибками' });
   } else fail(400, 'Не указано, что решать');
 
+  if (!taskList.length) fail(404, 'Подходящих заданий пока нет');
   doc.items = taskList.map((t) => {
     const meta = taskMeta(doc.subject, t.n) || {};
     return { task: t._id, n: t.n, max: meta.max ?? 1 };
   });
   const nums = new Set(taskList.map((t) => t.n));
-  doc.fullExam = nums.size >= 26;
+  doc.fullExam = doc.kind === 'exam' && nums.size === 27 && taskList.length === 27;
   const a = await Attempt.create(doc);
   recompute(a);
   res.json(await present(req, a, 'owner'));

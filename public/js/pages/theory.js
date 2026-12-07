@@ -10,7 +10,7 @@ export async function index() {
   let q = '';
   const card = (t) => h('a.theory-card', { href: '/theory/' + t.slug },
     h('div.row-between', h('span.n', t.n?.length ? 'Задание ' + t.n.join(', ') : 'Общее'),
-      h('span', t.official && /^zadanie-\d+$/.test(t.slug) ? h('span.tag', 'РУСТЬЮТОРС') : null, !t.official ? tag(VIS[t.visibility], t.visibility === 'private' ? 'warn' : '') : null)),
+      !t.official ? tag(VIS[t.visibility], t.visibility === 'private' ? 'warn' : '') : null),
     h('b', t.title), t.summary ? h('span.muted.small', t.summary) : null,
     !t.official && t.author ? h('span.muted.small', 'Автор: ' + t.author.name) : null);
   const draw = () => {
@@ -24,7 +24,7 @@ export async function index() {
   };
   draw();
   return h('div',
-    pageHead('Теория', 'Правила ко всем заданиям ЕГЭ. Общая теория доступна всем; учителя могут создавать свои версии — открытые или приватные.',
+    pageHead('Теория', 'Короткие конспекты и примеры по всем 27 заданиям.',
       isTeacher() ? h('a.btn.btn-primary', { href: '/theory/new' }, icon('plus', 16), 'Своя статья') : null),
     h('input.input.mb', { type: 'search', placeholder: 'Поиск: «спряжение», «Н и НН», «15»…', style: { maxWidth: '420px' }, oninput: (e) => { q = e.target.value.toLowerCase().trim(); draw(); } }),
     list,
@@ -65,7 +65,10 @@ export async function article({ params }) {
         h('h1.page-title.mt', t.title),
         t.summary ? h('p.page-sub', t.summary) : null,
         h('div.row.mt.mb',
-          nums.map((n) => h('a.btn.btn-ghost.btn-sm', { href: '/train/' + n }, icon('target', 14), 'Тренировать задание ' + n)),
+          nums.map((n) => h('div.row',
+            h('a.btn.btn-primary.btn-sm', { href: '/drill/' + n }, 'Проверить правила'),
+            h('a.btn.btn-ghost.btn-sm', { href: '/practice/' + n }, 'Короткая практика'),
+            h('a.btn.btn-ghost.btn-sm', { href: '/train/' + n }, 'Задания из банка'))),
           t.canEdit ? h('a.btn.btn-ghost.btn-sm', { href: `/theory/${t.slug}/edit` }, icon('edit', 14), 'Редактировать') : null,
           isTeacher() ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: fork }, icon('copy', 14), 'Создать свою версию') : null,
           h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => reportDialog({ theory: t.slug }) }, icon('flag', 14), 'Ошибка в теории')),

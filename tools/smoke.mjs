@@ -4,8 +4,10 @@
 const BASE = process.argv[2] || process.env.SMOKE_URL || 'http://localhost:3999';
 const DEPTH = Number(process.argv[3]) || 40;
 
+let cookie = '';
 const get = async (p) => {
-  const r = await fetch(BASE + p);
+  const r = await fetch(BASE + p, { headers: cookie ? { cookie } : {} });
+  cookie ||= r.headers.getSetCookie()?.[0]?.split(';')[0] || '';
   return [r.status, await r.json().catch(() => null)];
 };
 
@@ -46,12 +48,11 @@ console.log(` ✓ нарешка: номеров ${metas.length}, все отд�
 const [, q1] = await get('/api/drill/roots/next');
 if (q1?.question) {
   const r = await fetch(BASE + '/api/drill/roots/answer', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
+    method: 'POST', headers: { 'content-type': 'application/json', cookie },
     body: JSON.stringify({ qid: q1.question.id, chosen: 0 }),
   });
   const st = r.status;
-  if (st === 401) console.log(' ✓ проверка ответа требует входа (как и должно)');
-  else if (st !== 200) bad(`POST /api/drill/roots/answer → ${st}`);
+  if (st !== 200) bad(`POST /api/drill/roots/answer → ${st}`);
   else console.log(' ✓ проверка ответа работает');
 }
 

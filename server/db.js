@@ -7,7 +7,7 @@ export async function connectDB() {
   if (!uri && process.env.MEMORY_DB) {
     // Локальная разработка без установленной MongoDB
     const { MongoMemoryServer } = await import('mongodb-memory-server');
-    memServer = await MongoMemoryServer.create();
+    memServer = await MongoMemoryServer.create({ instance: { args: ['--nounixsocket'] } });
     uri = memServer.getUri('ruege');
     console.log('[db] in-memory MongoDB:', uri);
   }

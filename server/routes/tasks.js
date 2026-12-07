@@ -3,11 +3,16 @@ import { Task, Passage, isId } from '../models/index.js';
 import { requireTeacher, ownerOrAdmin, isAdmin } from '../lib/auth.js';
 import { publicTask } from '../lib/present.js';
 import { wrap, fail, clampStr } from '../lib/util.js';
+import { previewBody } from '../../shared/dsl.js';
 import { taskMeta } from '../../shared/subjects/index.js';
 import {
   catalogTasks, catalogPassages, catalogPassage, findTaskAny,
   attachPassages, attachStats, isCatalogTask,
 } from '../lib/catalog.js';
+
+import {
+  studyPool, studyProgress, matchesProgress, progressLabels, savedTasks, saveTask, studyRule, STUDY_STATUSES,
+} from '../lib/study.js';
 
 const r = Router();
 const authorPop = { path: 'author', select: 'name role' };
@@ -19,7 +24,7 @@ function visibleFilter(user) {
 }
 
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const byText = (t, q) => (t.body + '\n' + t.instruction).toLowerCase().includes(q.toLowerCase());
+const byText = (t, q) => ([t.sourceId, previewBody(t.body), t.instruction].join('\n')).toLowerCase().includes(q.toLowerCase());
 const cmpTasks = (a, b) => (a.n - b.n) || ((a.difficulty || 1) - (b.difficulty || 1)) || (new Date(b.createdAt) - new Date(a.createdAt));
 
 function filterCatalog(req) {
@@ -29,6 +34,7 @@ function filterCatalog(req) {
   if (req.query.type) list = list.filter((t) => t.type === String(req.query.type));
   if (req.query.difficulty) list = list.filter((t) => t.difficulty === Number(req.query.difficulty));
   if (req.query.q) { const q = String(req.query.q); list = list.filter((t) => byText(t, q)); }
+  if (req.query.rule) list = list.filter((task) => studyRule(task, String(req.query.rule)));
   if (req.query.mine && req.user) list = []; // у каталога нет автора
   return list;
 }
@@ -39,6 +45,7 @@ r.get('/', wrap(async (req, res) => {
   if (req.query.n) q.n = Number(req.query.n);
   if (req.query.type) q.type = String(req.query.type);
   if (req.query.difficulty) q.difficulty = Number(req.query.difficulty);
+  if (req.query.rule) q.rules = String(req.query.rule);
   if (req.query.mine && req.user) { delete q.$or; q.author = req.user._id; }
   if (req.query.q) q.$and = [{ $or: [{ body: { $regex: esc(req.query.q), $options: 'i' } }, { instruction: { $regex: esc(req.query.q), $options: 'i' } }] }];
   const limit = Math.min(100, Number(req.query.limit) || 40);
@@ -69,6 +76,40 @@ r.get('/counts', wrap(async (req, res) => {
   ]);
   for (const x of rows) add(x._id.n, x._id.type, x._id.d, x.c);
   res.json({ rows: Object.entries(acc).map(([k, c]) => { const [n, type, d] = k.split('|'); return { n: Number(n), type, difficulty: Number(d), count: c }; }) });
+}));
+
+r.get('/study', wrap(async (req, res) => {
+  const n = req.query.n ? Number(req.query.n) : undefined;
+  const status = STUDY_STATUSES.includes(req.query.status) ? req.query.status : '';
+  const [pool, progress] = await Promise.all([studyPool(req.query), studyProgress(req, n)]);
+  const counts = Object.fromEntries(['', ...STUDY_STATUSES].map((key) => [key, pool.filter((task) => matchesProgress(task, key, progress)).length]));
+  const limit = Math.max(1, Math.min(50, Math.trunc(Number(req.query.limit) || 12)));
+  const page = Math.max(0, Math.trunc(Number(req.query.page) || 0));
+  const filtered = pool.filter((task) => matchesProgress(task, status, progress));
+  const sorters = {
+    hard: (a, b) => b.difficulty - a.difficulty || a.n - b.n,
+    easy: (a, b) => a.difficulty - b.difficulty || a.n - b.n,
+    fresh: (a, b) => Number(progress.answered.has(String(a._id))) - Number(progress.answered.has(String(b._id))) || cmpTasks(a, b),
+  };
+  const sorter = Object.hasOwn(sorters, req.query.sort) ? sorters[req.query.sort] : cmpTasks;
+  const items = filtered.sort(sorter).slice(page * limit, (page + 1) * limit).map((task) => {
+    const item = publicTask({ ...task, passage: null });
+    return { ...item, progress: progressLabels(task, progress), hasPassage: Boolean(task.passage) };
+  });
+  res.json({ items, counts, total: filtered.length, limit });
+}));
+
+r.get('/saved', wrap(async (req, res) => res.json({ ids: [...await savedTasks(req)] })));
+
+r.put('/:id/saved', wrap(async (req, res) => {
+  if (!isId(req.params.id)) fail(404, 'Задание не найдено');
+  if (typeof req.body?.saved !== 'boolean') fail(400, 'Укажите действие');
+  if (req.body.saved) {
+    const task = await findTaskAny(req.params.id);
+    if (!task || task.visibility !== 'public' || task.archived) fail(404, 'Задание не найдено');
+  }
+  await saveTask(req, req.params.id, req.body.saved);
+  res.json({ saved: req.body.saved });
 }));
 
 r.get('/:id', wrap(async (req, res) => {

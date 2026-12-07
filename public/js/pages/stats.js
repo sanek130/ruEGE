@@ -24,6 +24,13 @@ function statsView(st, { self }) {
   const s = subject();
   const byN = Object.fromEntries(st.byN.map((b) => [b.n, b]));
   const kindName = { exam: 'Пробник', training: 'Тренировка', mistakes: 'Ошибки' };
+  const weakest = st.byN.filter((row) => row.solved > 0).sort((a, b) => a.percent - b.percent || b.solved - a.solved).slice(0, 3);
+  const trainerSummary = (rows, label, href) => {
+    const total = rows.reduce((acc, row) => acc + row.answered, 0);
+    const correct = rows.reduce((acc, row) => acc + row.correct, 0);
+    return h('div', h('strong', label), h('p.muted.small', total ? `Верно ${correct} из ${total} · ${Math.round(100 * correct / total)}%` : 'Пока нет ответов'),
+      self ? h('a.link-btn', { href }, 'Открыть') : null);
+  };
   const root = h('div',
     h('div.kpis',
       kpi('Решено заданий', t.solved, `верно ${t.right} · ${t.percent}%`),
@@ -36,6 +43,12 @@ function statsView(st, { self }) {
       h('div.card', h('h3', 'Пороги ЕГЭ'), h('p.small.muted', `Аттестат — ${s.thresholds.attestat} тестовых баллов, поступление в вуз — ${s.thresholds.vuz}. Максимум ${s.maxPrimary} первичных = 100 тестовых.`),
         t.avgSecondary != null ? h('div', { class: 'bar ' + (t.avgSecondary < s.thresholds.attestat ? 'bad' : t.avgSecondary < 70 ? 'warn' : '') }, h('span', { style: { width: t.avgSecondary + '%' } })) : h('p.muted.small', 'Решите полный пробный вариант, чтобы увидеть прогноз.')),
     ),
+    h('div.section.grid.grid-2',
+      h('div.card.stack', h('h3', 'Результаты коротких упражнений'),
+        trainerSummary(st.drill || [], 'Тренинг теории', '/drill'), trainerSummary(st.practice || [], 'Нарешка теории', '/practice')),
+      h('div.card.stack', h('h3', 'Темы для повторения'),
+        weakest.length ? weakest.map((row) => h('div.row-between', h(self ? 'a' : 'span', { href: self ? '/train/' + row.n : undefined },
+          `№ ${row.n}. ${taskMeta(row.n)?.title || ''}`), h('span.muted', `${row.percent}% · ${row.solved} решено`))) : h('p.muted', 'Здесь появятся темы после первых решений.'))),
     h('div.section', h('h2.section-title', 'По номерам заданий'),
       h('div.heat', s.tasks.map((tm) => {
         const b = byN[tm.n];
@@ -74,7 +87,9 @@ export async function me() {
     h('button.btn.btn-danger.btn-sm', { type: 'button', onclick: logout }, icon('logout', 14), 'Выйти'),
   );
   return h('div',
-    pageHead(u.name || u.email, `${roleNames[u.role]} · ${u.email} · с нами с ${fmtDate(u.createdAt)}`),
+    pageHead(u.name || u.email, `${roleNames[u.role]} · ${u.email} · с нами с ${fmtDate(u.createdAt)}`,
+      h('div.row', h('a.btn.btn-ghost', { href: '/bank?status=saved' }, icon('bookmark', 16), 'Отложенные'),
+        h('a.btn.btn-ghost', { href: '/bank?status=wrong' }, icon('repeat', 16), 'Задания с ошибками'))),
     statsView(st, { self: true }),
     h('div.section.grid.grid-2', settings),
   );

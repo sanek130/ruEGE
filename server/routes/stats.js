@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { Attempt, Mistake, User, Klass, isId } from '../models/index.js';
+import { Attempt, Mistake, User, Klass, DrillStat, PracticeStat, isId } from '../models/index.js';
 import { requireAuth, isAdmin } from '../lib/auth.js';
 import { publicTask } from '../lib/present.js';
 import { wrap, fail } from '../lib/util.js';
@@ -31,6 +31,10 @@ async function statsFor(uid) {
     }
   }
   const exams = attempts.filter((a) => a.status === 'finished' && a.fullExam);
+  const [drill, practice] = await Promise.all([
+    DrillStat.find({ user: id }).select('cat answered correct bestStreak -_id').lean(),
+    PracticeStat.find({ user: id }).select('n answered correct -_id').lean(),
+  ]);
   const mistakes = await Mistake.aggregate([{ $match: { user: id } }, { $group: { _id: { n: '$n', resolved: '$resolved' }, c: { $sum: 1 } } }]);
   const mByN = {};
   for (const m of mistakes) { const o = (mByN[m._id.n] ||= { open: 0, resolved: 0 }); o[m._id.resolved ? 'resolved' : 'open'] += m.c; }
@@ -54,6 +58,7 @@ async function statsFor(uid) {
     byN: Object.values(byN).sort((a, b) => a.n - b.n).map((b) => ({ ...b, percent: b.max ? Math.round((b.score / b.max) * 100) : 0, mistakes: mByN[b.n] || { open: 0, resolved: 0 } })),
     mistakesByN: mByN,
     days,
+    drill, practice,
     history: attempts.slice(0, 40).map((a) => ({ _id: a._id, title: a.title, kind: a.kind, status: a.status, primary: a.primary, secondary: a.secondary, maxPrimary: a.maxPrimary, fullExam: a.fullExam, startedAt: a.startedAt, finishedAt: a.finishedAt, assignment: a.assignment, hints: a.items.reduce((s, it) => s + (it.hints?.length || 0), 0), rules: a.items.reduce((s, it) => s + (it.rules?.length || 0), 0) })),
   };
 }

@@ -68,21 +68,52 @@ const solvedAfter = st.byN?.find((x) => x.n === 15)?.solved || 0;
 const delta = solvedAfter - solvedBefore;
 check(`статистика выросла ровно на оценённые задания (${delta} = ${counted.length})`, delta === counted.length);
 
-// Спорные не входят в знаменатель балла: проверяем на задании №5, где часть
-// ответов ещё не выведена (статус draft) — оно должно попасть в «спорные».
-const [, a2s] = await post('/api/attempts', { training: { n: 5, count: 25 } });
+// Для проверки знаменателя выбираем конкретное задание без эталона.
+const unverified = catalogTasks.find((t) => t.n === 5 && t.answerStatus !== 'ok');
+check('в банке есть задание, ожидающее ключ', !!unverified);
+if (!unverified) process.exit(1);
+const [startStatus, a2s] = await post('/api/attempts', { task: String(unverified._id) });
+check('задание из поиска можно открыть отдельно', startStatus === 200 && a2s?.attempt?.items.length === 1);
+if (startStatus !== 200) process.exit(1);
 const id2s = a2s.attempt._id;
-for (let i = 0; i < a2s.attempt.items.length; i++) {
-  const [, det] = await req('/api/attempts/' + id2s);
-  const cat = byId.get(String(det.attempt.items[i].task._id));
-  await post(`/api/attempts/${id2s}/items/${i}/check`, { answer: cat.answer || '1', state: {} });
-}
+await post(`/api/attempts/${id2s}/items/0/check`, { answer: 'слово', state: {} });
 const [, fin2] = await post(`/api/attempts/${id2s}/finish`, {});
 const counted2 = fin2.attempt.items.filter((x) => !x.pending);
 check(`спорные есть (${fin2.attempt.items.length - counted2.length} из ${fin2.attempt.items.length})`,
   counted2.length < fin2.attempt.items.length);
 check('спорные не входят в знаменатель балла',
   fin2.attempt.maxPrimary === counted2.reduce((s, x) => s + (x.max || 0), 0));
+
+// Повторение ошибки и фильтрация состояния после одиночного задания из банка.
+const missed = byId.get(String(d2.attempt.items[0].task._id));
+const missedId = String(missed._id);
+const [savedStatus] = await req('/api/tasks/' + missedId + '/saved', {
+  method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ saved: true }),
+});
+const [, saved] = await req('/api/tasks/study?n=4&status=saved');
+check('отложенное задание доступно в банке', savedStatus === 200 && saved.items.some((t) => t._id === missedId));
+const [, wrongSet] = await req('/api/tasks/study?n=4&status=wrong');
+check('неверный ответ виден в фильтре «Ошибался»', wrongSet.items.some((t) => t._id === missedId));
+const [, related] = await post('/api/attempts', { similar: missedId });
+check('похожее упражнение относится к тому же номеру', related?.attempt.items[0].n === 4 && related?.attempt.items[0].task._id !== missedId);
+const [, grouped] = await post('/api/attempts', { training: { status: 'saved', count: 5, bank: true } });
+check('подборка учитывает все фильтры', grouped?.attempt.items.length === 1 && grouped.attempt.items[0].task._id === missedId);
+const [, quick] = await post('/api/attempts', { quick: 5 });
+check('короткая тренировка начинает с открытой ошибки', quick?.attempt.items.length === 3 && quick.attempt.items[0].task._id === missedId);
+const [, gapSearch] = await req('/api/tasks/study?n=9&q=' + encodeURIComponent('выб..рать'));
+check('поиск понимает запись пропуска из условия', gapSearch?.total > 0 && gapSearch.items.every((t) => t.n === 9 && !t.body.includes('суффиксом -а-')));
+
+const [, short] = await req('/api/practice/13/next');
+const q = short.exercise;
+const rightOption = q.context.includes('а тихо') ? 'не громко' : 'негромко';
+const correctIndex = q.options.indexOf(rightOption);
+const [, shortWrong] = await post('/api/practice/13/answer', { id: q.id, given: (correctIndex + 1) % q.options.length });
+const [, repeat] = await req('/api/practice/13/next?review=1');
+check('короткое упражнение попадает в повторение', shortWrong.reviewCount === 1 && repeat.exercise?.context === q.context);
+const [, shortRight] = await post('/api/practice/13/answer', {
+  id: repeat.exercise.id, given: repeat.exercise.options.indexOf(rightOption),
+});
+check('верный ответ убирает упражнение из повторения', shortRight.ok && shortRight.reviewCount === 0);
 
 console.log(fail ? `\nПРОВАЛОВ: ${fail}` : '\nСквозной сценарий ученика пройден');
 process.exit(fail ? 1 : 0);

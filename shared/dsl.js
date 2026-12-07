@@ -55,6 +55,14 @@ export function stripBody(body = '') {
   return String(body).replace(/\{([^{}]*)\}/g, (m, inner) => serializeInner(parseInner(inner), { reveal: false }));
 }
 
+export function previewBody(body = '') {
+  return String(body).replace(/\{([^{}]*)\}/g, (_, inner) => {
+    const { label, isSlot } = parseInner(inner);
+    if (label) return '(' + label + ')';
+    return isSlot ? '…' : '..';
+  });
+}
+
 export function answerNumbers(answer = '') {
   return String(answer).split(/[^0-9]+/).filter(Boolean);
 }
@@ -133,10 +141,12 @@ export function parseBody(body = '', opts = {}) {
           const after = text[i + num[0].length];
           const prevIsWord = !!word;
           const nextLetter = isLetter(after) || after === '.' || after === '{';
-          if (prevIsWord && nextLetter) {
+          if (opts.prefix === 'P' || opts.auto === 'sentences') {
+            flush(); line.items.push({ t: 'num', v: num[1] });
+          } else if (prevIsWord && nextLetter) {
             const nn = opts.n === 15 || opts.auto === 'nn';
             addGap({ kind: nn ? 'nn' : 'letter', label: num[1], options: nn ? nnLetters : defLetters, correct: null, auto: true });
-          } else if (!prevIsWord && /[А-ЯЁA-Z«"—–-]/.test(after || '') && (opts.auto !== 'commas' || !text.slice(0, i).trim())) {
+          } else if (!prevIsWord && /[А-ЯЁA-Z«"—–-]/.test(after || '') && opts.auto !== 'commas') {
             // номер предложения: (5)Утро было тихим.
             flush(); line.items.push({ t: 'num', v: num[1] });
           } else {
@@ -183,7 +193,7 @@ export function parseBody(body = '', opts = {}) {
     const digitSet = new Set(String(opts.answer).replace(/\D/g, '').split(''));
     const has = (label) => nums.includes(label) || (label.length === 1 && digitSet.has(label));
     for (const gp of Object.values(gaps)) {
-      if (gp.correct == null && gp.kind === 'nn' && gp.label) gp.correct = has(gp.label) ? 'нн' : 'н';
+      if (gp.correct == null && gp.kind === 'nn' && gp.label) gp.correct = has(gp.label) === (opts.nnValue !== 'н') ? 'нн' : 'н';
     }
     for (const sl of Object.values(slots)) {
       if (sl.correct == null && sl.label && opts.auto === 'commas') sl.correct = has(sl.label) ? ',' : '';

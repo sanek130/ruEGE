@@ -1,5 +1,6 @@
 import { h, icon, api, store, clear, toast, modal, confirmDialog, onCleanup, navigate, debounce, taskMeta, subject, md, DIFF, pluralN, fmtDateTime, setUser, btnLoading, curtainIn } from '../core.js';
 import { createTaskView, showRule, ruleInfo } from '../engine/task.js';
+import { startStudy } from './bank.js';
 import { buildExplanation } from '../engine/explain.js';
 
 export function reportDialog({ task, theory, word } = {}) {
@@ -31,10 +32,17 @@ export async function page({ params, query }) {
   const role = data.role;
   const isOwner = role === 'owner';
   const isExam = A.kind === 'exam';
-  let cur = Math.max(0, Math.min(A.items.length - 1, Number(query.i) || 0));
+  const from = !isExam && /^\/(?:bank|train)(?:\?|$)/.test(query.from || '') ? query.from : '';
+  const back = from || (isExam ? '/variants' : '/train');
+  const backLabel = isExam ? 'Варианты' : from.startsWith('/bank') ? 'Подборка в банке' : 'Тренировки';
+  const saved = new Set(isOwner ? (await api('/tasks/saved', { silent: true }).catch(() => ({ ids: [] }))).ids : []);
+  let cur = Math.max(0, Math.min(A.items.length - 1, Math.trunc(Number(query.i) || 0)));
   let view = null;
   let wasFinished = false;
-  const flagged = new Set();
+  const flagKey = 'ruege:flags:' + A._id;
+  let storedFlags = [];
+  try { storedFlags = JSON.parse(localStorage.getItem(flagKey) || '[]'); } catch { /* browser storage unavailable */ }
+  const flagged = new Set(Array.isArray(storedFlags) ? storedFlags : []);
   const subj = subject(A.subject);
 
   const kindText = kindLabel();
@@ -53,7 +61,7 @@ export async function page({ params, query }) {
   const bcLast = h('span');
   root.append(
     h('div.ege-breadcrumb', { 'aria-label': 'Путь страницы' },
-      h('a', { href: A.kind === 'exam' ? '/variants' : '/train' }, A.kind === 'exam' ? 'Варианты' : 'Тренировки'), icon('chevronR', 13), bcLast),
+      h('a', { href: back }, backLabel), icon('chevronR', 13), bcLast),
     h('section.ege-heading',
       h('div', null,
         h('div.ege-eyebrow', h('span', 'РУССКИЙ ЯЗЫК'), h('i'), 'ЕГЭ 2026'),
@@ -61,7 +69,7 @@ export async function page({ params, query }) {
         subEl),
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
     h('div.ege-columns', panel, side),
-    h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: A.kind === 'exam' ? '/variants' : '/train' }, 'К списку ', icon('chevronR', 13))),
+    h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
   );
 
   function kindLabel() {
@@ -76,15 +84,35 @@ export async function page({ params, query }) {
 
   // ---------- автосохранение ----------
   const pending = new Map();
-  const flush = async () => {
-    const jobs = [...pending.entries()]; pending.clear();
-    for (const [i, body] of jobs) {
-      try { await api(`/attempts/${A._id}/items/${i}`, { method: 'PUT', body, silent: true }); } catch (e) { if (e.status !== 400) toast('Не удалось сохранить ответ — проверьте соединение', 'error'); }
-    }
+  let saving = Promise.resolve(true);
+  const saveNotice = h('span.solve-save', { role: 'status' });
+  topBar.append(saveNotice);
+  const flush = (onExit = false) => {
+    saving = saving.then(async () => {
+      if (!pending.size) return true;
+      saveNotice.textContent = 'Сохраняется…';
+      const jobs = [...pending.entries()];
+      pending.clear();
+      for (const [i, payload] of jobs) {
+        try {
+          await api(`/attempts/${A._id}/items/${i}`, { method: 'PUT', body: payload, silent: true, keepalive: onExit && new TextEncoder().encode(JSON.stringify(payload)).length < 60000 });
+        } catch (error) {
+          if (error.status !== 400 && !pending.has(i)) pending.set(i, payload);
+        }
+      }
+      saveNotice.textContent = pending.size ? 'Не сохранено' : 'Сохранено';
+      return !pending.size;
+    });
+    return saving;
   };
-  const save = debounce(flush, 700);
-  const onUnload = () => { if (pending.size) flush(); };
-  window.addEventListener('beforeunload', onUnload);
+  const save = debounce(flush, 550);
+  const onUnload = () => {
+    if (!isOwner || !active()) return;
+    flush(true);
+  };
+  const onOnline = () => flush();
+  window.addEventListener('pagehide', onUnload);
+  window.addEventListener('online', onOnline);
 
   // ---------- таймер ----------
   let timerEl = null, timerId = null;
@@ -99,7 +127,7 @@ export async function page({ params, query }) {
     if (left <= 0 && active() && isOwner) { clearInterval(timerId); toast('Время вышло — работа завершена'); finish(true); }
   }
   if (limit && active() && isOwner) timerId = setInterval(tick, 1000);
-  onCleanup(() => { clearInterval(timerId); view?.destroy(); window.removeEventListener('beforeunload', onUnload); document.removeEventListener('keydown', navKeys); flush(); });
+  onCleanup(() => { clearInterval(timerId); view?.destroy(); window.removeEventListener('pagehide', onUnload); window.removeEventListener('online', onOnline); document.removeEventListener('keydown', navKeys); flush(); });
 
   // ---------- навигация ----------
   function renderNums() {
@@ -119,13 +147,19 @@ export async function page({ params, query }) {
     if (i < 0 || i >= A.items.length) return;
     save.flush();
     cur = i;
-    history.replaceState({}, '', `/solve/${A._id}?i=${i}`);
+    history.replaceState({}, '', `/solve/${A._id}?` + new URLSearchParams({ i, ...(from ? { from } : {}) }));
     renderNums(); renderCard(); renderSide();
     body.classList.remove('clip-w'); void body.offsetWidth; body.classList.add('clip-w');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const navKeys = (e) => {
-    if (e.target.closest?.('input,textarea,[contenteditable]')) return;
+    if (document.querySelector('.modal-wrap')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      const button = body.querySelector('[data-check]');
+      if (button && !button.disabled) { e.preventDefault(); button.click(); }
+      return;
+    }
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
     if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
     if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   };
@@ -159,11 +193,11 @@ export async function page({ params, query }) {
   const hintCache = {};
 
   // ---------- карточка ----------
-  function renderCard(resetView = true) {
+  function renderCard() {
     const it = A.items[cur];
     const t = it.task;
     const meta = taskMeta(it.n, A.subject) || {};
-    if (resetView || !view) { view?.destroy(); view = null; }
+    view?.destroy(); view = null;
     clear(body);
     bcLast.textContent = `Задание ${it.n}`;
     if (t.missing) { body.append(h('div.empty', h('h3', 'Задание удалено автором'), h('p.muted', 'Перейдите к следующему.'))); return; }
@@ -175,22 +209,45 @@ export async function page({ params, query }) {
     topMeta.append(
       h('span', DIFF[t.difficulty] || ''),
       h('span', `${meta.max ?? 1} ${meta.max === 1 ? 'балл' : (meta.max >= 2 && meta.max <= 4) ? 'балла' : 'баллов'}`),
-      isOwner && active() && isExam ? h('button', { type: 'button', class: 'ege-help-button', title: flagged.has(cur) ? 'Снять отметку' : 'Отметить, чтобы вернуться позже', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); renderNums(); renderCard(false); } }, icon('flag', 14)) : null,
+      isOwner && active() && isExam ? h('button', { type: 'button', class: 'ege-help-button', title: flagged.has(cur) ? 'Снять отметку' : 'Отметить, чтобы вернуться позже', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* browser storage unavailable */ } renderNums(); renderCard(false); } }, icon('flag', 14)) : null,
       t.rules?.length && ruleInfo(t.rules[0]) ? h('button', { type: 'button', class: 'ege-help-button', title: 'Правило к заданию', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 14)) : null,
     );
+    const canBookmark = isOwner && t.visibility === 'public' && !t.archived;
+    const booking = (label = false) => {
+      const current = saved.has(t._id);
+      const button = h('button', { type: 'button', class: label ? 'btn btn-ghost btn-sm' : 'ege-help-button',
+        title: current ? 'Убрать из отложенных' : 'Отложить задание',
+        'aria-label': current ? 'Убрать из отложенных' : 'Отложить задание', 'aria-pressed': String(current),
+        'data-bookmark': '', onclick: () => btnLoading(button, async () => {
+          const result = await api('/tasks/' + t._id + '/saved', { method: 'PUT', body: { saved: !saved.has(t._id) } });
+          if (result.saved) saved.add(t._id); else saved.delete(t._id);
+          const title = result.saved ? 'Убрать из отложенных' : 'Отложить задание';
+          for (const control of root.querySelectorAll('[data-bookmark]')) {
+            if (A.items[cur].task._id !== t._id) break;
+            control.title = title;
+            control.setAttribute('aria-label', title);
+            control.setAttribute('aria-pressed', String(result.saved));
+            const text = control.querySelector('.solve-bookmark-text');
+            if (text) text.textContent = result.saved ? 'Отложено' : 'Повторить позже';
+          }
+        }),
+      }, icon('bookmark', 16), label ? h('span.solve-bookmark-text', current ? 'Отложено' : 'Повторить позже') : null);
+      return button;
+    };
+    if (canBookmark) topMeta.append(booking());
     view = createTaskView({
       task: t, state: it.state, answer: it.answer, readonly: !isOwner || !active() || (it.checked && !isExam),
       reveal: review && t.revealed, result: verdictOf(it),
       onChange: (state, answer) => {
         it.state = state; it.answer = answer;
-        if (isOwner && active()) { pending.set(cur, { answer, state }); save(); }
+        if (isOwner && active()) { pending.set(cur, { answer, state: structuredClone(state) }); saveNotice.textContent = 'Сохраняется…'; save(); }
         const btn = numsNav.children[cur]; if (btn) btn.classList.toggle('answered', !!answer);
         renderProgress();
       },
       openRule, onReport: (word) => reportDialog({ task: t._id, word }),
     });
     body.append(
-      ...(t.official ? [h('div.muted.small.mb', 'Задание составлено по материалам ', h('a', { href: 'https://fipi.ru', target: '_blank', rel: 'noopener' }, 'ФИПИ'), ' — открытый банк заданий.')] : []),
+      ...(t.sourceId ? [h('div.muted.small.mb', 'Код задания ', h('code', t.sourceId))] : []),
       ...(t.instruction ? [h('div.task-instr', { html: md(t.instruction) })] : []),
       view.el,
     );
@@ -229,13 +286,20 @@ export async function page({ params, query }) {
       body.append(h('div.notice.mt', icon('lock', 16), 'Учитель откроет ответы и разбор позже.'));
     }
 
+    if (review && t.revealed && isOwner && !it.pending && !it.correct && t.answerType !== 'essay' && canBookmark) {
+      body.append(h('div.solve-retry.row',
+        h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: (event) => btnLoading(event.currentTarget, () =>
+          startStudy({ similar: t._id, exclude: A.items.map((item) => item.task._id) }, back)) }, icon('repeat', 16), 'Решить похожее'),
+        booking(true)));
+    }
+
     // футер
     const foot = h('div.task-foot',
       h('div.row', h('button.btn.btn-ghost', { type: 'button', disabled: cur === 0, onclick: () => go(cur - 1) }, icon('chevronL', 16), 'Назад'),
         h('button.link-btn.small', { type: 'button', onclick: () => reportDialog({ task: t._id }) }, icon('flag', 13), 'Ошибка в задании')),
       h('div.row',
-        isOwner && active() && !isExam && !it.checked && t.answerType !== 'essay' ? h('button.btn.btn-primary', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, icon('check', 16), 'Проверить') : null,
-        isOwner && active() && !isExam && !it.checked && t.answerType === 'essay' ? h('button.btn.btn-primary', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, 'Сохранить и оценить') : null,
+        isOwner && active() && !isExam && !it.checked && t.answerType !== 'essay' ? h('button.btn.btn-primary', { type: 'button', 'data-check': '', title: 'Проверить · Ctrl+Enter', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, icon('check', 16), 'Проверить') : null,
+        isOwner && active() && !isExam && !it.checked && t.answerType === 'essay' ? h('button.btn.btn-primary', { type: 'button', 'data-check': '', title: 'Проверить · Ctrl+Enter', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, 'Сохранить и оценить') : null,
         cur < A.items.length - 1 ? h('button', { type: 'button', class: 'btn ' + (isExam || it.checked ? 'btn-primary' : 'btn-ghost'), onclick: () => go(cur + 1) }, 'Далее', icon('chevronR', 16)) :
           (isOwner && active() ? h('button.btn.btn-ok', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, 'Завершить') : null),
       ),
@@ -269,9 +333,13 @@ export async function page({ params, query }) {
   }
 
   async function check() {
-    const it = A.items[cur];
-    pending.delete(cur);
-    const r = await api(`/attempts/${A._id}/items/${cur}/check`, { method: 'POST', body: { answer: view.getAnswer(), state: view.getState() } });
+    const index = cur;
+    const it = A.items[index];
+    const payload = { answer: view.getAnswer(), state: structuredClone(view.getState()) };
+    await saving;
+    const r = await api(`/attempts/${A._id}/items/${index}/check`, { method: 'POST', body: payload });
+    pending.delete(index);
+    saveNotice.textContent = pending.size ? 'Сохраняется…' : 'Сохранено';
     Object.assign(it, { checked: true, correct: r.item.correct, pending: r.item.pending, score: r.item.score, max: r.item.max, task: r.item.task, answer: r.item.answer, state: r.item.state });
     A.primary = r.primary; A.maxPrimary = r.maxPrimary; A.status = r.status;
     if (r.streak && store.user) setUser({ ...store.user, streak: r.streak });
@@ -282,7 +350,7 @@ export async function page({ params, query }) {
   }
 
   async function finish(force = false) {
-    await flush();
+    if (!(await flush()) && !force) { toast('Ответы не сохранены. Проверьте соединение и попробуйте снова.', 'warn'); return; }
     if (!force) {
       const empty = A.items.filter((x) => !x.answer && !x.state?.essay).length;
       const ok = await confirmDialog(empty ? `Без ответа ${pluralN(empty, 'задание', 'задания', 'заданий')}. Завершить работу? Изменить ответы будет нельзя.` : 'Завершить работу и посмотреть результат?', { ok: 'Завершить' });
@@ -361,7 +429,7 @@ export async function page({ params, query }) {
     prog.append(
       h('div.ege-progress-bottom', h('span', 'Ответы'), progressEl),
       h('div.ege-progress-bottom', h('span', 'Текущая тема'), h('b', meta.title || '—')),
-      it.n ? h('div.ege-progress-bottom', h('span', 'Задание'), h('b', `${it.n} / ${A.items.length}`)) : null,
+      it.n ? h('div.ege-progress-bottom', h('span', 'Задание'), h('b', `${cur + 1} из ${A.items.length}`)) : null,
     );
     renderProgress();
     if (limit && active()) { timerEl = h('b.timer'); prog.append(h('div.ege-progress-bottom', h('span', 'Время'), timerEl)); tick(); } else timerEl = null;

@@ -45,8 +45,20 @@ export function buildExplanation(task, view, { onReport } = {}) {
       sl.note ? h('div.ex-note', sl.note) : null,
     ));
   }
+  const punctuation = [17, 18, 19, 20].includes(task.n) && Object.values(P.slots).some((slot) => slot.correct != null)
+    ? h('div.ex-block', h('h4.ex-title', 'Предложение со знаками препинания'), P.lines.filter((line) => line.items.length).map((line) => h('p.ex-punct',
+      line.items.map((item) => {
+        if (item.t === 'w') return wordText(item, P.gaps, {}, { showCorrect: true });
+        if (item.t === 's') return ' ';
+        if (item.t === 'p') return item.v;
+        if (item.t === 'num') return '(' + item.v + ') ';
+        const slot = P.slots[item.id];
+        if (!slot?.correct) return null;
+        return h('mark', { title: 'Позиция ' + (slot.label || '') }, slot.correct);
+      })))) : null;
   const ruleKeys = [...new Set([...usedRules, ...(task.rules || [])])].filter((k) => ruleInfo(k));
   return h('div.explain',
+    punctuation,
     rows.length ? h('div.ex-block', h('h4.ex-title', 'Разбор по пропускам'), h('ul.ex-list', rows)) : null,
     task.explanation ? h('div.ex-block', h('h4.ex-title', 'Объяснение'), h('div.prose', { html: md(task.explanation) })) : null,
     ruleKeys.length ? h('div.ex-block', h('h4.ex-title', 'Правила'), h('div.ex-rules', ruleKeys.map((k) => {

@@ -47,6 +47,8 @@ export function icon(name, size = 18) {
   return s;
 }
 const ICONS = {
+  bookmark: '<path d="M6 4h12v17l-6-4-6 4z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
   file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
@@ -93,12 +95,13 @@ const ICONS = {
 };
 
 // ---------- API ----------
-export async function api(path, { method = 'GET', body, silent = false } = {}) {
+export async function api(path, { method = 'GET', body, silent = false, keepalive = false } = {}) {
   const res = await fetch('/api' + path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
     credentials: 'same-origin',
+    keepalive,
   });
   let data = null;
   try { data = await res.json(); } catch { /* пусто */ }
@@ -213,6 +216,7 @@ export function popover(anchor, content, { cls = '', at = null, onClose, keepOpe
 const routes = [];
 let notFound = null;
 let currentCleanup = null;
+let renderVersion = 0;
 export function route(pattern, handler) {
   const keys = [];
   const re = new RegExp('^' + pattern.replace(/\/:(\w+)/g, (_, k) => { keys.push(k); return '/([^/]+)'; }) + '/?$');
@@ -225,6 +229,7 @@ export function navigate(to, { replace = false } = {}) {
 }
 export function onCleanup(fn) { currentCleanup = fn; }
 export async function render() {
+  const version = ++renderVersion;
   closePopover();
   if (currentCleanup) { try { currentCleanup(); } catch { /* */ } currentCleanup = null; }
   const url = new URL(location.href);
@@ -238,10 +243,11 @@ export async function render() {
       outlet.append(pageLoading());
       try {
         const el = await r.handler({ params, query: Object.fromEntries(url.searchParams) });
+        if (version !== renderVersion) return;
         clear(outlet);
         if (el) outlet.append(el);
-        animateIn(outlet);
       } catch (e) {
+        if (version !== renderVersion) return;
         clear(outlet);
         outlet.append(errorState(e));
       }

@@ -26,14 +26,16 @@ export function variantCard(v) {
 }
 
 export async function catalog({ query }) {
-  let kind = query.kind || '';
+  let kind = query.kind || (query.kind === '' ? '' : 'exam');
   let src = '';
   let q = '';
   let page = 0;
   let tab = query.tab === 'mine' ? 'mine' : 'all';
   const list = h('div');
   const pager = h('div.pager');
+  let request = 0;
   async function load() {
+    const version = ++request;
     list.replaceChildren(pageLoading());
     let data;
     if (tab === 'mine') data = await api('/variants/mine');
@@ -44,6 +46,7 @@ export async function catalog({ query }) {
       if (q) p.set('q', q);
       data = await api('/variants?' + p);
     }
+    if (version !== request) return;
     flipSwap(list, data.items.length ? h('div.grid.grid-auto', data.items.map(variantCard)) :
       empty(tab === 'mine' ? 'Вы ещё не создавали варианты' : 'Ничего не нашлось', tab === 'mine' ? 'Сгенерируйте вариант из банка или соберите свой в кабинете учителя.' : 'Попробуйте изменить фильтры.'),
       (el) => el.dataset.flip);
@@ -65,7 +68,6 @@ export async function catalog({ query }) {
     h('input.input', { type: 'search', placeholder: 'Поиск по названию', oninput: (e) => { q = e.target.value; clearTimeout(filters.t); filters.t = setTimeout(() => { page = 0; load(); }, 350); } }),
     group('Тип', [['', 'Все'], ['exam', 'Пробные варианты'], ['training', 'Тренировки']], kind, (v) => { kind = v; }),
     group('Источник', [['', 'Все'], ['1', 'ruEGE'], ['0', 'От учителей']], src, (v) => { src = v; }),
-    h('div.card.card-sm', h('b', 'Свой вариант за секунду'), h('p.small.muted', 'Соберём вариант из банка: полный ЕГЭ или только нужные номера.'), h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: generateDialog }, 'Сгенерировать')),
   );
   if (tab === 'mine') filters.style.display = 'none';
   load();
@@ -85,10 +87,11 @@ export function generateDialog() {
   const numsBox = h('div.field', { style: { display: 'none' } }, h('span.label', 'Номера'), nums);
   const per = select([[1, 'по 1 заданию'], [2, 'по 2 задания'], [3, 'по 3 задания'], [5, 'по 5 заданий']], 1);
   const diff = select([['', 'любой уровень'], [1, 'лёгкий'], [2, 'средний'], [3, 'сложный']], '');
-  const seg = h('div.seg', [['full', 'Полный ЕГЭ'], ['pick', 'Выбрать номера']].map(([k, l]) => h('button', { type: 'button', class: mode === k ? 'on' : '', onclick: (e) => { mode = k; seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.target)); numsBox.style.display = k === 'pick' ? '' : 'none'; } }, l)));
+  const options = h('div.grid.grid-2', { hidden: true }, h('label.field', h('span.label', 'Сколько на номер'), per), h('label.field', h('span.label', 'Сложность'), diff));
+  const seg = h('div.seg', [['full', 'Полный ЕГЭ'], ['pick', 'Выбрать номера']].map(([k, l]) => h('button', { type: 'button', class: mode === k ? 'on' : '', onclick: (e) => { mode = k; seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.target)); numsBox.style.display = k === 'pick' ? '' : 'none'; options.hidden = k !== 'pick'; } }, l)));
   modal({
     title: 'Сгенерировать вариант',
-    body: h('div.stack', seg, numsBox, h('div.grid.grid-2', h('label.field', h('span.label', 'Сколько на номер'), per), h('label.field', h('span.label', 'Сложность'), diff))),
+    body: h('div.stack', seg, numsBox, options),
     actions: [{ label: 'Отмена' }, {
       label: 'Создать', primary: true, onClick: async () => {
         if (mode === 'pick' && !picked.size) { toast('Выберите хотя бы один номер'); return false; }

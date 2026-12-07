@@ -43,7 +43,7 @@ function keyToLetter(key) {
 }
 
 export function emptyState() {
-  return { gaps: {}, words: {}, spaces: {}, slots: {}, rows: [], nums: [], links: {}, groups: [], answer: '', answerManual: false, essay: '' };
+  return { gaps: {}, words: {}, spaces: {}, slots: {}, rows: [], nums: [], links: {}, groups: [], strokes: [], essayRefs: [], essayChecklist: {}, answer: '', answerManual: false, essay: '' };
 }
 function normState(s) { return { ...emptyState(), ...(s && typeof s === 'object' ? JSON.parse(JSON.stringify(s)) : {}) }; }
 
@@ -67,8 +67,9 @@ export function showRule(key) {
 export function createTaskView(o) {
   const task = o.task;
   const meta = taskMeta(task.n, task.subject) || { auto: null, answer: task.answerType };
-  const auto = meta.auto;
   const answerType = task.answerType || meta.answer;
+  const auto = answerType === 'word' || o.annotationOnly ? null : meta.auto;
+  const nnForAnswer = /одн[ау] (?:буква )?н(?![А-ЯЁ])|буква н(?![А-ЯЁ])/iu.test(task.instruction || '') ? 'н' : 'нн';
   // Слова условия, которые в КИМ выделяют (подчёркивание или заглавные),
   // показываем жирным: так видно, о чём именно спрашивают.
   const emphasis = !!(task.hintCaps ?? meta.hintCaps);
@@ -87,15 +88,31 @@ export function createTaskView(o) {
   if (o.answer && !state.answer) state.answer = o.answer;
   const past = []; const future = [];
   let brush = false;
+  let quickMark = '';
+  let stressMode = false;
+  const vowel = /[аеёиоуыэюя]/i;
+  const marks = {
+    16: ['c-osn', 'c-odn'], 17: ['c-prich', 'c-deepr'], 18: ['c-vvod', 'c-obr'],
+    19: ['c-main', 'c-sub'], 20: ['c-osn', 'c-sub'], 21: ['c-osn', 'c-odn'],
+  }[task.n] || [];
+  const shortMarks = {
+    'c-osn': 'Основа', 'c-odn': 'Однородные члены', 'c-prich': 'Причастный оборот',
+    'c-deepr': 'Деепричастный оборот', 'c-vvod': 'Вводное слово', 'c-obr': 'Обращение',
+    'c-main': 'Главная часть', 'c-sub': 'Придаточная часть',
+  };
 
-  const parseOpts = (prefix) => ({ n: task.n, letters: meta.letters, join: meta.join, auto, prefix, answer: reveal ? task.answer : undefined });
+  const parseOpts = (prefix) => ({ n: task.n, letters: meta.letters, join: meta.join, auto, prefix, nnValue: nnForAnswer, answer: reveal && task.answer ? task.answer : undefined });
   let P = parseBody(task.body || '', parseOpts(''));
   let PP = task.passage?.body ? parseBody(task.passage.body, { ...parseOpts('P'), answer: undefined, n: 0, auto: auto === 'sentences' ? 'sentences' : null }) : null;
-  const allGaps = () => ({ ...P.gaps, ...(PP?.gaps || {}) });
+  const matchingText = Object.fromEntries(['left', 'right'].map((side) => [side,
+    (task.matching?.[side] || []).map((value, i) => parseBody(value.replace(/^\s*(?:[А-ЯЁ]|\d+)\)\s*/i, ''),
+      { prefix: 'M' + side + i + '-' })),
+  ]));
+  const allGaps = () => Object.assign({}, P.gaps, PP?.gaps, ...[...matchingText.left, ...matchingText.right].map((parsed) => parsed.gaps));
   const wordIndex = {};
   const words = {};
   const indexWords = () => {
-    for (const parsed of [P, PP]) {
+    for (const parsed of [P, PP, ...matchingText.left, ...matchingText.right]) {
       if (!parsed) continue;
       let i = 0;
       for (const ln of parsed.lines) for (const it of ln.items) if (it.t === 'w') { wordIndex[it.id] = i++; words[it.id] = it; }
@@ -110,7 +127,76 @@ export function createTaskView(o) {
   const matchBox = h('div.match-box');
   const answerBox = h('div.answer-box');
   const essayBox = h('div.essay-box');
-  root.append(toolbar, passageBox, bodyBox, matchBox, essayBox, answerBox);
+  const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  drawing.classList.add('workspace-draw');
+  drawing.setAttribute('viewBox', '0 0 1000 220');
+  drawing.setAttribute('preserveAspectRatio', 'none');
+  drawing.setAttribute('role', 'img');
+  drawing.setAttribute('aria-label', 'Черновик для рисования');
+  drawing.toggleAttribute('hidden', !state.strokes.length);
+  root.append(toolbar, drawing, passageBox, bodyBox, matchBox, essayBox, answerBox);
+  let stroke;
+  function toggleDrawing() {
+    drawing.toggleAttribute('hidden');
+    renderToolbar();
+  }
+  function toggleBrush(marker = '') {
+    brush = marker === quickMark ? !brush : true;
+    quickMark = marker;
+    if (stressMode) {
+      stressMode = false;
+      renderBody();
+    }
+    root.classList.toggle('brush-on', brush);
+    renderToolbar();
+  }
+  function toggleStress() {
+    stressMode = !stressMode;
+    if (stressMode) {
+      brush = false;
+      quickMark = '';
+      root.classList.remove('brush-on');
+    }
+    renderToolbar();
+    renderBody();
+  }
+  function paintDrawing() {
+    drawing.replaceChildren(...[...state.strokes, ...(stroke ? [stroke] : [])].map((points) => {
+      const line = document.createElementNS(drawing.namespaceURI, 'polyline');
+      line.setAttribute('points', points.join(' '));
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', 'currentColor');
+      line.setAttribute('stroke-width', '2');
+      line.setAttribute('vector-effect', 'non-scaling-stroke');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('stroke-linejoin', 'round');
+      return line;
+    }));
+  }
+  function drawPoint(e) {
+    const rect = drawing.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1000, Math.round((e.clientX - rect.left) * 1000 / rect.width)));
+    const y = Math.max(0, Math.min(220, Math.round((e.clientY - rect.top) * 220 / rect.height)));
+    return x + ',' + y;
+  }
+  if (!readonly) {
+    drawing.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0 || state.strokes.length >= 24) return;
+      drawing.setPointerCapture(e.pointerId);
+      stroke = [drawPoint(e)];
+    });
+    drawing.addEventListener('pointermove', (e) => {
+      if (!stroke || !drawing.hasPointerCapture(e.pointerId) || stroke.length >= 84) return;
+      const point = drawPoint(e);
+      if (point !== stroke.at(-1)) { stroke.push(point); paintDrawing(); }
+    });
+    drawing.addEventListener('lostpointercapture', () => {
+      if (!stroke) return;
+      const points = stroke;
+      stroke = null;
+      if (points.length > 1) commit((s) => s.strokes.push(points));
+    });
+  }
 
   // ---------- история ----------
   function commit(mutator, { silent = false } = {}) {
@@ -137,10 +223,18 @@ export function createTaskView(o) {
   }
   const onKey = (e) => {
     if (readonly || !root.isConnected) return;
+    const modal = document.querySelector('.modal-wrap:last-of-type');
+    if (modal && !modal.contains(root)) return;
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') { e.preventDefault(); redo(); }
+    else if (e.altKey && e.code === 'KeyB') { e.preventDefault(); toggleBrush(); }
+    else if (e.altKey && e.code === 'KeyD') { e.preventDefault(); toggleDrawing(); }
+    else if (e.altKey && e.code === 'KeyA') { e.preventDefault(); root.querySelector('.answer-input, textarea.essay')?.focus(); }
+    else if (!e.altKey && !e.ctrlKey && !e.metaKey && matchSel != null && /^[1-9]$/.test(e.key) && task.matching?.right.some((t, i) => rightNum(t, i) === e.key)) {
+      e.preventDefault(); matchChoice(matchSel, e.key);
+    }
   };
   document.addEventListener('keydown', onKey);
 
@@ -151,9 +245,9 @@ export function createTaskView(o) {
     if (answerType === 'essay') return state.essay || '';
     const num = (a, b) => Number(a) - Number(b);
     if (auto === 'rows') return [...state.rows].sort(num).join('');
-    if (auto === 'nn') return Object.values(P.gaps).filter((g) => g.kind === 'nn' && g.label && state.gaps[g.id] === 'нн').map((g) => g.label).sort(num).join('');
+    if (auto === 'nn') return Object.values(P.gaps).filter((g) => g.kind === 'nn' && g.label && state.gaps[g.id] === nnForAnswer).map((g) => g.label).sort(num).join('');
     if (auto === 'commas') return Object.values(P.slots).filter((s) => s.label && state.slots[s.id] === ',').map((s) => s.label).sort(num).join('');
-    if (auto === 'sentences') return [...state.nums].sort(num).join('');
+    if (auto === 'sentences') return [...state.nums].sort(num).join(',');
     if (auto === 'links' && task.matching) return task.matching.left.map((_, i) => state.links[i] || '').join('').trim();
     return state.answer || '';
   }
@@ -161,7 +255,7 @@ export function createTaskView(o) {
   // ---------- проверка (режим разбора) ----------
   const correctAnswer = String(task.answer || '');
   const correctDigits = new Set(correctAnswer.replace(/\D/g, '').split('').filter(Boolean));
-  const correctNums = new Set(correctAnswer.split(/[^0-9]+/).filter(Boolean));
+  const correctNums = new Set(task.n === 21 ? [...correctAnswer.replace(/\D/g, '')] : correctAnswer.split(/[^0-9]+/).filter(Boolean));
   function verdictGap(gp, v) {
     if (!reveal || gp.correct == null) return '';
     if (v == null || v === '') return gp.correct === '' && v === '' ? 'ok' : 'miss';
@@ -171,6 +265,7 @@ export function createTaskView(o) {
   // ---------- рендер ----------
   function rerender() {
     renderToolbar();
+    paintDrawing();
     if (PP) renderPassage();
     renderBody();
     renderMatching();
@@ -185,14 +280,32 @@ export function createTaskView(o) {
     toolbar.append(
       b('undo', 'Отменить', undo, { disabled: !past.length }),
       b('redo', 'Повторить', redo, { disabled: !future.length }),
-      b('brush', 'Кисть', () => { brush = !brush; root.classList.toggle('brush-on', brush); renderToolbar(); }, { class: 'tool-btn' + (brush ? ' is-on' : ''), 'aria-pressed': String(brush) }),
+      b('brush', 'Маркер', () => toggleBrush(), { class: 'tool-btn' + (brush && !quickMark ? ' is-on' : ''), 'aria-pressed': String(brush && !quickMark) }),
+      task.n === 4 ? b('text', 'Ударение', toggleStress, { 'aria-pressed': String(stressMode) }) : null,
+      ...marks.map((mark) => b('text', shortMarks[mark], () => toggleBrush(mark), { 'aria-pressed': String(brush && quickMark === mark) })),
+      b('edit', 'Черновик', toggleDrawing, { 'aria-pressed': String(!drawing.hasAttribute('hidden')) }),
       b('trash', 'Очистить', async () => {
         if (await confirmDialog('Убрать все пометки и ответ в этом задании? Это можно отменить кнопкой «Отменить».', { ok: 'Очистить', danger: true })) commit((s) => { const e = emptyState(); Object.keys(s).forEach((k) => delete s[k]); Object.assign(s, e); });
       }),
       h('span.tool-sep'),
-      b('help', 'Как размечать', showLegend),
+      b('help', 'Клавиши', showLegend),
     );
   }
+  const taskTips = {
+    4: 'Включите «Ударение», чтобы отметить гласную прямо в слове. Ответ выбирается номером строки.',
+    8: 'Выберите пункт слева и предложение справа. Нажатие на цифру также соединяет пару.',
+    15: 'Нажимайте на пропуски и выбирайте Н или НН. Ответ соберётся автоматически.',
+    16: 'Нажмите на промежуток между словами, чтобы примерить знак препинания.',
+    21: 'Отмечайте номера предложений с одинаковым правилом. Можно подписать причину над словом.',
+    22: 'Соедините фрагменты с названиями приёмов.',
+    26: 'Выберите номер предложения. Рядом появится предыдущее предложение для сравнения.',
+    27: 'Выделите фрагмент или нажмите на значок рядом с номером предложения, чтобы сохранить пример в плане.',
+  };
+  const workingHint = taskTips[task.n] || (meta.join ? 'Нажмите на значок между частями слова, чтобы выбрать написание.' :
+    meta.letters ? 'Нажмите на пропуск или введите букву с клавиатуры.' :
+    auto === 'commas' ? 'Нажмите на номер пропуска, чтобы поставить запятую.' :
+    'Нажмите на слово, чтобы подчеркнуть его, выделить или подписать.');
+  root.insertBefore(h('p.workspace-task-hint', workingHint), passageBox);
 
   function showLegend() {
     modal({
@@ -201,24 +314,25 @@ export function createTaskView(o) {
         h('p', 'Нажмите на пропуск «..», чтобы вставить букву, — или наберите её на клавиатуре. Нажмите на слово, чтобы подписать над ним часть речи, спряжение, лицо, член предложения, ударение или заметку.'),
         h('p', 'Правая кнопка мыши (или долгое нажатие) по слову — открыть правило. Выделите несколько слов мышью или включите «Кисть», чтобы отметить оборот, вводное слово, части сложного предложения или маркер.'),
         h('div.legend-grid', MEMBERS.map(([k, name, how]) => h('div.legend-row', h('span', { class: 'w m-' + k }, h('span.w-text', name.toLowerCase())), h('span.muted', how)))),
-        h('p.muted.small', 'Ctrl+Z — отменить, Ctrl+Shift+Z — повторить.'),
+        h('p.muted.small', 'Ctrl+Z — отменить, Ctrl+Shift+Z — повторить. Alt+B — маркер, Alt+D — черновик, Alt+A — ответ.'),
       ),
     });
   }
 
+  const wordScope = (id) => id.startsWith('M') ? id.slice(0, id.indexOf('-')) : id.startsWith('P') ? 'P' : '';
   function groupsAt(wid) {
-    const i = wordIndex[wid]; const isP = wid.startsWith('P');
-    return state.groups.filter((g) => g.a.startsWith('P') === isP && wordIndex[g.a] <= i && i <= wordIndex[g.b]);
+    const i = wordIndex[wid]; const scope = wordScope(wid);
+    return state.groups.filter((g) => wordScope(g.a) === scope && wordIndex[g.a] <= i && i <= wordIndex[g.b]);
   }
 
-  function renderLines(parsed, container, isPassage) {
+  function renderLines(parsed, container, isPassage, lines = parsed.lines) {
     clear(container);
-    const prefix = isPassage ? 'P' : '';
     let prevWord = null;
-    for (const ln of parsed.lines) {
+    for (const ln of lines) {
       if (ln.empty) { container.append(h('div.tl-empty')); continue; }
       const lineEl = h('div', { class: 'tl' + (ln.row != null ? ' tl-row' : '') + (ln.heading ? ' tl-head' : '') });
-      if (ln.row != null && !isPassage) {
+      if (ln.row != null && !isPassage && auto !== 'rows') lineEl.append(h('span.row-n', ln.row + ')'));
+      if (ln.row != null && !isPassage && auto === 'rows') {
         const on = state.rows.includes(ln.row);
         let v = '';
         if (reveal && auto === 'rows') v = correctDigits.has(String(ln.row)) ? (on ? 'ok' : 'miss') : (on ? 'bad' : '');
@@ -226,7 +340,7 @@ export function createTaskView(o) {
         if (v) lineEl.classList.add('row-' + v);
         lineEl.append(h('button', {
           type: 'button', class: 'row-check' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': `Вариант ${ln.row}` + (on ? ' выбран' : ''),
-          onclick: () => commit((s) => { s.rows = on ? s.rows.filter((x) => x !== ln.row) : [...s.rows, ln.row]; }),
+          disabled: readonly, onclick: () => commit((s) => { s.rows = on ? s.rows.filter((x) => x !== ln.row) : [...s.rows, ln.row]; }),
         }, h('span.row-box', on ? icon('check', 14) : null), h('span.row-n', ln.row + ')')));
       }
       const content = h('span.tl-content');
@@ -263,9 +377,13 @@ export function createTaskView(o) {
           if (reveal && auto === 'sentences') v = correctNums.has(it.v) ? (on ? 'ok' : 'miss') : (on ? 'bad' : '');
           content.append(h(clickable ? 'button' : 'span', {
             type: clickable ? 'button' : undefined, class: 'snum' + (on ? ' on' : '') + (clickable ? ' clickable' : '') + (v ? ' v-' + v : ''),
-            'aria-pressed': clickable ? String(on) : undefined, title: clickable ? 'Выбрать предложение ' + it.v : undefined,
+            'data-sentence': it.v, 'aria-pressed': clickable ? String(on) : undefined, title: clickable ? 'Выбрать предложение ' + it.v : undefined,
             onclick: clickable ? () => commit((s) => { s.nums = on ? s.nums.filter((x) => x !== it.v) : [...s.nums, it.v]; }) : undefined,
           }, `(${it.v})`));
+          if (isPassage && task.n === 27 && !readonly) content.append(h('button.passage-pin', {
+            type: 'button', title: 'В план сочинения', 'aria-label': 'В план сочинения · предложение ' + it.v,
+            onclick: () => addEssayRef(sentenceText(it.v)),
+          }, icon('bookmark', 14)));
         }
       }
       container.append(lineEl);
@@ -295,11 +413,12 @@ export function createTaskView(o) {
     const ann = state.words[wd.id];
     const grp = groupsAt(wd.id);
     const cls = ['w'];
+    if (ann?.underline) cls.push('workspace-underline');
     if (ann?.member) cls.push('m-' + ann.member);
     if (ann?.mark) cls.push('mark-' + ann.mark);
     for (const g of grp) cls.push('g-' + g.k);
     for (const g of state.groups) { if (g.a === wd.id) cls.push('g-start'); if (g.b === wd.id) cls.push('g-end'); }
-    const el = h('span', { class: cls.join(' '), 'data-wid': wd.id });
+    const el = h('span', { class: cls.join(' '), 'data-wid': wd.id, tabindex: readonly ? undefined : '0' });
     const label = wordLabel(ann);
     if (label) el.append(h('span.w-label', label));
     const txt = h('span.w-text');
@@ -308,7 +427,23 @@ export function createTaskView(o) {
     let charPos = 0;
     for (const sg of wd.segs) {
       if (sg.t === 'x') {
-        if (ann?.stress != null && ann.stress >= charPos && ann.stress < charPos + sg.v.length) {
+        if (stressMode && task.n === 4 && !readonly) {
+          for (let i = 0; i < sg.v.length; i++) {
+            const letter = sg.v[i];
+            const position = charPos + i;
+            txt.append(vowel.test(letter) ? h('button.word-vowel', {
+              type: 'button', 'aria-label': 'Ударение на «' + letter.toLowerCase() + '» в слове «' + plain + '», позиция ' + (position + 1),
+              'aria-pressed': String(ann?.stress === position),
+              onclick: (event) => {
+                event.stopPropagation();
+                commit((s) => {
+                  const word = s.words[wd.id] ||= {};
+                  if (word.stress === position) delete word.stress; else word.stress = position;
+                });
+              },
+            }, letter) : letter);
+          }
+        } else if (ann?.stress != null && ann.stress >= charPos && ann.stress < charPos + sg.v.length) {
           const k = ann.stress - charPos;
           txt.append(sg.v.slice(0, k), h('span.stress', sg.v[k]), sg.v.slice(k + 1));
         } else txt.append(sg.v);
@@ -321,6 +456,11 @@ export function createTaskView(o) {
     const tip = wordTooltip(wd, ann);
     if (tip.length) el.setAttribute('data-tip', tip.join('\n'));
     if (!readonly) {
+      el.addEventListener('keydown', (e) => {
+        if (e.target !== el || !['Enter', ' '].includes(e.key)) return;
+        e.preventDefault();
+        openWordMenu(wd, el, parsed);
+      });
       txt.addEventListener('click', (e) => {
         if (e.target.closest('.gap')) return;
         const sel = window.getSelection();
@@ -357,6 +497,7 @@ export function createTaskView(o) {
     });
     if (gp.label) el.append(h('sup.gap-label', gp.label));
     el.append(h('span.gap-val', gapDisplay(gp, v)));
+    if (reveal && gp.note) el.setAttribute('data-tip', gp.note);
     if (reveal && verdict && verdict !== 'ok' && gp.correct != null) el.append(h('span.gap-correct', gp.kind === 'join' ? Object.keys(JOIN).find((k) => JOIN[k] === gp.correct) || '' : (gp.correct === '' ? '∅' : gp.correct)));
     if (!readonly) {
       el.addEventListener('click', (e) => { e.stopPropagation(); onGapClick(gp, el); });
@@ -434,6 +575,8 @@ export function createTaskView(o) {
         h('div.pop-sec.pop-inline',
           h('button', { type: 'button', class: 'chip chip-ok' + (ann.mark === 'ok' ? ' on' : ''), onclick: () => upd((a) => { a.mark = a.mark === 'ok' ? null : 'ok'; }) }, icon('check', 14), 'Верно'),
           h('button', { type: 'button', class: 'chip chip-bad' + (ann.mark === 'bad' ? ' on' : ''), onclick: () => upd((a) => { a.mark = a.mark === 'bad' ? null : 'bad'; }) }, icon('x', 14), 'Ошибка'),
+          h('button', { type: 'button', class: 'chip' + (ann.underline ? ' on' : ''), onclick: () => upd((a) => { a.underline = !a.underline; }) }, 'Подчеркнуть'),
+          h('button.chip', { type: 'button', onclick: () => { closePopover(); addGroupFlow(wd.id, wd.id, anchor); } }, 'Выделить'),
           answerType === 'word' ? h('button.chip', { type: 'button', onclick: () => { commit((s) => { s.answer = wordText(wd, parsed.gaps, s.gaps).toLowerCase(); s.answerManual = true; }); closePopover(); } }, 'В ответ') : null,
         ),
         !showStress || task.n !== 4 ? h('details.pop-more', h('summary', 'Ударение'), stressBlock) : null,
@@ -478,9 +621,9 @@ export function createTaskView(o) {
   // ---------- выделение / кисть ----------
   function addGroupFlow(a, b, anchor) {
     if (!a || !b) return;
-    if (a.startsWith('P') !== b.startsWith('P')) return;
+    if (wordScope(a) !== wordScope(b)) return;
     if (wordIndex[a] > wordIndex[b]) [a, b] = [b, a];
-    const words1 = Object.keys(wordIndex).filter((id) => id.startsWith('P') === a.startsWith('P') && wordIndex[id] >= wordIndex[a] && wordIndex[id] <= wordIndex[b]);
+    const words1 = Object.keys(wordIndex).filter((id) => wordScope(id) === wordScope(a) && wordIndex[id] >= wordIndex[a] && wordIndex[id] <= wordIndex[b]);
     const preview = words1.slice(0, 8).map((id) => wordText(words[id], allGaps(), state.gaps)).join(' ') + (words1.length > 8 ? ' …' : '');
     const existing = state.groups.filter((g) => g.a === a && g.b === b);
     const content = h('div.group-menu',
@@ -489,18 +632,31 @@ export function createTaskView(o) {
       h('div.chips', GROUPS.filter((g) => g[2] === 'mark').map(([k, name]) => h('button', { type: 'button', class: 'chip swatch sw-' + k, title: name, 'aria-label': name, onclick: () => pick(k) }))),
       h('div.pop-sub', 'Конструкция'),
       h('div.chips', GROUPS.filter((g) => g[2] !== 'mark').map(([k, name]) => h('button', { type: 'button', class: 'chip' + (existing.some((g) => g.k === k) ? ' on' : ''), onclick: () => pick(k) }, name))),
+      task.n === 27 && a.startsWith('P') ? h('button.link-btn', { type: 'button', onclick: () => {
+        addEssayRef(wordRangeText(a, b));
+        window.getSelection()?.removeAllRanges();
+        closePopover();
+      } }, icon('bookmark', 15), 'В план сочинения') : null,
       existing.length ? h('button.link-btn', { type: 'button', onclick: () => { commit((s) => { s.groups = s.groups.filter((g) => !(g.a === a && g.b === b)); }); closePopover(); } }, 'Снять выделение') : null,
     );
     function pick(k) {
-      commit((s) => {
-        const i = s.groups.findIndex((g) => g.a === a && g.b === b && g.k === k);
-        if (i >= 0) s.groups.splice(i, 1);
-        else { if (k.startsWith('hl-')) s.groups = s.groups.filter((g) => !(g.a === a && g.b === b && g.k.startsWith('hl-'))); s.groups.push({ a, b, k }); }
-      });
+      applyGroup(a, b, k);
       window.getSelection()?.removeAllRanges();
       closePopover();
     }
     popover(anchor, content, { cls: 'pop-group' });
+  }
+  function applyGroup(a, b, k) {
+    if (wordScope(a) !== wordScope(b)) return;
+    if (wordIndex[a] > wordIndex[b]) [a, b] = [b, a];
+    commit((s) => {
+      const current = s.groups.findIndex((g) => g.a === a && g.b === b && g.k === k);
+      if (current >= 0) s.groups.splice(current, 1);
+      else {
+        if (k.startsWith('hl-')) s.groups = s.groups.filter((g) => !(g.a === a && g.b === b && g.k.startsWith('hl-')));
+        s.groups.push({ a, b, k });
+      }
+    });
   }
   function onMouseUp(e) {
     if (readonly || brush) return;
@@ -532,13 +688,14 @@ export function createTaskView(o) {
     const d = drag; drag = null;
     const last = d.container.querySelector(`[data-wid="${d.b}"]`);
     d.container.querySelectorAll('.dragging').forEach((x) => x.classList.remove('dragging'));
-    addGroupFlow(d.a, d.b, last);
+    if (quickMark) applyGroup(d.a, d.b, quickMark);
+    else addGroupFlow(d.a, d.b, last);
   }
   function paintDrag() {
     const [lo, hi] = [wordIndex[drag.a], wordIndex[drag.b]].sort((x, y) => x - y);
-    drag.container.querySelectorAll('.w').forEach((el) => { const i = wordIndex[el.dataset.wid]; el.classList.toggle('dragging', i >= lo && i <= hi); });
+    drag.container.querySelectorAll('.w').forEach((el) => { const i = wordIndex[el.dataset.wid]; el.classList.toggle('dragging', wordScope(el.dataset.wid) === wordScope(drag.a) && i >= lo && i <= hi); });
   }
-  for (const box of [bodyBox, passageBox]) {
+  for (const box of [bodyBox, passageBox, matchBox]) {
     box.addEventListener('mouseup', onMouseUp);
     box.addEventListener('pointerdown', onPointerDown);
     box.addEventListener('pointermove', onPointerMove);
@@ -565,13 +722,116 @@ export function createTaskView(o) {
 
   // ---------- блоки ----------
   let passageOpen = true;
+  const expandedRanges = new Set();
+  let wholePassage = false;
+  let focusedSentence = null;
+  const passagesByNumber = new Map();
+  if (PP) {
+    let n;
+    for (const line of PP.lines) for (const item of line.items) {
+      if (item.t === 'num') {
+        n = item.v;
+        if (!passagesByNumber.has(n)) passagesByNumber.set(n, []);
+      } else if (n) passagesByNumber.get(n).push(item);
+    }
+  }
+  function itemText(item) {
+    if (item.t === 'w') return wordText(item, PP.gaps, state.gaps);
+    if (item.t === 's') return ' ';
+    if (item.t === 'p') return item.v;
+    return item.t === 'num' ? ' (' + item.v + ') ' : '';
+  }
+  function sentenceText(n) { return passagesByNumber.get(String(n))?.map(itemText).join('').trim() || ''; }
+  function wordRangeText(from, to) {
+    const items = PP.lines.flatMap((line) => [...line.items, { t: 's' }]);
+    const start = items.findIndex((it) => it.id === from);
+    const end = items.findIndex((it) => it.id === to);
+    return start < 0 || end < start ? '' : items.slice(start, end + 1).map(itemText).join('').trim();
+  }
+  function jumpTo(n) {
+    const details = passageBox.querySelector('details.passage');
+    const target = details?.querySelector('[data-sentence="' + n + '"]');
+    if (!target) return;
+    passageOpen = true;
+    details.open = true;
+    const collapsed = target.closest('details.workspace-collapse');
+    if (collapsed) collapsed.open = true;
+    details.querySelector('.sentence-focus')?.classList.remove('sentence-focus');
+    focusedSentence = String(n);
+    target.classList.add('sentence-focus');
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+  function relevantRanges() {
+    if (![24, 25, 26].includes(task.n)) return [];
+    const direction = [task.instruction, task.body].join(' ');
+    const result = [...direction.matchAll(/(?:предложени[а-яё]*|предл\.)\s*(\d{1,2})(?:\s*[–—-]\s*(\d{1,2}))?/gi)]
+      .map(([, from, to]) => [Number(from), Number(to || from)]).filter(([from]) => passagesByNumber.has(String(from)));
+    return [...new Map(result.map((pair) => [pair.join('-'), pair])).values()];
+  }
+  function renderFocusedText(container) {
+    const ranges = relevantRanges();
+    const chunks = [];
+    let current = null;
+    let inRange = true;
+    for (const ln of PP.lines) {
+      let items = [];
+      const finish = () => {
+        if (!items.length && !ln.empty) return;
+        if (!current || current.visible !== inRange) { current = { visible: inRange, lines: [], nums: [] }; chunks.push(current); }
+        current.lines.push({ ...ln, items });
+        current.nums.push(...items.filter((it) => it.t === 'num').map((it) => it.v));
+        items = [];
+      };
+      for (const item of ln.items) {
+        if (item.t === 'num') {
+          const relevant = !ranges.length || ranges.some(([from, to]) => Number(item.v) >= (task.n === 26 ? from - 1 : from) && Number(item.v) <= to);
+          if (inRange !== relevant) { finish(); inRange = relevant; }
+        }
+        items.push(item);
+      }
+      finish();
+    }
+    const focused = chunks.some((chunk) => chunk.visible && chunk.nums.length);
+    for (const [i, chunk] of chunks.entries()) {
+      if (wholePassage || !focused || chunk.visible || !chunk.nums.length) {
+        const part = h('div');
+        renderLines(PP, part, true, chunk.lines);
+        container.append(part);
+        continue;
+      }
+      const label = chunk.nums.length === 1 ? 'предложение ' + chunk.nums[0] : 'предложения ' + chunk.nums[0] + '–' + chunk.nums.at(-1);
+      const content = h('div');
+      renderLines(PP, content, true, chunk.lines);
+      container.append(h('details.workspace-collapse', { open: expandedRanges.has(i), ontoggle: (event) => {
+        if (!event.currentTarget.isConnected) return;
+        if (event.currentTarget.open) expandedRanges.add(i);
+        else expandedRanges.delete(i);
+      } }, h('summary', h('span.open-label', 'Показать ' + label), h('span.close-label', 'Скрыть ' + label)), content));
+    }
+  }
   function renderPassage() {
+    const previous = passageBox.querySelector('.passage-text');
+    const scrollTop = previous?.scrollTop || 0;
     clear(passageBox);
-    passageBox.append(h('details.passage', { open: passageOpen, ontoggle: (e) => { passageOpen = e.target.open; } },
-      h('summary', icon('text', 16), h('span', task.passage.title || 'Текст'), h('span.muted.small', 'выделяйте фрагменты мышью или кистью')),
-      (() => { const c = h('div.passage-text.task-text', { lang: 'ru' }); renderLines(PP, c, true); return c; })(),
-      task.passage.source ? h('div.muted.small.mt', 'Источник: ' + task.passage.source) : null,
+    const text = h('div.passage-text.task-text', { lang: 'ru' });
+    renderFocusedText(text);
+    const ranges = relevantRanges();
+    const compareNum = state.nums.at(-1);
+    const compare = task.n === 26 && compareNum && Number(compareNum) > 1 &&
+      sentenceText(compareNum) && sentenceText(Number(compareNum) - 1)
+      ? h('div.passage-compare', h('strong', 'Сравнить с предыдущим'),
+        ...[Number(compareNum) - 1, Number(compareNum)].map((n) => h('p', h('button.link-btn', {
+          type: 'button', onclick: () => jumpTo(n),
+        }, '(' + n + ')'), ' ', sentenceText(n)))) : null;
+    const controls = ranges.length ? h('div.passage-links.row',
+      ...ranges.slice(0, 10).map(([from, to]) => h('button.chip', { type: 'button', onclick: () => jumpTo(from) }, 'К предложениям ' + (from === to ? from : from + '–' + to))),
+      h('button.link-btn', { type: 'button', onclick: () => { wholePassage = !wholePassage; renderPassage(); } }, wholePassage ? 'Свернуть контекст' : 'Показать весь текст')) : null;
+    passageBox.append(h('details.passage', { open: passageOpen, ontoggle: (e) => { if (e.currentTarget.isConnected) passageOpen = e.currentTarget.open; } },
+      h('summary', icon('text', 16), h('span', task.passage.title || 'Исходный текст')),
+      controls, text, compare,
     ));
+    text.querySelector('[data-sentence="' + focusedSentence + '"]')?.classList.add('sentence-focus');
+    text.scrollTop = scrollTop;
   }
   function renderBody() {
     bodyBox.className = 'task-body task-text' + (meta.punct ? ' is-punct' : '');
@@ -581,31 +841,65 @@ export function createTaskView(o) {
 
   // соответствия
   let matchSel = null;
+  let compactMatch = 0;
+  const compactScreen = () => window.matchMedia('(max-width: 720px)').matches;
+  function selectMatch(i, focus = false) {
+    compactMatch = i;
+    matchSel = i;
+    renderMatching();
+    if (focus) matchBox.querySelector('.match-mobile button[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
+  function matchChoice(i, value, toggle = false) {
+    const autoAdvance = compactScreen() && state.links[i] !== value;
+    if (autoAdvance) {
+      compactMatch = Math.min(i + 1, task.matching.left.length - 1);
+      matchSel = compactMatch;
+    } else matchSel = compactScreen() ? compactMatch : null;
+    commit((s) => {
+      if (toggle && s.links[i] === value) delete s.links[i];
+      else s.links[i] = value;
+    });
+  }
+  function markableMatch(side, i) {
+    const content = h('div.match-annotated');
+    const parsed = matchingText[side][i];
+    if (parsed) renderLines(parsed, content, false);
+    return content;
+  }
   function renderMatching() {
     clear(matchBox);
     const m = task.matching;
     if (!m) return;
+    const compact = compactScreen() && !readonly;
+    if (compact && matchSel == null) matchSel = compactMatch;
     const rightNums = m.right.map((t, i) => rightNum(t, i));
     const correct = reveal ? [...correctAnswer.replace(/\D/g, '')] : null;
     const leftCol = h('div.match-col', h('div.match-head', m.leftTitle || ''), m.left.map((t, i) => {
+      if (compact && i !== compactMatch) return null;
       const cur = state.links[i];
       const v = correct ? (cur === correct[i] ? 'ok' : cur ? 'bad' : 'miss') : '';
       return h('div', { class: 'match-item match-left' + (matchSel === i ? ' sel' : '') + (cur ? ' linked' : '') + (v ? ' v-' + v : ''), 'data-left': i },
-        h('button.match-text', { type: 'button', disabled: readonly ? true : undefined, onclick: () => { matchSel = matchSel === i ? null : i; renderMatching(); } }, t),
+        h('button.match-text', { type: 'button', disabled: readonly ? true : undefined, onclick: () => { if (!compact && matchSel === i) { matchSel = null; renderMatching(); } else selectMatch(i); } }, leftLetter(t, i) + ')'), markableMatch('left', i),
         h('div.match-pick', h('span.muted.small', leftLetter(t, i) + ' →'), rightNums.map((rn) => h('button', {
           type: 'button', class: 'chip chip-xs' + (cur === rn ? ' on' : ''), disabled: readonly ? true : undefined, 'aria-label': `${leftLetter(t, i)} — ${rn}`,
-          onclick: () => commit((s) => { if (s.links[i] === rn) delete s.links[i]; else s.links[i] = rn; }),
+          onclick: () => matchChoice(i, rn, true),
         }, rn)), v && v !== 'ok' ? h('span.match-correct', 'верно: ' + correct[i]) : null),
       );
     }));
-    const rightCol = h('div.match-col', h('div.match-head', m.rightTitle || ''), m.right.map((t, i) => h('button', {
-      type: 'button', class: 'match-item match-right' + (Object.values(state.links).includes(rightNums[i]) ? ' linked' : '') + (matchSel != null ? ' targetable' : ''), 'data-right': rightNums[i], disabled: readonly ? true : undefined,
-      onclick: () => { if (matchSel == null) return; const li = matchSel; matchSel = null; commit((s) => { s.links[li] = rightNums[i]; }); },
-    }, t)));
+    const rightCol = h('div.match-col', h('div.match-head', m.rightTitle || ''), m.right.map((t, i) => h('div', {
+      class: 'match-item match-right' + (Object.values(state.links).includes(rightNums[i]) ? ' linked' : '') + (matchSel != null ? ' targetable' : ''), 'data-right': rightNums[i],
+    }, h('button.match-text', { type: 'button', disabled: readonly, 'aria-label': 'Соединить с пунктом ' + rightNums[i],
+      onclick: () => { if (matchSel != null) matchChoice(matchSel, rightNums[i]); },
+    }, rightNums[i] + ')'), markableMatch('right', i))));
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.classList.add('match-lines');
     const grid = h('div.match-grid', leftCol, h('div.match-gutter'), rightCol, svg);
-    matchBox.append(h('div.match-hint.muted.small', 'Нажмите на пункт слева, затем справа — появится линия. Нажмите на линию, чтобы убрать её.'), grid);
+    const buttons = compact ? h('div.match-mobile', { 'aria-label': 'Фрагменты' }, m.left.map((value, i) => h('button.chip', {
+      type: 'button', 'aria-pressed': String(i === compactMatch),
+      onclick: () => selectMatch(i, true), 'aria-label': 'Пункт ' + leftLetter(value, i),
+    }, leftLetter(value, i), state.links[i] ? ' · ' + state.links[i] : ''))) : null;
+    const hint = compact ? 'Выберите ответ, затем проверьте следующую пару.' : 'Сначала выберите пункт слева. Затем нажмите номер справа или клавишу с его цифрой.';
+    matchBox.append(readonly ? null : h('div.match-hint.muted.small', hint), buttons, grid);
     requestAnimationFrame(() => drawLines(grid, svg));
   }
   function drawLines(grid, svg) {
@@ -633,8 +927,35 @@ export function createTaskView(o) {
       svg.append(vis, hit, c1, c2);
     }
   }
-  const onResize = () => { const g = matchBox.querySelector('.match-grid'); if (g) drawLines(g, g.querySelector('svg')); };
+  let compactWas = compactScreen();
+  const onResize = () => {
+    const grid = matchBox.querySelector('.match-grid');
+    if (!grid) return;
+    if (compactWas !== compactScreen()) {
+      compactWas = compactScreen();
+      renderMatching();
+    } else drawLines(grid, grid.querySelector('svg'));
+  };
   window.addEventListener('resize', onResize);
+
+  function addEssayRef(value) {
+    const excerpt = value.trim().slice(0, 1200);
+    if (!excerpt || state.essayRefs.includes(excerpt)) return;
+    if (state.essayRefs.length >= 2) {
+      const note = essayBox.querySelector('.essay-plan-note');
+      if (note) note.textContent = 'В плане уже два примера. Уберите один, чтобы добавить новый.';
+      essayBox.querySelector('.essay-plan')?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    commit((s) => s.essayRefs.push(excerpt));
+  }
+  const essayChecks = [
+    ['position', 'Сформулировал позицию автора'],
+    ['examples', 'Привёл и пояснил два примера из текста'],
+    ['link', 'Назвал и объяснил смысловую связь'],
+    ['opinion', 'Обосновал своё отношение к позиции автора'],
+    ['read', 'Перечитал текст и проверил грамотность'],
+  ];
 
   function renderEssay() {
     clear(essayBox);
@@ -643,35 +964,50 @@ export function createTaskView(o) {
     const counter = h('span.essay-count');
     const upd = (t) => { const n = count(t); counter.textContent = `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'слово' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'слова' : 'слов'}`; counter.classList.toggle('warn', n < 150); };
     const ta = h('textarea.input.essay', {
-      rows: 16, placeholder: 'Пишите сочинение здесь. Объём — не менее 150 слов.', readOnly: readonly, spellcheck: true, lang: 'ru',
+      rows: 16, 'aria-label': 'Текст сочинения', placeholder: 'Пишите сочинение здесь. Объём — не менее 150 слов.', readOnly: readonly, spellcheck: true, lang: 'ru',
       oninput: (e) => { state.essay = e.target.value; state.answer = state.essay; upd(state.essay); o.onChange?.(state, state.answer); },
     });
     ta.value = state.essay || '';
     upd(ta.value);
-    essayBox.append(ta, h('div.essay-foot', counter, h('span.muted.small', 'Меньше 150 слов — сочинение оценивается 0 баллов по всем критериям')));
+    const plan = h('details.essay-plan', { open: !readonly || Boolean(state.essayRefs.length) },
+      h('summary', 'План и самопроверка'),
+      h('div.essay-plan-inner', h('p.muted.small.essay-plan-note', { role: 'status' },
+        state.essayRefs.length ? `Примеры из текста · ${state.essayRefs.length} из 2` : 'Закрепите до двух примеров из исходного текста.'),
+        ...state.essayRefs.map((example, i) => h('div.essay-reference',
+          h('blockquote', example), !readonly ? h('button.icon-btn', { type: 'button', 'aria-label': 'Убрать пример ' + (i + 1),
+            onclick: () => commit((s) => { s.essayRefs.splice(i, 1); }) }, icon('x', 15)) : null)),
+        ...essayChecks.map(([id, label]) => h('label.check',
+          h('input', { type: 'checkbox', checked: Boolean(state.essayChecklist[id]), disabled: readonly,
+            onchange: (event) => { state.essayChecklist[id] = event.currentTarget.checked; o.onChange?.(state, state.essay); },
+          }), label))));
+    essayBox.append(plan, ta, h('div.essay-foot', counter, h('span.muted.small', 'Меньше 150 слов — сочинение оценивается 0 баллов по всем критериям')));
   }
 
   function renderAnswer() {
     clear(answerBox);
-    if (answerType === 'essay') return;
-    const autoNote = auto && !state.answerManual ? h('span.muted.small', 'собирается из ваших пометок') : null;
+    if (answerType === 'essay' || o.annotationOnly) return;
+    const autoNote = auto ? h('span.muted.small', { hidden: state.answerManual }, 'собирается из ваших пометок') : null;
+    const autoButton = auto && !readonly ? h('button.btn.btn-ghost.btn-sm', {
+      type: 'button', hidden: !state.answerManual, onclick: () => commit((s) => { s.answerManual = false; }),
+    }, 'Собрать из пометок') : null;
     const input = h('input.input.answer-input', {
-      value: state.answer || '', placeholder: answerType === 'word' ? 'Слово или словосочетание' : 'Цифры без пробелов и запятых', readOnly: readonly,
+      value: state.answer || '', placeholder: answerType === 'word' ? 'Слово или словосочетание' : auto === 'sentences' ? 'Номера предложений' : 'Цифры без пробелов и запятых', readOnly: readonly,
       inputmode: answerType === 'word' ? 'text' : 'numeric', autocomplete: 'off', 'aria-label': 'Ответ',
       oninput: (e) => {
-        state.answer = answerType === 'word' ? e.target.value : e.target.value.replace(/[^0-9]/g, '');
+        state.answer = answerType === 'word' ? e.target.value : e.target.value.replace(auto === 'sentences' ? /[^0-9, ]/g : /[^0-9]/g, '');
         if (answerType !== 'word') e.target.value = state.answer;
         state.answerManual = !!auto;
+        if (autoNote) autoNote.hidden = true;
+        if (autoButton) autoButton.hidden = false;
         o.onChange?.(state, state.answer);
       },
-      onchange: () => { renderAnswer(); },
     });
     let verdict = null;
     if (reveal && o.result) verdict = o.result;
     answerBox.append(
       h('label.answer-label', { for: 'ans-' + task._id }, 'Ответ'),
       h('div.answer-row', Object.assign(input, { id: 'ans-' + task._id }),
-        auto && state.answerManual && !readonly ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => commit((s) => { s.answerManual = false; }) }, 'Собрать из пометок') : null),
+        autoButton),
       autoNote,
       reveal && task.answer != null ? h('div', { class: 'answer-correct' + (verdict ? ' v-' + verdict : '') }, 'Правильный ответ: ', h('b', task.answer.split('|')[0])) : null,
     );

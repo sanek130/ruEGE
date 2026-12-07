@@ -9,6 +9,8 @@ import { theory } from '../server/seed/theory.js';
 import { parseBody } from '../shared/dsl.js';
 import rules from '../shared/subjects/russian-rules.js';
 import { taskMeta } from '../shared/subjects/index.js';
+import { lessons } from '../server/seed/lessons.js';
+import { scoreAnswer } from '../shared/scoring.js';
 import { dupKey } from './content/normalize.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -156,6 +158,43 @@ for (const a of theory) {
   // осиротевшие маркеры после вырезания рекламы
   if (/^\s*!{2,}\s*$/m.test(a.body)) err(`в статье ${a.slug} осиротевший маркер «!!!»`);
 }
+
+// Рабочий банк используется каталогом, архивные записи нужны старым попыткам.
+const current = JSON.parse(readFileSync(resolve(root, 'server/seed/src/new-bank.json'), 'utf8'));
+const currentTasks = new Map(current.tasks.map((t) => [t.seedKey, t]));
+const currentTexts = new Set(current.passages.map((passage) => passage.seedKey));
+if (currentTasks.size !== current.tasks.length) err('В новом банке есть повторяющиеся ключи заданий');
+if (new Set(current.variants.map((v) => v.seedKey)).size !== current.variants.length) err('В новом банке есть повторяющиеся ключи вариантов');
+
+for (const t of current.tasks) {
+  if (!t.instruction || !(t.body || t.passage || t.matching)) err(`В новом задании нет условия или материала: ${t.seedKey}`);
+  if (t.passage && !currentTexts.has(t.passage)) err(`В новом задании потерян текст: ${t.seedKey}`);
+  if ([17, 18, 19, 20].includes(t.n) && !Object.keys(parseBody(t.body, { n: t.n, auto: 'commas' }).slots).length) {
+    err(`В новом задании на запятые нет пронумерованных позиций: ${t.seedKey}`);
+  }
+  if (t.answerStatus === 'ok' && t.answerType !== 'essay') {
+    const meta = taskMeta('russian', t.n);
+    if (!scoreAnswer({ ...meta, ...t }, t.answer).correct) err(`Некорректный ключ нового задания: ${t.seedKey}`);
+  }
+}
+for (const v of current.variants) {
+  const selected = v.tasks.map((key) => currentTasks.get(key));
+  if (selected.some((t) => !t) || new Set(v.tasks).size !== v.tasks.length) err(`Состав нового варианта требует проверки: ${v.seedKey}`);
+  if (v.kind !== 'exam') continue;
+  if (selected.length !== 27 || selected.some((t, i) => t?.n !== i + 1 || !t.examEligible)) err(`Пробник должен содержать 27 заданий по порядку: ${v.seedKey}`);
+  for (const [from, to] of [[0, 3], [22, 27]]) {
+    if (new Set(selected.slice(from, to).map((t) => t?.passage)).size !== 1 || !selected[from]?.passage) err(`Пробник не сохраняет общий текст: ${v.seedKey}`);
+  }
+}
+for (let n = 1; n <= 27; n++) {
+  if (!current.tasks.some((t) => t.n === n)) err(`В новом банке нет задания ${n}`);
+  const lesson = lessons[n];
+  if (!lesson || !lesson[0] || new Set(lesson[1]).size !== 4 || lesson.length < 4) err(`Не хватает теории или упражнений к номеру ${n}`);
+  else for (const [context, question, answer, first, second, why] of lesson.slice(2)) {
+    if (!context || !question || !answer || !first || !why || new Set([answer, first, second]).size !== 3) err(`Проверьте варианты короткого упражнения к номеру ${n}`);
+  }
+}
+console.log(`Новый каталог: ${current.tasks.length} заданий, ${current.variants.length} вариантов, ${Object.keys(lessons).length} конспектов`);
 
 // 8. Отчёт по статусам
 const byStatus = {};

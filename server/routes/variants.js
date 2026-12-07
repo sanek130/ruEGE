@@ -133,24 +133,41 @@ r.delete('/:id', requireTeacher, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// Сгенерировать вариант из банка: полный ЕГЭ или выбранные номера
-r.post('/generate', wrap(async (req, res) => {
-  const subj = getSubject(req.body.subject || 'russian');
-  const numbers = (Array.isArray(req.body.numbers) && req.body.numbers.length ? req.body.numbers : subj.tasks.map((t) => t.n)).map(Number);
-  const per = Math.min(5, Math.max(1, Number(req.body.perNumber) || 1));
-  const f = { subject: subj.slug, visibility: 'public' };
-  if (req.body.difficulty) f.difficulty = Number(req.body.difficulty);
-  const ids = [];
-  for (const n of numbers) {
-    const got = await sampleTasksCombined({ ...f, n }, per);
-    ids.push(...got.map((x) => x._id));
+// Для полного формата сохраняем общие тексты из готовых комплектов.
+async function generatedTasks(body) {
+  const subj = getSubject(body.subject || 'russian');
+  const full = !Array.isArray(body.numbers) || !body.numbers.length;
+  if (full) {
+    const pool = catalogVariants.filter((variant) => variant.subject === subj.slug && variant.kind === 'exam');
+    if (!pool.length) fail(404, 'Полных вариантов пока нет');
+    const template = pool[Math.floor(Math.random() * pool.length)];
+    const map = await getTasksByIds(template.tasks);
+    const tasks = template.tasks.map((id) => map.get(String(id))).filter(Boolean);
+    return { full, tasks, subj };
   }
-  if (!ids.length) fail(404, 'Не удалось подобрать задания');
-  const full = numbers.length >= 26;
+  const numbers = [...new Set(body.numbers.map(Number))].filter((n) => subj.tasks.some((meta) => meta.n === n));
+  const per = Math.min(5, Math.max(1, Number(body.perNumber) || 1));
+  const filter = { subject: subj.slug, visibility: 'public' };
+  if (body.difficulty) filter.difficulty = Number(body.difficulty);
+  const items = await Promise.all(numbers.map((n) => sampleTasksCombined({ ...filter, n }, per)));
+  const tasks = items.flat();
+  if (!tasks.length) fail(404, 'По выбранным параметрам нет заданий');
+  return { full, tasks, subj };
+}
+
+r.post('/suggest', requireTeacher, wrap(async (req, res) => {
+  const { tasks } = await generatedTasks(req.body || {});
+  res.json({ tasks: tasks.map(({ _id, n, difficulty, instruction, body, author }) => ({ _id, n, difficulty, instruction, body, author })) });
+}));
+
+r.post('/generate', wrap(async (req, res) => {
+  const { full, tasks, subj } = await generatedTasks(req.body || {});
+  const numbers = [...new Set(tasks.map((task) => task.n))];
   const v = await Variant.create({
-    subject: subj.slug, title: clampStr(req.body.title, 200) || (full ? 'Мой вариант ЕГЭ' : `Мой набор: задания ${numbers.join(', ')}`),
-    kind: req.body.kind === 'training' ? 'training' : 'exam', tasks: ids, author: req.user?._id, visibility: 'unlisted', code: makeCode(),
-    settings: { timeLimit: full ? subj.duration : 0, allowHints: true, allowRules: true, showTable: false },
+    subject: subj.slug, title: clampStr(req.body.title, 200) || (full ? 'Мой пробный вариант' : `Мой набор: задания ${numbers.join(', ')}`),
+    kind: full && req.body.kind !== 'training' ? 'exam' : 'training',
+    tasks: tasks.map((task) => task._id), author: req.user?._id, visibility: 'unlisted', code: makeCode(),
+    settings: { timeLimit: full ? subj.duration : 0, allowHints: !full, allowRules: !full, showTable: false },
   });
   res.json({ variant: brief(v) });
 }));

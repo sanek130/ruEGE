@@ -49,7 +49,7 @@ export function scoreAnswer(task, given) {
   }
 
   // digits: порядок не важен. Поддерживаются и многозначные номера предложений.
-  const multi = task.auto === 'sentences' || alts.some((a) => numberTokens(a).some((t) => t.length > 1));
+  const multi = task.auto === 'sentences' && task.n !== 21;
   for (const a of alts) {
     if (multi) {
       const correct = [...new Set(numberTokens(a))].sort();

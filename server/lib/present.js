@@ -8,6 +8,8 @@ export function publicTask(t, { reveal = false, full = false } = {}) {
   const meta = taskMeta(t.subject, t.n) || {};
   const o = {
     _id: t._id,
+    sourceId: t.sourceId,
+    archived: !!t.archived,
     subject: t.subject,
     n: t.n,
     type: t.type,

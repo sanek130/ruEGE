@@ -114,6 +114,7 @@ const AttemptSchema = new Schema({
 AttemptSchema.index({ user: 1, status: 1, updatedAt: -1 });
 AttemptSchema.index({ assignment: 1 });
 AttemptSchema.index({ variant: 1, status: 1 });
+AttemptSchema.index({ guestKey: 1, user: 1 });
 
 const ClassSchema = new Schema({
   name: { type: String, required: true, maxlength: 120 },
@@ -202,6 +203,13 @@ export const Task = model('Task', TaskSchema);
 export const TaskStat = model('TaskStat', TaskStatSchema);
 export const Passage = model('Passage', PassageSchema);
 export const Variant = model('Variant', VariantSchema);
+const SavedTaskSchema = new Schema({
+  owner: { type: String, required: true },
+  task: ref('Task'),
+}, { ...opts });
+SavedTaskSchema.index({ owner: 1, task: 1 }, { unique: true });
+export const SavedTask = model('SavedTask', SavedTaskSchema);
+
 export const Attempt = model('Attempt', AttemptSchema);
 export const Klass = model('Class', ClassSchema);
 export const Assignment = model('Assignment', AssignmentSchema);
@@ -212,6 +220,15 @@ export const Ticket = model('Ticket', TicketSchema);
 export const News = model('News', NewsSchema);
 export const Project = model('Project', ProjectSchema);
 export const Setting = model('Setting', SettingSchema);
+
+const QuizReviewSchema = new Schema({
+  owner: { type: String, required: true },
+  mode: { type: String, enum: ['drill', 'practice'], required: true },
+  n: { type: Number, required: true },
+  key: { type: String, required: true },
+}, opts);
+QuizReviewSchema.index({ owner: 1, mode: 1, n: 1, key: 1 }, { unique: true });
+export const QuizReview = model('QuizReview', QuizReviewSchema);
 
 const DrillStatSchema = new Schema({
   user: ref('User'),

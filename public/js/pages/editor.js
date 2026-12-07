@@ -1,4 +1,4 @@
-import { h, icon, api, store, navigate, pageHead, tag, VIS, DIFF, toast, isTeacher, confirmDialog, taskMeta, subject, select, debounce, clear, modal, isAdmin, pluralN } from '../core.js';
+import { h, icon, api, store, navigate, pageHead, tag, VIS, DIFF, toast, isTeacher, confirmDialog, taskMeta, subject, select, debounce, clear, modal, isAdmin, pluralN, btnLoading, md } from '../core.js';
 import { createTaskView } from '../engine/task.js';
 import { buildExplanation } from '../engine/explain.js';
 import { stripBody } from '/shared/dsl.js';
@@ -180,6 +180,58 @@ export async function variant({ params }) {
   const list = h('div.stack');
   const sum = h('span.muted.small');
 
+  function previewVariant() {
+    if (!picked.length) { toast('Сначала добавьте задания'); return; }
+    const ids = picked.map((task) => task._id);
+    const answers = new Map();
+    const cache = new Map();
+    const content = h('div.variant-preview-content');
+    let index = 0, ticket = 0, view, closed = false;
+    const steps = h('div.chips', { 'aria-label': 'Задания варианта' });
+    const label = h('span.muted', { role: 'status' });
+    const previous = h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => change(index - 1) }, 'Назад');
+    const next = h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => change(index + 1) }, 'Далее');
+    const dialog = modal({
+      title: 'Предпросмотр ученика',
+      wide: true,
+      body: h('div.stack', h('strong', title.value.trim() || 'Вариант без названия'),
+        h('div.row-between', label, h('div.row', previous, next)), steps, content),
+      onClose: () => { closed = true; view?.destroy(); },
+    });
+    async function change(to) {
+      if (to < 0 || to >= ids.length) return;
+      const request = ++ticket;
+      index = to;
+      previous.disabled = !index;
+      next.disabled = index + 1 >= ids.length;
+      label.textContent = `Задание ${index + 1} из ${ids.length}`;
+      steps.replaceChildren(...ids.map((id, i) => h('button', { type: 'button',
+        class: 'chip' + (i === index ? ' on' : ''), 'aria-pressed': String(i === index),
+        'aria-label': 'Позиция ' + (i + 1), onclick: () => change(i),
+      }, picked[i].n)));
+      view?.destroy(); view = null;
+      content.replaceChildren(h('p.muted', 'Загрузка…'));
+      const id = ids[index];
+      try {
+        if (!cache.has(id)) cache.set(id, (await api('/tasks/' + id, { silent: true })).task);
+        if (closed || ticket !== request) return;
+        const task = { ...cache.get(id), revealed: false };
+        task.body = stripBody(task.body);
+        delete task.answer;
+        delete task.explanation;
+        delete task.hints;
+        view = createTaskView({ task, state: answers.get(id), onChange: (state) => answers.set(id, state),
+          openRule: () => toast('Подсказки и правила задаются в настройках варианта') });
+        content.replaceChildren(h('h3', taskMeta(task.n)?.title || 'Задание ' + task.n),
+          h('div.task-instr', { html: md(task.instruction) }), view.el);
+      } catch (error) {
+        if (!closed && ticket === request) content.replaceChildren(h('p.muted', error.message), h('button.btn.btn-ghost', { type: 'button', onclick: () => change(to) }, 'Повторить'));
+      }
+    }
+    dialog.card.classList.add('teacher-variant-preview');
+    change(0);
+  }
+
   function drawList() {
     list.replaceChildren(...picked.map((t, i) => h('div.pick-row',
       h('div.pick-n', t.n),
@@ -187,36 +239,78 @@ export async function variant({ params }) {
       h('div.row',
         h('button.icon-btn', { type: 'button', 'aria-label': 'Выше', disabled: i === 0, onclick: () => { [picked[i - 1], picked[i]] = [picked[i], picked[i - 1]]; drawList(); } }, '↑'),
         h('button.icon-btn', { type: 'button', 'aria-label': 'Ниже', disabled: i === picked.length - 1, onclick: () => { [picked[i + 1], picked[i]] = [picked[i], picked[i + 1]]; drawList(); } }, '↓'),
-        h('button.icon-btn', { type: 'button', 'aria-label': 'Убрать', onclick: () => { picked.splice(i, 1); drawList(); } }, icon('x', 16))))));
+        h('button.icon-btn', { type: 'button', 'aria-label': 'Убрать', onclick: () => { picked.splice(i, 1); drawList(); loadBank(); } }, icon('x', 16))))));
     const max = picked.reduce((a, t) => a + (taskMeta(t.n)?.max || 1), 0);
     sum.textContent = `${pluralN(picked.length, 'задание', 'задания', 'заданий')} · максимум ${max} первичных`;
     if (!picked.length) list.append(h('p.muted', 'Добавьте задания из банка справа или заполните автоматически.'));
   }
   drawList();
 
-  // банк
   let bn = 1;
+  let bankPage = 0;
+  let bankRequest = 0;
   const bankList = h('div.stack');
-  async function loadBank() {
-    const { items } = await api(`/tasks?n=${bn}&limit=60`);
-    bankList.replaceChildren(...(items.length ? items.map((t) => {
-      const has = picked.some((p) => p._id === t._id);
-      return h('div.pick-row',
-        h('div.pick-n', t.n),
-        h('div', { style: { minWidth: 0 } }, h('div.pick-text', stripBody(t.body || '').replace(/\{[^}]*\}/g, '..').replace(/\n/g, ' ').slice(0, 100) || t.instruction?.slice(0, 100)), h('div.tags.mt', tag(DIFF[t.difficulty]), t.canEdit ? tag('моё', 'accent') : t.author ? tag(t.author.name) : tag('ruEGE', 'ok'))),
-        h('button', { type: 'button', class: 'btn btn-sm ' + (has ? 'btn-ghost' : 'btn-primary'), disabled: has, onclick: () => { picked.push(t); drawList(); loadBank(); } }, has ? 'Добавлено' : 'Добавить'));
-    }) : [h('p.muted', 'Заданий с этим номером пока нет. ', h('a', { href: '/teacher/tasks/new' }, 'Создать'))]));
+  const search = h('input.input', { type: 'search', placeholder: 'Код или фрагмент условия', 'aria-label': 'Поиск в банке' });
+  const pager = h('div.row');
+  let bankItems = [];
+  const bankDifficulty = select([['', 'Любая сложность'], ...Object.entries(DIFF)], '', {
+    'aria-label': 'Сложность', onchange: () => { bankPage = 0; loadBank(); },
+  });
+  const bankRule = select([['', 'Все правила']], '', {
+    'aria-label': 'Правило', onchange: () => { bankPage = 0; loadBank(); },
+  });
+  const addVisible = h('button.btn.btn-ghost.btn-sm', { type: 'button', disabled: true, onclick: () => {
+    const current = new Set(picked.map((task) => task._id));
+    const next = bankItems.filter((task) => !current.has(task._id)).slice(0, 3);
+    picked.push(...next);
+    drawList(); loadBank();
+  } }, 'Добавить до трёх с этой страницы');
+  function drawBankRules() {
+    bankRule.replaceChildren(h('option', { value: '' }, 'Все правила'),
+      Object.values(store.ruleMap).filter((item) => item.n === bn).map((item) => h('option', { value: item.key }, item.title)));
   }
-  const bankN = select(s.tasks.map((x) => [x.n, `${x.n}. ${x.short}`]), bn, { onchange: (e) => { bn = Number(e.target.value); loadBank(); } });
+  async function loadBank() {
+    const request = ++bankRequest;
+    addVisible.disabled = true;
+    const query = new URLSearchParams({ n: bn, limit: 12, page: bankPage, q: search.value.trim(), rule: bankRule.value, difficulty: bankDifficulty.value });
+    try {
+      const { items, total } = await api('/tasks?' + query, { silent: true });
+      if (request !== bankRequest) return;
+      bankItems = items;
+      addVisible.disabled = items.every((t) => picked.some((p) => p._id === t._id));
+      bankList.replaceChildren(...(items.length ? items.map((t) => {
+        const has = picked.some((p) => p._id === t._id);
+        return h('div.pick-row',
+          h('div.pick-n', t.n),
+          h('div', h('div.pick-text', stripBody(t.body || '').slice(0, 100) || t.instruction?.slice(0, 100)),
+            h('div.tags.mt', tag(DIFF[t.difficulty]), t.sourceId ? tag(t.sourceId) : null)),
+          h('button', { type: 'button', class: 'btn btn-sm ' + (has ? 'btn-ghost' : 'btn-primary'), disabled: has,
+            onclick: (event) => {
+              if (picked.some((p) => p._id === t._id)) return;
+              picked.push(t); drawList(); addVisible.disabled = bankItems.every((item) => picked.some((p) => p._id === item._id)); event.currentTarget.disabled = true; event.currentTarget.textContent = 'Добавлено';
+            } }, has ? 'Добавлено' : 'Добавить'));
+      }) : [h('p.muted', 'В банке нет заданий по этому запросу.')]));
+      pager.replaceChildren(
+        h('button.btn.btn-ghost.btn-sm', { type: 'button', disabled: bankPage === 0, onclick: () => { bankPage--; loadBank(); } }, 'Назад'),
+        h('span.muted.small', total ? `${bankPage + 1} из ${Math.ceil(total / 12)}` : '0 заданий'),
+        h('button.btn.btn-ghost.btn-sm', { type: 'button', disabled: (bankPage + 1) * 12 >= total, onclick: () => { bankPage++; loadBank(); } }, 'Далее'));
+    } catch (e) {
+      if (request === bankRequest) bankList.replaceChildren(h('p', e.message));
+    }
+  }
+  let searchTimer;
+  search.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { bankPage = 0; loadBank(); }, 230); });
+  const bankN = select(s.tasks.map((x) => [x.n, `${x.n}. ${x.short}`]), bn, {
+    'aria-label': 'Номер задания', onchange: (e) => { bn = Number(e.target.value); bankPage = 0; drawBankRules(); loadBank(); },
+  });
+  drawBankRules();
   loadBank();
   const autofill = async () => {
-    const r = await api('/variants/generate', { method: 'POST', body: {} });
-    const gv = (await api('/variants/' + r.variant._id)).variant;
-    const full = await Promise.all(gv.tasks.map((x) => api('/tasks/' + x._id).then((d) => d.task)));
-    picked = full; drawList();
-    await api('/variants/' + r.variant._id, { method: 'DELETE' }).catch(() => {});
+    if (picked.length && !(await confirmDialog('Заменить выбранные задания полным пробником?', { ok: 'Заменить' }))) return;
+    const { tasks } = await api('/variants/suggest', { method: 'POST', body: {} });
+    picked = tasks;
+    drawList(); loadBank();
     if (!time.value || time.value === '0') time.value = s.duration;
-    toast('Подобран полный вариант — замените задания, если нужно');
   };
   const saveIt = async () => {
     if (!picked.length) { toast('Добавьте задания'); return; }
@@ -234,7 +328,9 @@ export async function variant({ params }) {
   return h('div',
     h('a.link-btn.mb', { href: '/teacher?tab=variants' }, icon('chevronL', 15), 'Кабинет'),
     pageHead(params.id ? 'Редактирование варианта' : 'Новый вариант', 'Соберите пробник или тренировку из банка заданий и своих заданий.',
-      h('div.row', params.id ? h('button.btn.btn-danger', { type: 'button', onclick: del }, 'Удалить') : null, h('button.btn.btn-primary', { type: 'button', onclick: saveIt }, 'Сохранить'))),
+      h('div.row', params.id ? h('button.btn.btn-danger', { type: 'button', onclick: del }, 'Удалить') : null,
+        h('button.btn.btn-ghost', { type: 'button', onclick: previewVariant }, icon('eye', 16), 'Предпросмотр'),
+        h('button.btn.btn-primary', { type: 'button', onclick: (event) => btnLoading(event.currentTarget, saveIt) }, 'Сохранить'))),
     h('div.editor',
       h('div.stack',
         h('div.card.stack',
@@ -245,7 +341,7 @@ export async function variant({ params }) {
           h('label.check', hints, 'Разрешить подсказки'), h('label.check', rulesC, 'Разрешить открывать правила'), h('label.check', table, 'Показывать таблицу результатов участникам'),
           isAdmin() ? h('label.check', official, 'Официальный вариант ruEGE') : null),
         h('div.card', h('div.row-between.mb', h('div', h('h3', 'Задания'), sum), h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: autofill }, 'Заполнить полный ЕГЭ')), list)),
-      h('div.card.editor-preview', h('div.row-between.mb', h('h3', 'Банк заданий'), bankN), h('div', { style: { maxHeight: '70vh', overflowY: 'auto' } }, bankList)),
+      h('div.card.editor-preview.stack', h('h3', 'Банк заданий'), bankN, h('div.study-basic-filters', bankDifficulty, bankRule), search, addVisible, pager, bankList),
     ),
   );
 }
