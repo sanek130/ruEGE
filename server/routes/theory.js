@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { lessons } from '../seed/lessons.js';
 import { Theory } from '../models/index.js';
 import { requireTeacher, isAdmin } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
@@ -21,12 +22,15 @@ function filterCatalog(req) {
 r.get('/', wrap(async (req, res) => {
   const or = [{ official: true }, { visibility: 'public' }];
   if (req.user) or.push({ author: req.user._id });
-  const q = { subject: req.query.subject || 'russian', $or: or };
+  const q = { subject: req.query.subject || 'russian', $or: or,
+    $nor: [{ official: true, slug: { $in: catalogTheory.map((article) => article.slug) } }] };
   if (req.query.n) q.n = Number(req.query.n);
   const dbItems = await Theory.find(q).sort({ official: -1, n: 1, title: 1 }).populate('author', 'name role').select('-body').lean();
   const merged = [...filterCatalog(req), ...dbItems].sort(cmpTheory);
   res.json({ items: merged.map(brief) });
 }));
+
+r.get('/quick/lessons', (req, res) => res.json({ lessons }));
 
 r.get('/:slug', wrap(async (req, res) => {
   const t = await findTheoryAny(req.params.slug);

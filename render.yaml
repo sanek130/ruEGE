@@ -3,7 +3,7 @@ services:
     name: ruege
     runtime: node
     plan: free
-    buildCommand: npm install
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:
@@ -13,7 +13,7 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: ADMIN_EMAILS
-        sync: false
       - key: SEED_ON_START
         value: "1"
+      - key: SEED_DEMO
+        value: "0"

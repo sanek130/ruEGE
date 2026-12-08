@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { connectDB } from './db.js';
+import { sameOriginWrite } from './lib/request-origin.js';
 import { loadUser } from './lib/auth.js';
 import authRoutes from './routes/auth.js';
 import taskRoutes from './routes/tasks.js';
@@ -15,7 +16,11 @@ import statsRoutes from './routes/stats.js';
 import theoryRoutes from './routes/theory.js';
 import drillRoutes from './routes/drill.js';
 import practiceRoutes from './routes/practice.js';
-import contentRoutes from './routes/content.js';
+import accountTools from './routes/account-tools.js';
+import adminTools from './routes/admin-tools.js';
+import analytics from './routes/analytics.js';
+import contentRoutes, { publicMeta } from './routes/content.js';
+import { robots, seoPage, sitemap } from './lib/seo.js';
 import { seedIfEmpty } from './seed/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,8 +49,13 @@ app.use(cookieParser());
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
 const api = express.Router();
+api.use(sameOriginWrite);
+api.get('/meta', publicMeta);
 api.use(loadUser);
 api.use('/auth', authRoutes);
+api.use('/account-tools', accountTools);
+api.use('/admin-tools', adminTools);
+api.use('/analytics', analytics);
 api.use('/tasks', taskRoutes);
 api.use('/variants', variantRoutes);
 api.use('/attempts', attemptRoutes);
@@ -62,8 +72,14 @@ const stat = (p) => express.static(p, { maxAge: process.env.NODE_ENV === 'produc
 app.use('/shared', stat(path.join(root, 'shared')));
 app.get('/vendor/marked.js', (req, res) => res.sendFile(path.join(root, 'node_modules/marked/lib/marked.esm.js')));
 app.get('/vendor/purify.js', (req, res) => res.sendFile(path.join(root, 'node_modules/dompurify/dist/purify.es.mjs')));
-app.use(stat(path.join(root, 'public')));
-app.get('*', (req, res) => res.sendFile(path.join(root, 'public/index.html')));
+app.get('/index.html', (req, res) => res.redirect(301, '/'));
+app.use(express.static(path.join(root, 'public'), { index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(robots()));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(sitemap()));
+app.get('*', (req, res) => {
+  const page = seoPage(req.path);
+  res.status(page.status).type('html').send(page.html);
+});
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {

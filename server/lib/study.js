@@ -1,5 +1,5 @@
 import { Attempt, Mistake, SavedTask, Task } from '../models/index.js';
-import { catalogTasks, isCatalogTask } from './catalog.js';
+import { catalogTasks, catalogTaskSeeds, isCatalogTask } from './catalog.js';
 import { previewBody } from '../../shared/dsl.js';
 import rules from '../../shared/subjects/russian-rules.js';
 
@@ -44,6 +44,10 @@ const keyOf = (task) => String(task._id);
 
 export async function savedTasks(req) {
   return new Set((await SavedTask.distinct('task', { owner: savedOwner(req) })).map(String));
+}
+
+export async function clearSavedTasks(req) {
+  await SavedTask.deleteMany({ owner: savedOwner(req) });
 }
 
 export async function saveTask(req, task, saved) {
@@ -93,7 +97,7 @@ export function progressLabels(task, progress) {
 }
 
 export async function studyPool({ n, type, difficulty, rule, q, countReady = false } = {}) {
-  const filters = { subject: 'russian', visibility: 'public' };
+  const filters = { subject: 'russian', visibility: 'public', seedKey: { $nin: catalogTaskSeeds } };
   if (n) filters.n = Number(n);
   if (type) filters.type = String(type);
   if (difficulty) filters.difficulty = Number(difficulty);
@@ -108,7 +112,7 @@ export async function studyPool({ n, type, difficulty, rule, q, countReady = fal
     && (!word || [task.sourceId, task.instruction, previewBody(task.body)].join(' ').toLowerCase().includes(word)) && studyRule(task, rule));
   const authored = await Task.find(filters).sort({ _id: 1 }).lean();
   const all = [...bank, ...authored];
-  return countReady ? all.filter((task) => task.answerType !== 'essay' && task.answerStatus !== 'pending' && task.answer) : all;
+  return countReady ? all.filter((task) => task.answerType !== 'essay' && (!task.answerStatus || task.answerStatus === 'ok') && String(task.answer ?? '').trim()) : all;
 }
 
 const shuffled = (list) => {

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { mistakeReasons } from '../../shared/mistake-reasons.js';
 
 const { Schema, model, Types } = mongoose;
 const ref = (name) => ({ type: Schema.Types.ObjectId, ref: name });
@@ -12,6 +13,10 @@ const UserSchema = new Schema({
   role: { type: String, enum: ['student', 'teacher', 'admin'], default: 'student' },
   streak: { current: { type: Number, default: 0 }, best: { type: Number, default: 0 }, lastDay: { type: String, default: '' } },
   lastSeen: Date,
+  sessionVersion: { type: Number, default: 0 },
+  inviteCode: { type: String, unique: true, sparse: true },
+  invitedBy: { ...ref('User'), index: true },
+  inviteQualifiedAt: Date,
 }, opts);
 
 const TaskSchema = new Schema({
@@ -35,6 +40,7 @@ const TaskSchema = new Schema({
   visibility: { type: String, enum: VIS, default: 'public' },
   source: { type: String, default: '' },
   seedKey: { type: String, index: true, sparse: true },
+  importKey: { type: String, unique: true, sparse: true },
   stats: { attempts: { type: Number, default: 0 }, correct: { type: Number, default: 0 } },
 }, opts);
 TaskSchema.index({ subject: 1, n: 1, visibility: 1, difficulty: 1 });
@@ -82,6 +88,8 @@ const AttemptItemSchema = new Schema({
   n: Number,
   answer: { type: String, default: '' },
   state: { type: Schema.Types.Mixed, default: {} },
+  checkedAt: Date,
+  secondsSpent: { type: Number, min: 0 },
   checked: { type: Boolean, default: false },
   correct: { type: Boolean, default: false },
   pending: { type: Boolean, default: false },
@@ -100,6 +108,7 @@ const AttemptSchema = new Schema({
   assignment: ref('Assignment'),
   kind: { type: String, enum: ['exam', 'training', 'mistakes'], default: 'exam' },
   title: String,
+  mode: { type: String, enum: ['diagnostic', 'mini', 'speed', 'exam-practice'] },
   items: [AttemptItemSchema],
   events: [{ type: { type: String }, task: ref('Task'), n: Number, data: Schema.Types.Mixed, at: { type: Date, default: Date.now } }],
   status: { type: String, enum: ['active', 'finished'], default: 'active', index: true },
@@ -147,6 +156,10 @@ const MistakeSchema = new Schema({
   streak: { type: Number, default: 0 },
   resolved: { type: Boolean, default: false },
   lastAnswer: String,
+  reason: { type: String, enum: mistakeReasons },
+  lastWrongAt: Date,
+  reviewStage: { type: Number, min: 0, max: 5 },
+  nextReviewAt: Date,
 }, opts);
 MistakeSchema.index({ user: 1, task: 1 }, { unique: true });
 
@@ -170,7 +183,9 @@ const ReportSchema = new Schema({
   user: ref('User'),
   recipient: ref('User'),
   message: { type: String, required: true, maxlength: 3000 },
-  status: { type: String, enum: ['open', 'resolved', 'rejected'], default: 'open' },
+  status: { type: String, enum: ['open', 'working', 'resolved', 'rejected'], default: 'open' },
+  reason: String,
+  updates: [{ by: ref('User'), status: String, at: Date }],
   reply: String,
 }, opts);
 
@@ -251,3 +266,22 @@ const PracticeStatSchema = new Schema({
 PracticeStatSchema.index({ user: 1, n: 1 }, { unique: true });
 export const PracticeStat = model('PracticeStat', PracticeStatSchema);
 export const isId = (v) => Types.ObjectId.isValid(String(v || ''));
+
+const ActivityLogSchema = new Schema({
+  actor: ref('User'),
+  action: { type: String, required: true },
+  details: Schema.Types.Mixed,
+}, { timestamps: true });
+ActivityLogSchema.index({ createdAt: -1 });
+export const ActivityLog = model('ActivityLog', ActivityLogSchema);
+
+const StudyEventSchema = new Schema({
+  visitor: { type: String, required: true },
+  event: { type: String, required: true },
+  cohort: String,
+  day: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now, expires: 90 * 86400 },
+});
+StudyEventSchema.index({ visitor: 1, event: 1, day: 1, cohort: 1 }, { unique: true });
+StudyEventSchema.index({ day: 1, event: 1 });
+export const StudyEvent = model('StudyEvent', StudyEventSchema);

@@ -143,9 +143,27 @@ export function toast(text, kind = 'info') {
 // ---------- modal ----------
 export function modal({ title, body, actions = [], wide = false, onClose } = {}) {
   const prev = document.activeElement;
-  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); onClose?.(); prev?.focus?.(); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  const card = h('div', { class: 'modal' + (wide ? ' modal-wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || 'Окно' },
+  const close = () => {
+    if (!wrap.isConnected) return;
+    wrap.remove();
+    document.removeEventListener('keydown', onKey);
+    onClose?.();
+    if (prev?.isConnected) prev.focus();
+  };
+  const onKey = (event) => {
+    if ([...document.querySelectorAll('.modal-wrap')].at(-1) !== wrap) return;
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (event.key !== 'Tab') return;
+    const elements = [...card.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+      .filter((element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+    if (!elements.length) { event.preventDefault(); card.focus(); return; }
+    const first = elements[0], last = elements.at(-1), active = document.activeElement;
+    if (!elements.includes(active) || (event.shiftKey ? active === first : active === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  };
+  const card = h('div', { class: 'modal' + (wide ? ' modal-wide' : ''), role: 'dialog', tabindex: '-1', 'aria-modal': 'true', 'aria-label': title || 'Окно' },
     h('div.modal-head', h('h2.modal-title', title || ''), h('button.icon-btn', { onclick: close, 'aria-label': 'Закрыть' }, icon('x'))),
     h('div.modal-body', body),
     actions.length ? h('div.modal-actions', actions.map((a) => h('button', { class: 'btn ' + (a.primary ? 'btn-primary' : a.danger ? 'btn-danger' : 'btn-ghost'), onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await a.onClick?.(); if (r !== false) close(); }) }, a.label))) : null,
@@ -166,10 +184,10 @@ export function confirmDialog(text, { title = 'Подтверждение', ok =
     });
   });
 }
-export function promptDialog({ title, label, value = '', multiline = false, ok = 'Сохранить', placeholder = '' }) {
+export function promptDialog({ title, label, value = '', multiline = false, ok = 'Сохранить', placeholder = '', type = 'text' }) {
   return new Promise((resolve) => {
     let done = false;
-    const input = multiline ? h('textarea.input', { rows: 5, placeholder }, value) : h('input.input', { value, placeholder });
+    const input = multiline ? h('textarea.input', { rows: 5, placeholder }, value) : h('input.input', { type, value, placeholder, autocomplete: type === 'password' ? 'current-password' : undefined });
     modal({
       title, body: h('label.field', h('span.label', label || ''), input),
       actions: [{ label: 'Отмена', onClick: () => { done = true; resolve(null); } }, { label: ok, primary: true, onClick: () => { done = true; resolve(input.value); } }],

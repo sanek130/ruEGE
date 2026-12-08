@@ -6,7 +6,7 @@ import { buildResults } from '../lib/results.js';
 import { wrap, fail, clampStr, makeCode } from '../lib/util.js';
 import { getSubject } from '../../shared/subjects/index.js';
 import {
-  catalogVariants, catalogVariant, findVariantAny, getTasksByIds, variantTaskRefs,
+  catalogVariants, catalogVariantSeeds, catalogVariant, findVariantAny, getTasksByIds, variantTaskRefs,
   sampleTasksCombined, attachVariantStats, isCatalogVariant,
 } from '../lib/catalog.js';
 
@@ -48,7 +48,7 @@ function filterCatalogVariants(req) {
 }
 
 r.get('/', wrap(async (req, res) => {
-  const q = { subject: req.query.subject || 'russian', visibility: 'public' };
+  const q = { subject: req.query.subject || 'russian', visibility: 'public', seedKey: { $nin: catalogVariantSeeds } };
   if (req.query.kind) q.kind = req.query.kind;
   if (req.query.n) q.n = Number(req.query.n);
   if (req.query.official === '1') q.official = true;

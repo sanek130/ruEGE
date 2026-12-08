@@ -1,3 +1,4 @@
+import { reportReasons, reportStatuses } from '/shared/reports.js';
 import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, DIFF, fmtDateTime, pluralN, toast, isTeacher, copyText, confirmDialog, requireLogin, taskMeta, subject, select, promptDialog, pageLoading, animateIn } from '../core.js';
 import { stripBody } from '/shared/dsl.js';
 
@@ -82,13 +83,21 @@ async function theoryTab() {
 
 export async function reportsTab(all = false) {
   const { items } = await api('/reports' + (all ? '?all=1' : ''));
-  const st = { open: ['новое', 'warn'], resolved: ['исправлено', 'ok'], rejected: ['отклонено', ''] };
+  const st = { open: ['новое', 'warn'], working: ['в работе', 'warn'], resolved: ['исправлено', 'ok'], rejected: ['отклонено', ''] };
   if (!items.length) return empty('Сообщений нет', 'Сюда приходят сообщения учеников об ошибках в ваших заданиях.');
   return h('div.stack', items.map((r) => h('div.card.card-sm',
     h('div.row-between', h('div.row', tag(...st[r.status]), r.task ? h('a', { href: '/teacher/tasks/' + (r.task._id || r.task) }, `Задание ${r.task.n || ''}`) : r.theory ? h('a', { href: '/theory/' + r.theory }, 'Теория') : 'Общее'), h('span.muted.small', `${r.user?.name || r.user?.email || 'Гость'} · ${fmtDateTime(r.createdAt)}`)),
+    r.reason ? h('p.small.muted', reportReasons[r.reason]) : null,
     h('p.mt', r.message),
+    r.updates?.length ? h('details', h('summary', 'История статусов'),
+      h('ul', r.updates.map((update) => h('li', fmtDateTime(update.at) + ' · ' + (reportStatuses[update.status] || update.status))))) : null,
     r.reply ? h('p.small.muted', 'Ответ: ' + r.reply) : null,
     h('div.row',
+      r.status === 'open' ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async (event) => {
+        const card = event.currentTarget.closest('.card');
+        await api('/reports/' + r._id, { method: 'PATCH', body: { status: 'working' } });
+        card.replaceWith(h('div.card.card-sm', 'Взято в работу'));
+      } }, 'В работу') : null,
       h('button.btn.btn-ok.btn-sm', { type: 'button', onclick: async (e) => { await api('/reports/' + r._id, { method: 'PATCH', body: { status: 'resolved' } }); e.target.closest('.card').replaceWith(h('div.card.card-sm.muted', 'Отмечено как исправленное')); } }, 'Исправлено'),
       h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { const reply = await promptDialog({ title: 'Ответ', label: 'Комментарий', multiline: true, value: r.reply || '' }); if (reply != null) { await api('/reports/' + r._id, { method: 'PATCH', body: { reply } }); toast('Сохранено', 'ok'); } } }, 'Ответить'),
       h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async (e) => { await api('/reports/' + r._id, { method: 'PATCH', body: { status: 'rejected' } }); e.target.closest('.card').remove(); } }, 'Отклонить')),

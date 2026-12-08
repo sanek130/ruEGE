@@ -828,3 +828,12 @@ html.user-focus-mode .workspace-subject { display: none; }
   .comfort-row { align-items: flex-start; gap: 14px; }
   .comfort-row .input { min-width: 120px; }
 }
+
+.quick-note-print { display: none; }
+@media print {
+  body:has(.quick-note-print) > :not(.quick-note-print) { display: none !important; }
+  .quick-note-print { display: block; color: black; background: white; }
+}
+
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+.admin-task-body { white-space: pre-wrap; overflow-wrap: anywhere; }

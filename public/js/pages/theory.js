@@ -23,9 +23,13 @@ export async function index() {
     );
   };
   draw();
-  return h('div',
+  return h('div.study-flow',
     pageHead('Теория', 'Короткие конспекты и примеры по всем 27 заданиям.',
       isTeacher() ? h('a.btn.btn-primary', { href: '/theory/new' }, icon('plus', 16), 'Своя статья') : null),
+    h('div.row.mb',
+      h('a.btn.btn-primary', { href: '/quick-notes' }, 'Повторить за 5 минут'),
+      h('a.btn.btn-ghost', { href: '/theory-test' }, 'Проверь теорию'),
+      h('a.btn.btn-ghost', { href: '/grades' }, 'Калькулятор оценок')),
     h('input.input.mb', { type: 'search', placeholder: 'Поиск: «спряжение», «Н и НН», «15»…', style: { maxWidth: '420px' }, oninput: (e) => { q = e.target.value.toLowerCase().trim(); draw(); } }),
     list,
   );

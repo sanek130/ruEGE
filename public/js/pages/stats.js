@@ -1,4 +1,8 @@
-import { h, icon, api, store, setUser, navigate, pageHead, empty, tag, fmtDate, fmtDateTime, pluralN, toast, subject, taskMeta, requireLogin, confirmDialog, md, countUp } from '../core.js';
+import { h, icon, api, store, setUser, navigate, pageHead, empty, tag, fmtDate, fmtDateTime, pluralN, toast, subject, taskMeta, requireLogin, confirmDialog, md, countUp, btnLoading } from '../core.js';
+import { mistakeReasons } from '/shared/mistake-reasons.js';
+import { reminder } from './study-notifications.js';
+import { preparation } from './preparation.js';
+import { startStudy } from './bank.js';
 import { logout } from '../app.js';
 
 function kpi(label, value, sub) {
@@ -71,9 +75,27 @@ function statsView(st, { self }) {
 }
 
 export async function me() {
-  if (!requireLogin()) return h('div');
-  const st = await api('/stats/me');
+  if (!store.user) {
+    const { items } = await api('/attempts/mine?limit=8');
+    const active = items.find((item) => item.status === 'active');
+    return h('div.study-flow.stack', pageHead('Личный кабинет', 'Занимайтесь сразу и сохраняйте статистику после входа'),
+      h('section.card.stack', h('h2', 'Что сделать сегодня'),
+        h('div.row',
+          h('a.btn.btn-primary', { href: active ? '/solve/' + active._id : '/trainer' }, active ? 'Продолжить тренировку' : 'Начать тренировку'),
+          h('a.btn.btn-ghost', { href: '/quick-notes' }, 'Повторить правило'),
+          h('a.btn.btn-ghost', { href: '/essay' }, 'Написать сочинение'))),
+      h('div.notice', h('a.link-btn', { href: '/login?next=/me' }, 'Войти и перенести гостевые попытки')));
+  }
+  const [st, guest] = await Promise.all([api('/stats/me'), api('/attempts/guest-progress')]);
   const u = store.user;
+  const active = st.history.find((item) => item.status === 'active');
+  const weak = st.byN.filter((row) => row.solved > 0 && row.percent < 80).sort((a, b) => a.percent - b.percent)[0];
+  const actions = [
+    [active ? 'Продолжить тренировку' : 'Решить тренировку', active ? '/solve/' + active._id : weak ? '/trainer?n=' + weak.n : '/trainer'],
+    st.totals.openMistakes ? ['Повторить ошибки', '/mistakes'] : ['Пройти короткую подборку', '/trainer'],
+    ['Повторить теорию', '/quick-notes'],
+    ['Написать сочинение', '/essay'],
+  ];
   const name = h('input.input', { value: u.name || '', placeholder: 'ФИО' });
   const oldP = h('input.input', { type: 'password', placeholder: 'Текущий пароль', autocomplete: 'current-password' });
   const newP = h('input.input', { type: 'password', placeholder: 'Новый пароль', autocomplete: 'new-password' });
@@ -86,12 +108,39 @@ export async function me() {
     h('details', h('summary.small', { style: { cursor: 'pointer' } }, 'Сменить пароль'), h('div.stack.mt', oldP, newP, h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { await api('/auth/me', { method: 'PATCH', body: { password: oldP.value, newPassword: newP.value } }); oldP.value = newP.value = ''; toast('Пароль изменён', 'ok'); } }, 'Сменить пароль'))),
     h('button.btn.btn-danger.btn-sm', { type: 'button', onclick: logout }, icon('logout', 14), 'Выйти'),
   );
-  return h('div',
-    pageHead(u.name || u.email, `${roleNames[u.role]} · ${u.email} · с нами с ${fmtDate(u.createdAt)}`,
+  return h('div.study-flow',
+    pageHead(u.name ? 'Привет, ' + u.name : 'Личный кабинет', `${roleNames[u.role]} · ${u.email} · с нами с ${fmtDate(u.createdAt)}`,
       h('div.row', h('a.btn.btn-ghost', { href: '/bank?status=saved' }, icon('bookmark', 16), 'Отложенные'),
         h('a.btn.btn-ghost', { href: '/bank?status=wrong' }, icon('repeat', 16), 'Задания с ошибками'))),
-    statsView(st, { self: true }),
-    h('div.section.grid.grid-2', settings),
+    guest.count ? h('section.card.stack.mb', h('h2', 'Гостевые попытки'),
+      h('p', `На этом устройстве найдено попыток: ${guest.count}.`),
+      h('div.row', h('button.btn.btn-primary', { type: 'button', onclick: (event) => btnLoading(event.currentTarget, async () => {
+        const { moved } = await api('/attempts/guest-progress', { method: 'POST' });
+        toast(`Перенесено попыток: ${moved}`, 'ok');
+        navigate('/me', { replace: true });
+      }) }, 'Перенести в аккаунт'))) : null,
+    reminder(st),
+    h('section.card.stack', h('h2', 'Что сделать сегодня'),
+      h('div.row', actions.map(([label, href], index) => h('a', { class: 'btn ' + (index ? 'btn-ghost' : 'btn-primary'), href }, label))),
+      h('div.row',
+        h('a.link-btn', { href: '/skills' }, 'Карта навыков'),
+        h('a.link-btn', { href: '/diagnostic' }, 'Диагностика'),
+        h('a.link-btn', { href: '/study-plan' }, 'Персональный план'),
+        h('a.link-btn', { href: '/forecast' }, 'Прогноз'),
+        h('a.link-btn', { href: '#student-progress' }, 'Мой прогресс'),
+        h('a.link-btn', { href: '#student-settings' }, 'Настройки'),
+        h('a.link-btn', { href: '/bookmarks' }, 'Закладки'),
+        h('a.link-btn', { href: '/history' }, 'История тренировок'),
+        h('a.link-btn', { href: '/topic-stats' }, 'Статистика по темам'),
+        h('a.link-btn', { href: '/notifications' }, 'Уведомления'),
+        h('a.link-btn', { href: '/invite' }, 'Пригласить друга'),
+        h('a.link-btn', { href: '/achievements' }, 'Достижения'),
+        h('a.link-btn', { href: '/data-export' }, 'Мои данные'),
+        h('a.link-btn', { href: '/my-reports' }, 'Мои жалобы'),
+        h('a.link-btn', { href: '/exam-prep' }, 'Перед экзаменом'))),
+    preparation(st, u._id),
+    h('div', { id: 'student-progress' }, statsView(st, { self: true })),
+    h('div.section.grid.grid-2', { id: 'student-settings' }, settings),
   );
 }
 
@@ -106,23 +155,37 @@ export async function student({ params }) {
   );
 }
 
-function mistakesList(items, { readonly = false, onRemove } = {}) {
+function mistakesList(items, { readonly = false, onUpdate } = {}) {
   return h('div.table-wrap', h('table.table',
-    h('thead', h('tr', h('th.num', '№'), h('th', 'Задание'), h('th', 'Последний ответ'), h('th', 'Верный'), h('th.num', 'Ошибок'), h('th.num', 'Прогресс'), readonly ? null : h('th'))),
+    h('thead', h('tr', h('th.num', '№'), h('th', 'Задание'), h('th', 'Последний ответ'), h('th', 'Верный'), h('th.num', 'Ошибок'), h('th.num', 'Прогресс'), readonly ? null : h('th', 'Причина и действия'))),
     h('tbody', items.map((m) => h('tr',
       h('td.num', h('b', m.n)),
-      h('td', { style: { whiteSpace: 'normal', minWidth: '240px' } }, (m.task.instruction || '').slice(0, 110) + ((m.task.instruction || '').length > 110 ? '…' : '')),
+      h('td', { style: { whiteSpace: 'normal', minWidth: '240px' } }, h('details', h('summary', (m.task.instruction || '').slice(0, 110) || taskMeta(m.n)?.title),
+        h('p', m.task.instruction),
+        m.task.explanation ? h('div.prose', { html: md(m.task.explanation) }) : null,
+        h('a.link-btn', { href: '/theory/zadanie-' + m.n }, 'Правило по теме'),
+        m.nextReviewAt && !m.resolved ? h('p.small.muted', 'Следующее повторение: ' + fmtDateTime(m.nextReviewAt)) : null,
+        m.lastWrongAt ? h('p.small.muted', 'Последняя ошибка: ' + fmtDateTime(m.lastWrongAt)) : null)),
       h('td', h('span.cell.cell-bad', { style: { padding: '0 8px' } }, m.lastAnswer || 'пусто')),
       h('td', h('span.cell.cell-ok', { style: { padding: '0 8px' } }, String(m.task.answer || '').split('|')[0] || '—')),
       h('td.num', m.wrongCount),
-      h('td.num', m.resolved ? tag('разобрано', 'ok') : tag(`${m.streak}/2 верно`, m.streak ? 'warn' : '')),
-      readonly ? null : h('td', h('button.icon-btn', { type: 'button', 'aria-label': 'Убрать из списка', title: 'Убрать из списка', onclick: () => onRemove?.(m) }, icon('trash', 16))),
+      h('td.num', m.resolved ? tag('Закрыта', 'ok') : tag(m.streak || m.wrongCount > 1 ? 'На повторении' : 'Новая', m.streak ? 'warn' : '')),
+      readonly ? null : h('td', h('div.stack',
+        h('select.input', { 'aria-label': 'Причина ошибки', onchange: (event) => onUpdate(m, { reason: event.target.value || null }) },
+          h('option', { value: '' }, 'Выбрать причину'),
+          mistakeReasons.map((value) => h('option', { value, selected: m.reason === value }, value))),
+        h('div.row',
+          !m.resolved ? h('button.link-btn', { type: 'button', onclick: () => onUpdate(m, { resolved: true }) }, 'Понятно') : null,
+          h('button.link-btn', { type: 'button', onclick: () => startStudy({ similar: m.task._id }) }, 'Похожее')))),
     )))));
 }
 
-export async function mistakes() {
+export async function mistakes({ query = {} } = {}) {
   if (!requireLogin('Работа над ошибками доступна после входа')) return h('div');
-  let status = 'open';
+  let status = query.status === 'due' ? 'due' : 'open';
+  const cause = h('select.input', null, h('option', { value: '' }, 'Все причины'),
+    mistakeReasons.map((value) => h('option', { value }, value)));
+  cause.addEventListener('change', () => load());
   const box = h('div');
   const head = h('div');
   async function load() {
@@ -131,18 +194,22 @@ export async function mistakes() {
     for (const m of items) if (!m.resolved) byN[m.n] = (byN[m.n] || 0) + 1;
     head.replaceChildren(
       Object.keys(byN).length ? h('div.card.mb',
-        h('div.row-between', h('div', h('b', 'Разобрать ошибки'), h('div.muted.small', 'Задание уходит из списка после двух верных решений подряд.')),
+        h('div.row-between', h('div', h('b', 'Разобрать ошибки'), h('div.muted.small', 'Повторяйте задания через 1, 3, 7, 14 и 30 дней. Новая ошибка возвращает карточку к началу цикла.')),
           h('button.btn.btn-primary', { type: 'button', onclick: () => startM() }, icon('repeat', 16), 'Решать все')),
-        h('div.chips.mt', Object.entries(byN).sort((a, b) => a[0] - b[0]).map(([n, c]) => h('button.chip', { type: 'button', title: taskMeta(n)?.title, onclick: () => startM(Number(n)) }, `№${n}`, h('span.tag.tag-bad', c))))) : null,
+        h('div.chips.mt', Object.entries(byN).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, c]) => h('button.chip', { type: 'button', title: taskMeta(n)?.title, onclick: () => startM(Number(n)) }, `№${n}`, h('span.tag.tag-bad', c))))) : null,
     );
-    box.replaceChildren(items.length ? mistakesList(items, { onRemove: async (m) => { await api('/stats/mistakes/' + m._id, { method: 'DELETE' }); load(); } }) :
+    const filtered = cause.value ? items.filter((m) => m.reason === cause.value) : items;
+    box.replaceChildren(filtered.length ? mistakesList(filtered, { onUpdate: async (m, change) => {
+      await api('/stats/mistakes/' + m._id, { method: 'PATCH', body: change });
+      await load();
+    } }) :
       empty(status === 'open' ? 'Ошибок нет' : 'Список пуст', status === 'open' ? 'Ошибки из тренировок и вариантов появятся здесь автоматически.' : '', h('a.btn.btn-primary', { href: '/train' }, 'К тренировкам')));
   }
   async function startM(n) {
-    const r = await api('/attempts', { method: 'POST', body: { mistakes: { n } } });
+    const r = await api('/attempts', { method: 'POST', body: { mistakes: { n, due: status === 'due' } } });
     navigate('/solve/' + r.attempt._id);
   }
-  const seg = h('div.seg', [['open', 'На разбор'], ['resolved', 'Разобранные'], ['', 'Все']].map(([k, l]) => h('button', { type: 'button', class: status === k ? 'on' : '', onclick: (e) => { status = k; seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.target)); load(); } }, l)));
+  const seg = h('div.seg', [['open', 'На разбор'], ['due', 'Пора повторить'], ['new', 'Новые'], ['repeat', 'Повторные'], ['resolved', 'Разобранные'], ['', 'Все']].map(([k, l]) => h('button', { type: 'button', class: status === k ? 'on' : '', onclick: (e) => { status = k; seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.target)); load(); } }, l)));
   await load();
-  return h('div', pageHead('Работа над ошибками', 'Все задания, где вы ошиблись, собраны по номерам.', seg), head, box);
+  return h('div', pageHead('Работа над ошибками', 'Все задания, где вы ошиблись, собраны по номерам.', seg), head, h('label.field.mb', h('span.label', 'Причина'), cause), box);
 }

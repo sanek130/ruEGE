@@ -1,25 +1,9 @@
 import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isTeacher, isAdmin, clear, toast, modal, subject } from './core.js';
 import { avatar } from './avatar.js';
-import * as subjects from './pages/subjects.js';
-import * as home from './pages/home.js';
-import * as auth from './pages/auth.js';
-import * as bank from './pages/bank.js';
-import * as train from './pages/train.js';
-import * as variants from './pages/variants.js';
-import * as solve from './pages/solve.js';
-import * as theory from './pages/theory.js';
-import * as drill from './pages/drill.js';
-import * as practice from './pages/practice.js';
-import * as stats from './pages/stats.js';
-import * as classes from './pages/classes.js';
-import * as teacher from './pages/teacher.js';
-import * as editor from './pages/editor.js';
-import * as info from './pages/info.js';
-import * as admin from './pages/admin.js';
 
 const NAV = [
   { href: '/', icon: 'home', label: 'Обзор', exact: true },
-  { href: '/train', icon: 'target', label: 'Тренировка' },
+  { href: '/trainer', icon: 'target', label: 'Тренажёр' },
   { href: '/bank', icon: 'grid', label: 'Банк заданий' },
   { href: '/variants', icon: 'file', label: 'Варианты' },
   { href: '/theory', icon: 'book', label: 'Конспекты' },
@@ -71,7 +55,10 @@ function searchTopics() {
       }
     }, 200);
   }
-  const body = h('div.stack', field, output, bank);
+  const body = h('div.stack', field, h('button.btn.btn-primary', { type: 'button', onclick: () => {
+    dialog.close();
+    navigate('/search?' + new URLSearchParams({ q: field.value }));
+  } }, 'Искать по всему сайту'), output, bank);
   body.addEventListener('keydown', (event) => {
     const buttons = [...body.querySelectorAll('button:not(:disabled)')];
     if (!buttons.length) return;
@@ -149,7 +136,7 @@ function renderChrome() {
   const light = document.documentElement.dataset.theme === 'light';
   clear(topbar).append(
     h('button.ege-mobile-menu', { type: 'button', 'aria-label': menuOpen ? 'Закрыть меню' : 'Открыть меню', 'aria-expanded': String(menuOpen), onclick: toggleMenu }, icon(menuOpen ? 'x' : 'menu', 19)),
-    h('a.workspace-brand', { href: '/', 'aria-label': 'ruEGE — на главную' }, h('span', 'Р'), h('strong', 'ruEGE')),
+    h('a.workspace-brand', { href: '/' }, h('span', { 'aria-hidden': 'true' }, 'Р'), h('strong', 'ruEGE')),
     h('a.workspace-subject', { href: '/subjects' }, 'Предметы', icon('chevronD', 14)),
     h('div.ege-top-spacer'),
     h('button.workspace-search', { type: 'button', onclick: searchTopics, 'aria-label': 'Найти тему' }, icon('search', 16), h('span', 'Найти тему'), h('kbd', 'Ctrl K')),
@@ -181,13 +168,16 @@ export async function logout() {
   navigate('/');
 }
 
+const lazy = (load, name) => async (context) => (await load())[name](context);
+
 async function boot() {
   applyComfort();
   const app = document.getElementById('app');
   topbar = h('header.ege-topbar');
   rail = h('aside.ege-sidebar', { 'aria-label': 'Навигация' });
   const outlet = h('main#outlet.outlet.ege-main', { tabindex: '-1' });
-  app.append(topbar, h('div.ege-body', rail, outlet));
+  document.querySelector('.skip-link')?.addEventListener('click', () => outlet.focus());
+  app.replaceChildren(topbar, h('div.ege-body', rail, outlet));
 
   try {
     const [meta, me] = await Promise.all([api('/meta'), api('/auth/me', { silent: true }).catch(() => ({ user: null }))]);
@@ -201,43 +191,63 @@ async function boot() {
   store.listeners.add(renderChrome);
   document.addEventListener('routechange', renderChrome);
 
-  route("/", home.page);
-  route('/subjects', subjects.page);
-  route('/login', auth.login);
-  route('/register', auth.register);
-  route('/train', train.index);
-  route('/bank', bank.page);
-  route('/train/:n', train.byNumber);
-  route('/variants', variants.catalog);
-  route('/v/:code', variants.landing);
-  route('/solve/:id', solve.page);
-  route('/results/variant/:id', variants.results);
-  route('/results/assignment/:id', classes.assignmentResults);
-  route('/theory', theory.index);
-  route('/theory/new', theory.edit);
-  route('/theory/:slug/edit', theory.edit);
-  route('/theory/:slug', theory.article);
-  route('/drill/:cat', drill.index);
-  route('/drill', drill.index);
-  route('/practice/:n', practice.index);
-  route('/practice', practice.index);
-  route('/mistakes', stats.mistakes);
-  route('/me', stats.me);
-  route('/students/:id', stats.student);
-  route('/classes', classes.list);
-  route('/classes/:id', classes.detail);
-  route('/join/:code', classes.join);
-  route('/teacher', teacher.cabinet);
-  route('/teacher/tasks/new', editor.task);
-  route('/teacher/tasks/:id', editor.task);
-  route('/teacher/variants/new', editor.variant);
-  route('/teacher/variants/:id', editor.variant);
-  route('/news', info.news);
-  route('/news/:id', info.newsItem);
-  route('/support', info.support);
-  route('/donate', info.donate);
-  route('/projects', info.projects);
-  route('/admin', admin.page);
+  route("/", lazy(() => import('./pages/home.js'), 'page'));
+  route('/subjects', lazy(() => import('./pages/subjects.js'), 'page'));
+  route('/login', lazy(() => import('./pages/auth.js'), 'login'));
+  route('/register', lazy(() => import('./pages/auth.js'), 'register'));
+  route('/trainer', lazy(() => import('./pages/trainer.js'), 'page'));
+  route('/grades', lazy(() => import('./pages/grades.js'), 'page'));
+  route('/essay', lazy(() => import('./pages/essay-workspace.js'), 'page'));
+  route('/exam-prep', lazy(() => import('./pages/exam-prep.js'), 'page'));
+  route('/skills', lazy(() => import('./pages/study-insights.js'), 'skills'));
+  route('/onboarding', lazy(() => import('./pages/onboarding.js'), 'page'));
+  route('/diagnostic', lazy(() => import('./pages/study-insights.js'), 'diagnostic'));
+  route('/study-plan', lazy(() => import('./pages/study-insights.js'), 'studyPlan'));
+  route('/forecast', lazy(() => import('./pages/study-insights.js'), 'forecast'));
+  route('/bookmarks', lazy(() => import('./pages/bookmarks.js'), 'page'));
+  route('/search', lazy(() => import('./pages/site-search.js'), 'page'));
+  route('/history', lazy(() => import('./pages/study-history.js'), 'page'));
+  route('/topic-stats', lazy(() => import('./pages/topic-stats.js'), 'page'));
+  route('/notifications', lazy(() => import('./pages/study-notifications.js'), 'page'));
+  route('/invite', lazy(() => import('./pages/account-tools.js'), 'invites'));
+  route('/achievements', lazy(() => import('./pages/account-tools.js'), 'achievements'));
+  route('/data-export', lazy(() => import('./pages/account-tools.js'), 'dataExport'));
+  route('/my-reports', lazy(() => import('./pages/account-tools.js'), 'reports'));
+  route('/theory-test', lazy(() => import('./pages/quick-theory.js'), 'tests'));
+  route('/quick-notes', lazy(() => import('./pages/quick-theory.js'), 'notes'));
+  route('/train', lazy(() => import('./pages/train.js'), 'index'));
+  route('/bank', lazy(() => import('./pages/bank.js'), 'page'));
+  route('/train/:n', lazy(() => import('./pages/train.js'), 'byNumber'));
+  route('/variants', lazy(() => import('./pages/variants.js'), 'catalog'));
+  route('/v/:code', lazy(() => import('./pages/variants.js'), 'landing'));
+  route('/solve/:id', lazy(() => import('./pages/solve.js'), 'page'));
+  route('/results/variant/:id', lazy(() => import('./pages/variants.js'), 'results'));
+  route('/results/assignment/:id', lazy(() => import('./pages/classes.js'), 'assignmentResults'));
+  route('/theory', lazy(() => import('./pages/theory.js'), 'index'));
+  route('/theory/new', lazy(() => import('./pages/theory.js'), 'edit'));
+  route('/theory/:slug/edit', lazy(() => import('./pages/theory.js'), 'edit'));
+  route('/theory/:slug', lazy(() => import('./pages/theory.js'), 'article'));
+  route('/drill/:cat', lazy(() => import('./pages/drill.js'), 'index'));
+  route('/drill', lazy(() => import('./pages/drill.js'), 'index'));
+  route('/practice/:n', lazy(() => import('./pages/practice.js'), 'index'));
+  route('/practice', lazy(() => import('./pages/practice.js'), 'index'));
+  route('/mistakes', lazy(() => import('./pages/stats.js'), 'mistakes'));
+  route('/me', lazy(() => import('./pages/stats.js'), 'me'));
+  route('/students/:id', lazy(() => import('./pages/stats.js'), 'student'));
+  route('/classes', lazy(() => import('./pages/classes.js'), 'list'));
+  route('/classes/:id', lazy(() => import('./pages/classes.js'), 'detail'));
+  route('/join/:code', lazy(() => import('./pages/classes.js'), 'join'));
+  route('/teacher', lazy(() => import('./pages/teacher.js'), 'cabinet'));
+  route('/teacher/tasks/new', lazy(() => import('./pages/editor.js'), 'task'));
+  route('/teacher/tasks/:id', lazy(() => import('./pages/editor.js'), 'task'));
+  route('/teacher/variants/new', lazy(() => import('./pages/editor.js'), 'variant'));
+  route('/teacher/variants/:id', lazy(() => import('./pages/editor.js'), 'variant'));
+  route('/news', lazy(() => import('./pages/info.js'), 'news'));
+  route('/news/:id', lazy(() => import('./pages/info.js'), 'newsItem'));
+  route('/support', lazy(() => import('./pages/info.js'), 'support'));
+  route('/donate', lazy(() => import('./pages/info.js'), 'donate'));
+  route('/projects', lazy(() => import('./pages/info.js'), 'projects'));
+  route('/admin', lazy(() => import('./pages/admin.js'), 'page'));
   setNotFound(() => h('div.empty', h('h2', 'Такой страницы нет'), h('p.muted', 'Возможно, ссылка устарела.'), h('a.btn.btn-primary', { href: '/' }, 'На главную')));
 
   document.addEventListener('keydown', (e) => {

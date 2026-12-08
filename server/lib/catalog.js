@@ -72,6 +72,7 @@ const taskRecords = allTasks.map((t, i) => {
   return o;
 });
 export const catalogTasks = taskRecords.filter((task) => !task.archived);
+export const catalogTaskSeeds = [...taskBySeed.keys()];
 const taskById = new Map(taskRecords.map((t) => [String(t._id), t]));
 const taskKeyForVariant = (key) => (taskBySeed.has(key) ? key : null);
 
@@ -85,6 +86,7 @@ const variantRecords = allVariants.map((v, i) => ({
   seedKey: v.seedKey, archived: Boolean(v.archived), attemptsCount: 0, createdAt: at(i), updatedAt: at(i),
 }));
 export const catalogVariants = variantRecords.filter((variant) => !variant.archived);
+export const catalogVariantSeeds = variantRecords.map((variant) => variant.seedKey);
 const variantById = new Map(variantRecords.map((v) => [String(v._id), v]));
 const variantByCode = new Map(variantRecords.map((v) => [v.code, v]));
 
@@ -264,7 +266,7 @@ export async function sampleTasksCombined(filter, count) {
   if (cat.length >= count) return cat.slice(0, count);
   const need = count - cat.length;
   const rows = await Task.aggregate([
-    { $match: filter }, { $sample: { size: need } }, { $project: { _id: 1, n: 1 } },
+    { $match: { ...filter, seedKey: { $nin: catalogTaskSeeds } } }, { $sample: { size: need } }, { $project: { _id: 1, n: 1 } },
   ]);
   return [...cat, ...rows].slice(0, count);
 }

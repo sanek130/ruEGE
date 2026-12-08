@@ -1566,3 +1566,23 @@
 }
 
 .ege-avatar .ico { display: block; }
+
+.solve-task-card > summary {
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.ege-exercise-panel:fullscreen {
+  overflow: auto;
+  background: var(--surface, Canvas);
+  padding: clamp(12px, 3vw, 40px);
+}
+.solve-answer-summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+.solve-answer-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

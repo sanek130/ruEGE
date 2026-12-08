@@ -69,7 +69,7 @@ Node.js 18+ (Express), MongoDB (Mongoose), фронтенд — без сбор�
 ## Запуск локально
 
 ```bash
-npm install
+npm ci
 npm run dev          # встроенная MongoDB в памяти + демо-данные
 # открыть http://localhost:3000
 ```
@@ -83,18 +83,20 @@ npm run dev          # встроенная MongoDB в памяти + демо-�
 
 ## Деплой: MongoDB Atlas + Render
 
-1. **Atlas.** Создайте бесплатный кластер M0 → Database Access: пользователь с паролем → Network Access: `0.0.0.0/0` (у Render нет постоянного IP) → Connect → Drivers: скопируйте строку `mongodb+srv://user:pass@cluster.../ruege?retryWrites=true&w=majority`.
-2. **Render.** New → Blueprint → выберите этот репозиторий (используется `render.yaml`). Либо New → Web Service: Build `npm install`, Start `npm start`, план Free.
+1. **Atlas.** Создайте бесплатный кластер M0 → Database Access: пользователь с паролем → Network Access: разрешите исходящие адреса выбранного сервиса → Connect → Drivers: скопируйте строку `mongodb+srv://user:pass@cluster.../ruege?retryWrites=true&w=majority`.
+2. **Render.** New → Blueprint → выберите этот репозиторий (используется `render.yaml`). Либо New → Web Service: Build `npm ci`, Start `npm start`, план Free.
 3. Переменные окружения:
 
 | Переменная | Назначение |
 |---|---|
 | `MONGODB_URI` | строка подключения Atlas (обязательно) |
 | `JWT_SECRET` | секрет для сессий (Blueprint генерирует сам) |
-| `ADMIN_EMAILS` | почты через запятую — при регистрации получают роль администратора |
+| `SITE_URL` | публичный адрес сайта для canonical и sitemap. На Render по умолчанию используется адрес сервиса |
 | `SEED_ON_START` | `0` — не запускать сиды при старте (новости, настройки, демо) |
-| `SEED_DEMO` | `1` — создать демо-аккаунты и класс |
+| `SEED_DEMO` | `1` — создать демо-аккаунты и класс при локальной разработке |
 | `MEMORY_DB` | `1` — база в памяти (только для разработки) |
+
+Для первого администратора сначала создайте обычный аккаунт и подтвердите его владельца через свой канал связи. Затем оператор базы запускает `node tools/grant-admin.mjs OBJECT_ID` с переменной `MONGODB_URI`. В production необходим `JWT_SECRET` длиной от 32 байт. При смене пароля предыдущие сессии аккаунта отзываются.
 
 Бесплатный Render засыпает после 15 минут без запросов, первое открытие занимает до минуты.
 
@@ -161,3 +163,13 @@ server/   Express API, модели, сиды
 shared/   общий код клиента и сервера: предметы, парсер разметки, подсчёт баллов
 public/   SPA: core.js, engine/ (интерактивное задание и разбор), pages/
 ```
+
+## Документация
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — устройство проекта и поток решения.
+- [DATA_MODEL.md](DATA_MODEL.md) — модели и совместимость данных.
+- [API.md](API.md) — основные HTTP-маршруты.
+- [COMPONENTS.md](COMPONENTS.md) — страницы, компоненты и стили.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — разработка и добавление материалов.
+- [TESTING.md](TESTING.md) — автоматические и браузерные проверки.
+- [DEPLOYMENT.md](DEPLOYMENT.md) — окружение, релиз и откат.

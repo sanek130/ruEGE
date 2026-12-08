@@ -1,4 +1,5 @@
-import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, subject, copyText, modal, isTeacher, fmtDateTime, pluralN, select, toast, pageLoading, flipSwap, animateIn } from '../core.js';
+import { bookmarkButton } from '../bookmarks.js';
+import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, subject, copyText, modal, isTeacher, fmtDateTime, pluralN, select, toast, pageLoading, flipSwap, animateIn, btnLoading } from '../core.js';
 
 export function scoreText(my) {
   if (!my) return '';
@@ -71,9 +72,16 @@ export async function catalog({ query }) {
   );
   if (tab === 'mine') filters.style.display = 'none';
   load();
-  return h('div',
+  const short = (label, mode) => h('button.btn.btn-ghost', { type: 'button', onclick: (event) =>
+    btnLoading(event.currentTarget, async () => {
+      const { attempt } = await api('/attempts', { method: 'POST', body: { shortExam: mode } });
+      navigate('/solve/' + attempt._id);
+    }) }, label);
+  return h('div.study-flow',
     pageHead('Варианты', 'Пробные варианты в формате ЕГЭ и тренировки от ruEGE и учителей.',
       h('div.row', isTeacher() ? h('a.btn.btn-ghost', { href: '/teacher/variants/new' }, icon('plus', 16), 'Создать вариант') : null, h('button.btn.btn-primary', { type: 'button', onclick: generateDialog }, 'Сгенерировать свой'))),
+    h('div.row.mb', short('Мини-вариант · 20 минут', 'mini'), short('На скорость · 10 минут', 'speed'),
+      h('a.btn.btn-ghost', { href: '/study-plan' }, 'Работа над слабыми темами')),
     tabs,
     h('div.catalog', filters, h('div', list, pager)),
   );
@@ -104,8 +112,8 @@ export function generateDialog() {
 
 export async function landing({ params }) {
   const { variant: v } = await api('/variants/' + encodeURIComponent(params.code));
-  const start = async (restart = false) => {
-    const r = await api('/attempts', { method: 'POST', body: { variant: v._id, restart } });
+  const start = async (restart = false, variantPractice = false) => {
+    const r = await api('/attempts', { method: 'POST', body: { variant: v._id, restart, variantPractice } });
     navigate('/solve/' + r.attempt._id);
   };
   const link = location.origin + '/v/' + v.code;
@@ -115,6 +123,7 @@ export async function landing({ params }) {
     h('div.card',
       h('div.tags', tag(v.kind === 'training' ? 'Тренировка' : 'Пробный вариант', 'accent'), v.official ? tag('ruEGE', 'ok') : v.author ? tag('Автор: ' + v.author.name) : null, tag(VIS[v.visibility])),
       h('h1.page-title.mt', v.title),
+      v.visibility === 'public' ? h('div.row.mt', bookmarkButton('variant', v.title, '/v/' + v.code)) : null,
       v.description ? h('p.muted.mt', v.description) : null,
       h('div.row.mt', tag(pluralN(v.tasks.length, 'задание', 'задания', 'заданий')), v.settings?.timeLimit ? tag(`время: ${Math.floor(v.settings.timeLimit / 60)} ч ${v.settings.timeLimit % 60} мин`) : tag('без ограничения по времени'),
         v.settings?.allowHints === false ? tag('без подсказок', 'warn') : null),
@@ -123,6 +132,8 @@ export async function landing({ params }) {
       h('div.row.mt-lg',
         v.my?.active ? h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: () => start() }, icon('play', 16), 'Продолжить') :
           h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: () => start(!!v.my?.best) }, icon('play', 16), v.my?.best ? 'Решить ещё раз' : 'Начать'),
+        v.kind === 'exam' && v.visibility === 'public' ? h('button.btn.btn-ghost.btn-lg', { type: 'button', onclick: (event) =>
+          btnLoading(event.currentTarget, () => start(false, true)) }, 'Пройти как тренировку') : null,
         v.my?.best ? h('a.btn.btn-ghost.btn-lg', { href: '/solve/' + v.my.best._id }, `Мой результат: ${scoreText(v.my.best)}`) : null,
         v.settings?.showTable || v.canEdit ? h('a.btn.btn-ghost.btn-lg', { href: '/results/variant/' + v._id }, icon('chart', 16), 'Таблица') : null),
       !store.user ? h('div.notice.mt', icon('user', 16), h('span', 'Без входа результат сохранится только в этом браузере. ', h('a', { href: '/login?next=' + encodeURIComponent(location.pathname) }, 'Войдите'), ', чтобы видеть статистику.')) : null,

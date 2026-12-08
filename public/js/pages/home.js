@@ -1,11 +1,28 @@
+import { event, homeVariation } from '../telemetry.js';
 import { h, icon, api, subject } from '../core.js';
-import { topicCatalog } from './train.js';
+import { topicCatalog } from '../topic-catalog.js';
 
 const links = [
   ['/theory', 'book', 'Конспекты', 'Правила и примеры по каждому номеру'],
   ['/drill', 'bulb', 'Тренинг теории', 'Выберите верное правило'],
   ['/practice', 'edit', 'Нарешка теории', 'Короткие упражнения на применение'],
-  ['/me', 'chart', 'Мой прогресс', 'Точность по темам и история'],
+  ['/me', 'chart', 'Личный кабинет', 'План, точность по темам и история'],
+  ['/essay', 'edit', 'Конструктор сочинения', 'План, черновик и самопроверка'],
+  ['/diagnostic', 'target', 'Диагностика', 'Узнайте, с каких тем начать'],
+  ['/exam-prep', 'file', 'Перед экзаменом', 'Памятки и чек-листы'],
+];
+
+const steps = [
+  ['/diagnostic', 'Оцените свой уровень', 'Короткая диагностика подскажет, какие темы повторить первыми.'],
+  ['/study-plan', 'Соберите план', 'Выберите цель и время на подготовку. План учтёт ошибки и результаты занятий.'],
+  ['/trainer', 'Решайте и разбирайте', 'Получайте объяснения после ответа и возвращайтесь к темам, где ошибались.'],
+];
+
+const faq = [
+  ['Нужен ли аккаунт?', 'Тренажёр, конспекты и диагностика доступны сразу. В аккаунте можно видеть статистику и переносить гостевые попытки.'],
+  ['Сколько стоит подготовка?', 'Тренировки, конспекты и пробные варианты доступны бесплатно.'],
+  ['Как проверяется сочинение?', 'Конструктор помогает составить план, проверить объём и пройти чек-лист. В варианте можно выставить оценку по критериям.'],
+  ['Можно ли продолжить позже?', 'Ответы сохраняются автоматически. Незавершённую работу можно открыть с главной или из истории тренировок.'],
 ];
 
 function sample() {
@@ -25,21 +42,28 @@ function sample() {
 
 export async function page() {
   const s = subject();
-  const [{ rows }, { items }] = await Promise.all([
+  const [{ rows }, { items }, variation] = await Promise.all([
     api('/tasks/counts'),
     api('/attempts/mine?limit=8', { silent: true }).catch(() => ({ items: [] })),
+    homeVariation(),
   ]);
   const total = rows.reduce((acc, r) => acc + r.count, 0);
   const recent = items.find((a) => a.status === 'active');
+  const experiment = Boolean(variation && !recent);
+  event('home.view', experiment);
   return h('div.workspace-home',
     h('section.workspace-hero',
       h('div.workspace-intro', h('span.workspace-label', icon('book', 15), 'Подготовка к ЕГЭ'),
-        h('h1', 'Русский язык'),
-        h('p', 'Разберите правила, потренируйтесь на отдельных заданиях и проверьте себя на полном варианте.'),
-        h('div.row', h('a.btn.btn-primary', { href: recent ? '/solve/' + recent._id : '/train' }, icon('play', 16), recent ? 'Продолжить решение' : 'Начать тренировку'),
-          h('a.btn.btn-ghost', { href: '/variants' }, 'Открыть варианты')),
+        h('h1', 'Готовься к ЕГЭ по русскому без хаоса'),
+        h('p', 'Персональный план, тренировки, разборы и прогресс.'),
+        h('div.row', h('a.btn.btn-primary', { href: recent ? '/solve/' + recent._id : '/trainer', onclick: () => event('home.cta', experiment) }, icon('play', 16), recent ? 'Продолжить решение' : variation === 'b' ? 'Выбрать задания' : variation === 'a' ? 'Начать тренировку' : 'Начать бесплатно'),
+          h('a.btn.btn-ghost', { href: '/diagnostic' }, 'Пройти диагностику')),
         h('dl.workspace-counts', [['Номеров ЕГЭ', s.tasks.length], ['Заданий в банке', total.toLocaleString('ru-RU')], ['На пробник', '3 ч 30 мин']].map(([label, value]) => h('div', h('dt', label), h('dd', value))))),
       sample()),
+    h('section.home-guide.stack',
+      h('h2', 'Как устроена подготовка'),
+      h('ol.home-step-list', steps.map(([href, label, description]) => h('li.card.stack',
+        h('h3', h('a', { href }, label)), h('p.muted', description))))),
     h('div.row-between.home-subject-bar',
       h('strong', 'Предметы ЕГЭ'), h('a.link-btn', { href: '/subjects' }, 'Все предметы', icon('chevronR', 15))),
     h('div.workspace-columns',
@@ -48,5 +72,15 @@ export async function page() {
         h('nav.workspace-modes', { 'aria-label': 'Режимы подготовки' }, links.map(([href, sym, label, desc]) => h('a', { href },
           h('span.workspace-mode-icon', icon(sym, 19)), h('span', h('strong', label), h('small', desc)), icon('chevronR', 15)))),
         h('div.workspace-teacher', h('strong', 'Учителям'), h('p', 'Соберите вариант из банка и выдайте его классу.'),
-          h('a.link-btn', { href: '/teacher' }, 'Кабинет учителя', icon('chevronR', 15))))));
+          h('a.link-btn', { href: '/teacher' }, 'Кабинет учителя', icon('chevronR', 15))))),
+    h('section.home-guide.stack',
+      h('h2', 'Почему полезно разбирать ошибки'),
+      h('p', 'Разбор связывает ответ с правилом, а повторение через несколько дней помогает проверить, что правило закрепилось. Пробные варианты показывают, как распределять время между заданиями.'),
+      h('div.row', h('a.link-btn', { href: '/mistakes' }, 'Работа над ошибками'), h('a.link-btn', { href: '/variants' }, 'Пробные варианты'))),
+    h('section.home-guide.stack', h('h2', 'Частые вопросы'), faq.map(([question, answer]) => h('details.card',
+      h('summary', question), h('p.mt', answer)))),
+    h('section.card.home-next.stack',
+      h('h2', 'Начните с одной темы'),
+      h('div.row', h('a.btn.btn-primary', { href: '/trainer' }, 'Открыть тренажёр'),
+        h('a.btn.btn-ghost', { href: '/onboarding' }, 'Настроить подготовку'))));
 }

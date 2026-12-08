@@ -45,7 +45,7 @@ function presets() {
 
 export function startStudy(body, from = location.pathname + location.search) {
   return api('/attempts', { method: 'POST', body }).then(({ attempt }) => {
-    const path = /^\/(?:bank|train)(?:\?|$)/.test(from) ? '?from=' + encodeURIComponent(from) : '';
+    const path = /^\/(?:bank|train|trainer)(?:\?|$)/.test(from) ? '?from=' + encodeURIComponent(from) : '';
     navigate('/solve/' + attempt._id + path);
   });
 }

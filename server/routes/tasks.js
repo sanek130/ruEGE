@@ -6,12 +6,12 @@ import { wrap, fail, clampStr } from '../lib/util.js';
 import { previewBody } from '../../shared/dsl.js';
 import { taskMeta } from '../../shared/subjects/index.js';
 import {
-  catalogTasks, catalogPassages, catalogPassage, findTaskAny,
+  catalogTasks, catalogTaskSeeds, catalogPassages, catalogPassage, findTaskAny,
   attachPassages, attachStats, isCatalogTask,
 } from '../lib/catalog.js';
 
 import {
-  studyPool, studyProgress, progressLabels, savedTasks, saveTask, studyRule,
+  studyPool, studyProgress, progressLabels, savedTasks, saveTask, clearSavedTasks, studyRule,
 } from '../lib/study.js';
 
 import { studyFormat, studyHasAnswer, selectStudy } from '../lib/study-facets.js';
@@ -44,7 +44,7 @@ function filterCatalog(req) {
 
 // Банк заданий: каталог из репозитория + задания учителей из БД
 r.get('/', wrap(async (req, res) => {
-  const q = { subject: req.query.subject || 'russian', ...visibleFilter(req.user) };
+  const q = { subject: req.query.subject || 'russian', seedKey: { $nin: catalogTaskSeeds }, ...visibleFilter(req.user) };
   if (req.query.n) q.n = Number(req.query.n);
   if (req.query.type) q.type = String(req.query.type);
   if (req.query.difficulty) q.difficulty = Number(req.query.difficulty);
@@ -74,7 +74,7 @@ r.get('/counts', wrap(async (req, res) => {
   const add = (n, type, d, c) => { const k = `${n}|${type}|${d}`; acc[k] = (acc[k] || 0) + c; };
   for (const t of catalogTasks) if (t.subject === subject && t.visibility === 'public') add(t.n, t.type, t.difficulty || 1, 1);
   const rows = await Task.aggregate([
-    { $match: { subject, visibility: 'public' } },
+    { $match: { subject, visibility: 'public', seedKey: { $nin: catalogTaskSeeds } } },
     { $group: { _id: { n: '$n', type: '$type', d: '$difficulty' }, c: { $sum: 1 } } },
   ]);
   for (const x of rows) add(x._id.n, x._id.type, x._id.d, x.c);
@@ -99,6 +99,11 @@ r.get('/study', wrap(async (req, res) => {
       hasAnswer: studyHasAnswer(task), canReveal: task.official && studyHasAnswer(task), format: studyFormat(task) };
   });
   res.json({ items, facets, counts, topics: pool.some((t) => !t.topic) ? [...bankTopics, 'Авторские задания'] : bankTopics, total: filtered.length, limit });
+}));
+
+r.delete('/saved', wrap(async (req, res) => {
+  await clearSavedTasks(req);
+  res.json({ ok: true });
 }));
 
 r.get('/saved', wrap(async (req, res) => res.json({ ids: [...await savedTasks(req)] })));
@@ -191,7 +196,7 @@ r.post('/:id/copy', requireTeacher, wrap(async (req, res) => {
   const t = await findTaskAny(req.params.id);
   if (!t || (t.visibility === 'private' && String(t.author?._id || t.author) !== String(req.user._id) && !isAdmin(req.user))) fail(404, 'Задание не найдено');
   const o = { ...t };
-  delete o._id; delete o.seedKey; delete o.createdAt; delete o.updatedAt; delete o.official; delete o.stats;
+  delete o._id; delete o.seedKey; delete o.importKey; delete o.createdAt; delete o.updatedAt; delete o.official; delete o.stats;
   o.author = req.user._id; o.visibility = 'private'; o.stats = { attempts: 0, correct: 0 };
   if (o.passage && typeof o.passage === 'object') o.passage = o.passage._id;
   const c = await Task.create(o);

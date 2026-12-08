@@ -54,7 +54,7 @@ export function register({ query }) {
       e.preventDefault();
       try {
         await btnLoading(e.submitter, async () => {
-          const r = await api('/auth/register', { method: 'POST', silent: true, body: { name: name.value, email: email.value, password: pass.value, role } });
+          const r = await api('/auth/register', { method: 'POST', silent: true, body: { name: name.value, email: email.value, password: pass.value, role, inviteCode: query.invite } });
           setUser(r.user); toast('Аккаунт создан', 'ok'); navigate(nextUrl(query) === '/' ? (r.user.role === 'teacher' ? '/teacher' : '/train') : nextUrl(query));
         });
       } catch (error) {
@@ -70,6 +70,7 @@ export function register({ query }) {
   form.addEventListener('input', () => feedback.hidden = true);
   return h('div.card.auth-card',
     h('h1.page-title', 'Регистрация'),
+    query.invite ? h('p.muted', 'Вы регистрируетесь по приглашению.') : null,
     h('p.muted', 'Уже есть аккаунт? ', h('a', { href: '/login' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') }, 'Войдите')),
     form);
 }

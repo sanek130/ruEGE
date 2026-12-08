@@ -1,5 +1,7 @@
 import { Router } from 'express';
-import { News, Project, Setting, Ticket, Report, Task, User, Attempt } from '../models/index.js';
+import rateLimit from 'express-rate-limit';
+import { reportReasons, reportStatuses } from '../../shared/reports.js';
+import { News, Project, Setting, Ticket, Report, Task, User, Attempt, ActivityLog, isId } from '../models/index.js';
 import { catalogTasks, findTaskAny, getTasksByIds } from '../lib/catalog.js';
 import { requireAuth, requireAdmin, isAdmin, isTeacher } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
@@ -10,10 +12,10 @@ import { rules } from '../../shared/subjects/russian-rules.js';
 const r = Router();
 
 // ===== мета =====
-r.get('/meta', wrap(async (req, res) => {
-  const s = await Setting.findOne({ key: 'site' });
-  res.json({ subjects: Object.values(subjects), upcoming, rules: { russian: rules }, site: s?.value || {} });
-}));
+export const publicMeta = wrap(async (req, res) => {
+  const s = await Setting.findOne({ key: 'site' }).lean();
+  res.set('Cache-Control', 'public, max-age=60').json({ subjects: Object.values(subjects), upcoming, rules: { russian: rules }, site: s?.value || {} });
+});
 
 // ===== настройки сайта (донаты, контакты) =====
 r.put('/settings', requireAdmin, wrap(async (req, res) => {
@@ -70,7 +72,7 @@ r.post('/support', wrap(async (req, res) => {
   res.json({ ticket: t });
 }));
 r.get('/support/mine', requireAuth, wrap(async (req, res) => res.json({ items: await Ticket.find({ user: req.user._id }).sort({ createdAt: -1 }) })));
-r.get('/support', requireAdmin, wrap(async (req, res) => res.json({ items: await Ticket.find().sort({ status: 1, createdAt: -1 }).limit(200).populate('user', 'name email') })));
+r.get('/support', requireAdmin, wrap(async (req, res) => res.json({ items: await Ticket.find().sort({ status: 1, createdAt: -1 }).limit(200).populate('user', 'name') })));
 r.patch('/support/:id', requireAdmin, wrap(async (req, res) => {
   const t = await Ticket.findById(req.params.id);
   if (!t) fail(404, 'Обращение не найдено');
@@ -81,21 +83,32 @@ r.patch('/support/:id', requireAdmin, wrap(async (req, res) => {
 }));
 
 // ===== сообщения об ошибках в заданиях =====
-r.post('/reports', wrap(async (req, res) => {
+const reportLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true,
+  legacyHeaders: false, message: { error: 'Слишком много жалоб. Повторите позже.' } });
+r.post('/reports', reportLimit, wrap(async (req, res) => {
   const message = clampStr(req.body.message, 3000).trim();
   if (message.length < 3) fail(400, 'Опишите ошибку');
+  const reason = req.body.reason ?? 'other';
+  if (!Object.hasOwn(reportReasons, reason)) fail(400, 'Неизвестная причина');
   let recipient;
   if (req.body.task) {
+    if (!isId(req.body.task)) fail(404, 'Задание не найдено');
     const t = await findTaskAny(req.body.task);
+    if (!t) fail(404, 'Задание не найдено');
     recipient = t?.author?._id || t?.author || undefined;
   }
-  const rep = await Report.create({ kind: req.body.task ? 'task' : (req.body.theory ? 'theory' : 'other'), task: req.body.task || undefined, theory: req.body.theory, user: req.user?._id, recipient, message });
-  res.json({ report: rep });
+  const rep = await Report.create({ kind: req.body.task ? 'task' : (req.body.theory ? 'theory' : 'other'), task: req.body.task || undefined, theory: req.body.theory, user: req.user?._id, recipient, message, reason });
+  res.json({ report: { _id: rep._id, status: rep.status } });
+}));
+r.get('/reports/mine', requireAuth, wrap(async (req, res) => {
+  const items = await Report.find({ user: req.user._id }).sort({ updatedAt: -1 }).limit(100)
+    .select('task theory reason message status reply createdAt updatedAt').lean();
+  res.json({ items });
 }));
 r.get('/reports', requireAuth, wrap(async (req, res) => {
   if (!isTeacher(req.user)) return res.json({ items: [] });
   const q = isAdmin(req.user) && req.query.all ? {} : { recipient: req.user._id };
-  const items = await Report.find(q).sort({ status: 1, createdAt: -1 }).limit(200).populate('user', 'name email').lean();
+  const items = await Report.find(q).sort({ status: 1, createdAt: -1 }).limit(200).populate('user', 'name').lean();
   const tmap = await getTasksByIds(items.map((x) => x.task).filter(Boolean));
   for (const x of items) if (x.task) { const t = tmap.get(String(x.task)); x.task = t ? { _id: t._id, n: t.n, instruction: t.instruction } : null; }
   res.json({ items });
@@ -104,10 +117,18 @@ r.patch('/reports/:id', requireAuth, wrap(async (req, res) => {
   const rep = await Report.findById(req.params.id);
   if (!rep) fail(404, 'Сообщение не найдено');
   if (!isAdmin(req.user) && String(rep.recipient) !== String(req.user._id)) fail(403, 'Нет доступа');
-  if (req.body.status) rep.status = req.body.status;
+  if (req.body.status) {
+    if (!Object.hasOwn(reportStatuses, req.body.status)) fail(400, 'Неизвестный статус');
+    if (rep.status !== req.body.status) {
+      rep.status = req.body.status;
+      rep.updates.push({ by: req.user._id, status: rep.status, at: new Date() });
+    }
+  }
   if (req.body.reply != null) rep.reply = clampStr(req.body.reply, 3000);
   await rep.save();
+  await ActivityLog.create({ actor: req.user._id, action: 'report.update', details: { id: rep._id, status: rep.status } });
   res.json({ report: rep });
+
 }));
 
 // ===== администрирование =====
@@ -118,7 +139,10 @@ r.get('/admin/users', requireAdmin, wrap(async (req, res) => {
 }));
 r.patch('/admin/users/:id', requireAdmin, wrap(async (req, res) => {
   if (!['student', 'teacher', 'admin'].includes(req.body.role)) fail(400, 'Неизвестная роль');
+  if (String(req.params.id) === String(req.user._id) && req.body.role !== 'admin') fail(400, 'Нельзя снять собственную роль администратора');
   const u = await User.findByIdAndUpdate(req.params.id, { role: req.body.role }, { new: true }).select('email name role');
+  if (!u) fail(404, 'Пользователь не найден');
+  await ActivityLog.create({ actor: req.user._id, action: 'user.role', details: { id: u._id, role: u.role } });
   res.json({ user: u });
 }));
 r.delete('/admin/users/:id', requireAdmin, wrap(async (req, res) => {

@@ -18,6 +18,9 @@ const post = (p, b) => req(p, { method: 'POST', headers: { 'content-type': 'appl
 let fail = 0;
 const check = (name, cond, extra = '') => { if (cond) console.log(' ✓ ' + name); else { fail++; console.log(' ✗ ' + name + ' ' + extra); } };
 
+const [guestStatus, guest] = await post('/api/attempts', { training: { n: 4, count: 1 } });
+check('гость может создать тренировку', guestStatus === 200 && guest?.attempt.items.length === 1);
+
 const [ls] = await post('/api/auth/login', { email: 'student@demo.ru', password: 'demo1234' });
 check('вход ученика', ls === 200);
 if (ls !== 200) process.exit(1);
@@ -69,7 +72,7 @@ const delta = solvedAfter - solvedBefore;
 check(`статистика выросла ровно на оценённые задания (${delta} = ${counted.length})`, delta === counted.length);
 
 // Для проверки знаменателя выбираем конкретное задание без эталона.
-const unverified = catalogTasks.find((t) => t.n === 5 && t.answerStatus !== 'ok');
+const unverified = catalogTasks.find((t) => t.answerType !== 'essay' && t.answerStatus === 'pending');
 check('в банке есть задание, ожидающее ключ', !!unverified);
 if (!unverified) process.exit(1);
 const [startStatus, a2s] = await post('/api/attempts', { task: String(unverified._id) });
@@ -130,6 +133,77 @@ const [, combinedSet] = await post('/api/attempts', {
 check('запуск подборки применяет те же фильтры, что и список',
   combinedSet.attempt.items.length === 8 &&
   combinedSet.attempt.items.every(({ task }) => [1, 2].includes(task.n) && [1, 2].includes(task.difficulty) && task.passage));
+
+const [, rescored] = await post(`/api/attempts/${a2.attempt._id}/items/0/check`, { answer: c2.answer });
+check('повторная отправка сохраняет проверенный ответ и прежний балл',
+  rescored?.item.answer === bad?.item.answer && rescored?.item.score === bad?.item.score);
+const [, graded] = await post('/api/attempts', {
+  training: { bank: true, gradedOnly: true, n: 22, count: 10 },
+});
+check('тренажёр выдаёт только задания с ключом',
+  graded?.attempt.items.length > 0 && graded.attempt.items.every(({ task }) =>
+    task.n === 22 && Boolean(byId.get(String(task._id))?.answer) && task.answerStatus === 'ok'));
+const [, fresh] = await post('/api/attempts', {
+  training: { bank: true, gradedOnly: true, n: 4, status: 'new', count: 30 },
+});
+const seen = new Set([missedId, ...a4.attempt.items.map(({ task }) => String(task._id))]);
+check('режим новых заданий исключает уже проверенные',
+  fresh?.attempt.items.length > 0 && fresh.attempt.items.every(({ task }) => !seen.has(String(task._id))));
+
+const [, tracker] = await req('/api/stats/mistakes?status=open');
+const entry = tracker.items.find((item) => item.task._id === missedId);
+const [edited] = await req('/api/stats/mistakes/' + entry._id, {
+  method: 'PATCH', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ reason: 'Не знаю правило', resolved: true }),
+});
+const [, closed] = await req('/api/stats/mistakes?status=resolved');
+check('трекер сохраняет причину и закрывает ошибку',
+  edited === 200 && closed.items.some((item) => item._id === entry._id && item.reason === 'Не знаю правило'));
+
+const [, guestProgress] = await req('/api/attempts/guest-progress');
+const [, movedGuest] = await post('/api/attempts/guest-progress', {});
+const [, movedAgain] = await post('/api/attempts/guest-progress', {});
+const [, myHistory] = await req('/api/attempts/mine');
+check('гостевая попытка переносится один раз и появляется в истории',
+  guestProgress.count === 1 && movedGuest.moved === 1 && movedAgain.moved === 0 &&
+  myHistory.items.some((attempt) => attempt._id === guest.attempt._id));
+
+const [, diagnostic] = await post('/api/attempts', { diagnostic: true });
+const [, resumed] = await post('/api/attempts', { diagnostic: true });
+const [diagnosticCheck] = await post('/api/attempts/' + diagnostic.attempt._id + '/items/0/check', { answer: '1' });
+check('диагностика продолжается и скрывает ключи до завершения',
+  diagnostic.attempt.items.length >= 15 && diagnostic.attempt.items.length <= 25 &&
+  resumed.attempt._id === diagnostic.attempt._id && diagnosticCheck === 400 &&
+  diagnostic.attempt.items.every(({ task }) => !('answer' in task)));
+await post('/api/attempts/' + diagnostic.attempt._id + '/finish', {});
+const [, diagnosis] = await req('/api/attempts/diagnostic/latest');
+check('завершённая диагностика возвращает предварительную оценку', diagnosis.result.percent === 0 && !diagnosis.active);
+const [, mini] = await post('/api/attempts', { shortExam: 'mini' });
+check('мини-вариант содержит 12 разных номеров и таймер 20 минут',
+  mini.attempt.items.length === 12 && new Set(mini.attempt.items.map((item) => item.n)).size === 12 &&
+  mini.attempt.settings.timeLimit === 20 && mini.attempt.kind === 'exam');
+const [, exams] = await req('/api/variants?kind=exam&official=1&limit=1');
+const examId = exams.items[0]._id;
+const [, fullExam] = await post('/api/attempts', { variant: examId });
+const [, practiceExam] = await post('/api/attempts', { variant: examId, variantPractice: true });
+check('экзамен и тренировка заводят отдельные попытки',
+  fullExam.attempt.kind === 'exam' && practiceExam.attempt.kind === 'training' &&
+  fullExam.attempt._id !== practiceExam.attempt._id && !practiceExam.attempt.settings.timeLimit);
+
+const [, timed] = await post('/api/attempts', { training: { n: 4, count: 1 } });
+const target = byId.get(String(timed.attempt.items[0].task._id));
+const timedId = timed.attempt._id;
+await req('/api/attempts/' + timedId + '/items/0', {
+  method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer: '0', secondsSpent: 12 }),
+});
+const [, timedScore] = await post('/api/attempts/' + timedId + '/items/0/check', { answer: '0', secondsSpent: 9 });
+const [, replay] = await post('/api/attempts', { replay: timedId, onlyWrong: true });
+check('замер времени не уменьшается, а ошибки можно повторить',
+  timedScore.item.secondsSpent === 12 && replay.attempt.items[0].task._id === String(target._id));
+const [, historyResult] = await req('/api/attempts/mine?limit=100');
+const historyRow = historyResult.items.find((attempt) => attempt._id === timedId);
+check('история возвращает время и факт ответа без текста черновика',
+  historyRow?.items[0].secondsSpent === 12 && historyRow.items[0].answered && !('answer' in historyRow.items[0]));
 
 console.log(fail ? `\nПРОВАЛОВ: ${fail}` : '\nСквозной сценарий ученика пройден');
 process.exit(fail ? 1 : 0);

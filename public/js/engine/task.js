@@ -1,3 +1,4 @@
+import { essayMetrics } from '/shared/essay.js';
 // Движок интерактивного задания: пропуски, пометки над словами, знаки препинания,
 // строки-ответы, номера предложений, соответствия с линиями, выделения и конструкции,
 // история изменений (отменить/повторить), автосборка ответа.
@@ -960,9 +961,8 @@ export function createTaskView(o) {
   function renderEssay() {
     clear(essayBox);
     if (answerType !== 'essay') return;
-    const count = (t) => (t.trim().match(/[A-Za-zА-Яа-яЁё0-9-]+/g) || []).length;
     const counter = h('span.essay-count');
-    const upd = (t) => { const n = count(t); counter.textContent = `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'слово' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'слова' : 'слов'}`; counter.classList.toggle('warn', n < 150); };
+    const upd = (t) => { const n = essayMetrics(t).words; counter.textContent = `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'слово' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'слова' : 'слов'}`; counter.classList.toggle('warn', n < 150); };
     const ta = h('textarea.input.essay', {
       rows: 16, 'aria-label': 'Текст сочинения', placeholder: 'Пишите сочинение здесь. Объём — не менее 150 слов.', readOnly: readonly, spellcheck: true, lang: 'ru',
       oninput: (e) => { state.essay = e.target.value; state.answer = state.essay; upd(state.essay); o.onChange?.(state, state.answer); },

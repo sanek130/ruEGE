@@ -58,7 +58,7 @@ if (q1?.question) {
 
 // 4. Страницы приложения отдают 200
 for (const p of ['/', '/drill', '/drill/stress', '/practice', '/practice/4', '/practice/15',
-  '/train', '/train/4', '/variants', '/theory', '/theory/kak-reshat', '/theory/zadanie-1', '/theory/zadanie-27']) {
+  '/train', '/train/4', '/trainer', '/grades', '/theory-test', '/quick-notes', '/essay', '/exam-prep', '/me', '/variants', '/theory', '/theory/kak-reshat', '/theory/zadanie-1', '/theory/zadanie-27']) {
   const r = await fetch(BASE + p);
   if (r.status !== 200) bad(`страница ${p} → ${r.status}`);
 }

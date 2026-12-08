@@ -1,14 +1,13 @@
 import bcrypt from 'bcryptjs';
-import { Task, Passage, Variant, Theory, News, Project, Setting, User, Klass, Assignment } from '../models/index.js';
+import { News, Project, Setting, User, Klass, Assignment } from '../models/index.js';
 import { news, projects } from './tasks.js';
-import { catalogTheory, variantBySeedKey, seedOid, catalogVariants } from '../lib/catalog.js';
+import { variantBySeedKey, catalogVariants } from '../lib/catalog.js';
 
 // Контент (задания, варианты, теория, тексты) больше не хранится в БД —
 // он загружается в память из server/seed/*.js (см. server/lib/catalog.js).
 // Здесь остаются только служебные данные: настройки, новости, проекты, демо-аккаунты.
-// При старте удаляются старые seed-документы контента из БД.
+// Старые документы не удаляются при запуске.
 export async function seedIfEmpty() {
-  const pruned = await pruneSeedContent();
   for (const n of news) if (!(await News.exists({ seedKey: n.seedKey }))) await News.create(n);
   for (const p of projects) if (!(await Project.exists({ seedKey: p.seedKey }))) await Project.create(p);
   if (!(await Setting.exists({ key: 'site' }))) {
@@ -21,24 +20,9 @@ export async function seedIfEmpty() {
       about: 'ruEGE — бесплатная платформа подготовки к ЕГЭ. Проект развивается на донаты.',
     } });
   }
-  if (process.env.SEED_DEMO === '1' || (process.env.MEMORY_DB && process.env.SEED_DEMO !== '0')) await seedDemo();
-  console.log(`[seed] ok${pruned ? `, удалено старых записей контента: ${pruned}` : ''}`);
-}
-
-// Удаляет из БД документы контента, которые раньше создавались сидом.
-// Пользовательские задания/варианты/статьи (без seedKey / official:false) не трогаем.
-async function pruneSeedContent() {
-  const slugs = catalogTheory.map((t) => t.slug);
-  const [tasks, passages, variants, theory] = await Promise.all([
-    Task.deleteMany({ seedKey: { $exists: true, $ne: null } }),
-    Passage.deleteMany({ seedKey: { $exists: true, $ne: null } }),
-    Variant.deleteMany({ seedKey: { $exists: true, $ne: null } }),
-    Theory.deleteMany({ slug: { $in: slugs }, official: true }),
-    Project.deleteMany({ seedKey: { $exists: true, $ne: null, $nin: projects.map((p) => p.seedKey) } }),
-  ]);
-  const total = tasks.deletedCount + passages.deletedCount + variants.deletedCount + theory.deletedCount;
-  if (total) console.log(`[seed] контент теперь в репозитории, удалено из БД: заданий ${tasks.deletedCount}, текстов ${passages.deletedCount}, вариантов ${variants.deletedCount}, статей ${theory.deletedCount}`);
-  return total;
+  if (process.env.NODE_ENV !== 'production' && (process.env.SEED_DEMO === '1' ||
+      (process.env.MEMORY_DB && process.env.SEED_DEMO !== '0'))) await seedDemo();
+  console.log('[seed] ok');
 }
 
 async function seedDemo() {

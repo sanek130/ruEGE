@@ -84,6 +84,13 @@ function extractTermPairs(instruction) {
   return left;
 }
 
+/** Уточняет инструкцию к рецензии, если в ней явно отмечены четыре пропуска. */
+export function reviewInstruction(instruction, body) {
+  const slots = new Set([...body.matchAll(/\(([АБВГД])\)\s*_{2,}/g)].map((match) => match[1]));
+  if (slots.size !== 4 || ![...'АБВГ'].every((slot) => slots.has(slot))) return instruction;
+  return instruction.replace('в порядке А, Б, В, Г, Д.', 'в порядке А, Б, В, Г.');
+}
+
 /** Превращает «Расстановку терминов» (22) в структуру matching. */
 export function termPlacementToMatching(task) {
   if (task.n !== 22 || task.matching) return task;

@@ -1,3 +1,5 @@
+import { reportReasons } from '/shared/reports.js';
+import { countdown, formatDuration } from '/shared/study-clock.js';
 import { h, icon, api, store, clear, toast, modal, confirmDialog, onCleanup, navigate, debounce, taskMeta, subject, md, DIFF, pluralN, fmtDateTime, setUser, btnLoading, curtainIn } from '../core.js';
 import { createTaskView, showRule, ruleInfo } from '../engine/task.js';
 import { startStudy } from './bank.js';
@@ -5,14 +7,17 @@ import { buildExplanation } from '../engine/explain.js';
 
 export function reportDialog({ task, theory, word } = {}) {
   const ta = h('textarea.input', { rows: 5, placeholder: 'Что не так? Например: «в ряду 3 должна быть буква и», «опечатка в объяснении»' });
+  const reason = h('select.input', null, Object.entries(reportReasons).map(([value, name]) =>
+    h('option', { value, selected: value === 'other' }, name)));
   if (word) ta.value = `Слово «${word}»: `;
   modal({
     title: 'Сообщить об ошибке',
-    body: h('div.stack', h('p.muted.small', task ? 'Сообщение получит автор задания и администраторы.' : 'Сообщение получат администраторы.'), ta),
+    body: h('div.stack', h('p.muted.small', task ? 'Сообщение получит автор задания и администраторы.' : 'Сообщение получат администраторы.'),
+      h('label.field', h('span.label', 'Причина'), reason), h('label.field', h('span.label', 'Описание'), ta)),
     actions: [{ label: 'Отмена' }, {
       label: 'Отправить', primary: true, onClick: async () => {
         if (ta.value.trim().length < 3) { toast('Опишите ошибку'); return false; }
-        await api('/reports', { method: 'POST', body: { task, theory, message: ta.value } });
+        await api('/reports', { method: 'POST', body: { task, theory, reason: reason.value, message: ta.value } });
         toast('Спасибо, сообщение отправлено', 'ok');
       },
     }],
@@ -32,9 +37,9 @@ export async function page({ params, query }) {
   const role = data.role;
   const isOwner = role === 'owner';
   const isExam = A.kind === 'exam';
-  const from = !isExam && /^\/(?:bank|train)(?:\?|$)/.test(query.from || '') ? query.from : '';
+  const from = (!isExam || A.mode === 'diagnostic') && /^\/(?:bank|train|trainer|diagnostic)(?:\?|$)/.test(query.from || '') ? query.from : '';
   const back = from || (isExam ? '/variants' : '/train');
-  const backLabel = isExam ? 'Варианты' : from.startsWith('/bank') ? 'Подборка в банке' : 'Тренировки';
+  const backLabel = isExam && !from ? 'Варианты' : from.startsWith('/bank') ? 'Подборка в банке' : from === '/trainer' ? 'Тренажёр' : from === '/diagnostic' ? 'Диагностика' : 'Тренировки';
   const saved = new Set(isOwner ? (await api('/tasks/saved', { silent: true }).catch(() => ({ ids: [] }))).ids : []);
   let cur = Math.max(0, Math.min(A.items.length - 1, Math.trunc(Number(query.i) || 0)));
   let view = null;
@@ -56,6 +61,20 @@ export async function page({ params, query }) {
   const topBar = h('div.ege-exercise-top', h('div.ege-task-id', topNum, h('span', topTitle, topSub)), topMeta);
   const body = h('div.ege-exercise-body');
   const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, topBar, strip, body);
+  if (panel.requestFullscreen && document.fullscreenEnabled) {
+    const expand = h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => {
+      try {
+        if (document.fullscreenElement === panel) await document.exitFullscreen();
+        else await panel.requestFullscreen();
+      } catch { toast('Полноэкранный режим недоступен', 'warn'); }
+    } }, 'Полный экран');
+    const syncFullscreen = () => {
+      expand.textContent = document.fullscreenElement === panel ? 'Закрыть полный экран' : 'Полный экран';
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    onCleanup(() => document.removeEventListener('fullscreenchange', syncFullscreen));
+    topBar.append(expand);
+  }
   const side = h('aside.ege-aside');
   const subEl = h('p', kindText);
   const bcLast = h('span');
@@ -73,7 +92,7 @@ export async function page({ params, query }) {
   );
 
   function kindLabel() {
-    const k = { exam: 'Пробный вариант', training: 'Тренировка', mistakes: 'Работа над ошибками' }[A.kind] || '';
+    const k = A.mode === 'diagnostic' ? 'Диагностика' : { exam: 'Пробный вариант', training: 'Тренировка', mistakes: 'Работа над ошибками' }[A.kind] || '';
     const parts = [k, pluralN(A.items.length, 'задание', 'задания', 'заданий')];
     if (A.assignment) parts.push('работа от учителя');
     if (A.status === 'finished') parts.push('завершено ' + fmtDateTime(A.finishedAt));
@@ -84,6 +103,26 @@ export async function page({ params, query }) {
 
   // ---------- автосохранение ----------
   const pending = new Map();
+  const localDrafts = new Map();
+  const draftKey = 'ruege:unsent:' + A._id;
+  function persistDrafts() {
+    try {
+      if (localDrafts.size) localStorage.setItem(draftKey, JSON.stringify([...localDrafts]));
+      else localStorage.removeItem(draftKey);
+    } catch { /* browser storage unavailable */ }
+  }
+  if (isOwner && active()) {
+    try {
+      for (const [index, draft] of JSON.parse(localStorage.getItem(draftKey) || '[]')) {
+        const item = Number.isInteger(index) && A.items[index];
+        if (!item || (item.checked && !isExam) || typeof draft?.answer !== 'string') continue;
+        Object.assign(item, draft);
+        pending.set(index, draft);
+        localDrafts.set(index, draft);
+      }
+    } catch { /* browser storage unavailable */ }
+  }
+  if (isOwner) persistDrafts();
   let saving = Promise.resolve(true);
   const saveNotice = h('span.solve-save', { role: 'status' });
   topBar.append(saveNotice);
@@ -96,11 +135,14 @@ export async function page({ params, query }) {
       for (const [i, payload] of jobs) {
         try {
           await api(`/attempts/${A._id}/items/${i}`, { method: 'PUT', body: payload, silent: true, keepalive: onExit && new TextEncoder().encode(JSON.stringify(payload)).length < 60000 });
+          if (localDrafts.get(i) === payload) localDrafts.delete(i);
         } catch (error) {
           if (error.status !== 400 && !pending.has(i)) pending.set(i, payload);
+          else if (error.status === 400 && localDrafts.get(i) === payload) localDrafts.delete(i);
         }
       }
-      saveNotice.textContent = pending.size ? 'Не сохранено' : 'Сохранено';
+      persistDrafts();
+      saveNotice.textContent = pending.size ? 'Сохранено в браузере · ждём соединения' : 'Сохранено';
       return !pending.size;
     });
     return saving;
@@ -108,26 +150,100 @@ export async function page({ params, query }) {
   const save = debounce(flush, 550);
   const onUnload = () => {
     if (!isOwner || !active()) return;
-    flush(true);
+    tick(); queueTime(); flush(true);
   };
   const onOnline = () => flush();
+  const beforeUnload = (event) => {
+    if (!active() || !localDrafts.size) return;
+    event.preventDefault();
+    event.returnValue = '';
+  };
+  window.addEventListener('beforeunload', beforeUnload);
+  if (pending.size) flush();
   window.addEventListener('pagehide', onUnload);
   window.addEventListener('online', onOnline);
 
   // ---------- таймер ----------
-  let timerEl = null, timerId = null;
+  let timerEl = null, itemTimer = null, pauseButton = null;
   const limit = A.settings?.timeLimit || 0;
-  function tick() {
-    if (!timerEl) return;
-    const end = new Date(A.startedAt).getTime() + limit * 60000;
-    const left = Math.max(0, end - Date.now());
-    const hh = Math.floor(left / 3600000), mm = Math.floor((left % 3600000) / 60000), ss = Math.floor((left % 60000) / 1000);
-    timerEl.textContent = `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-    timerEl.classList.toggle('low', left < 10 * 60000);
-    if (left <= 0 && active() && isOwner) { clearInterval(timerId); toast('Время вышло — работа завершена'); finish(true); }
+  const clockKey = 'ruege:clock:' + A._id;
+  let clock = {};
+  try { clock = JSON.parse(localStorage.getItem(clockKey)) || {}; } catch { /* browser storage unavailable */ }
+  let paused = !isExam && clock.paused === true;
+  let showClock = clock.hidden !== true;
+  let totalSeconds = Number(clock.total) || 0;
+  let itemSeconds = Math.max(A.items[cur]?.secondsSpent || 0, Number(clock.items?.[cur]) || 0);
+  const itemsClock = clock.items || {};
+  const warned = new Set(clock.warned || []);
+  let lastTick = performance.now();
+  panel.inert = paused && isOwner && active();
+
+  function saveClock() {
+    itemsClock[cur] = Math.floor(itemSeconds);
+    try { localStorage.setItem(clockKey, JSON.stringify({
+      paused, hidden: !showClock, total: totalSeconds, items: itemsClock, warned: [...warned],
+    })); } catch { /* browser storage unavailable */ }
   }
-  if (limit && active() && isOwner) timerId = setInterval(tick, 1000);
-  onCleanup(() => { clearInterval(timerId); view?.destroy(); window.removeEventListener('pagehide', onUnload); window.removeEventListener('online', onOnline); document.removeEventListener('keydown', navKeys); flush(); });
+  function queueTime() {
+    if (!isOwner || !active()) return;
+    const item = A.items[cur];
+    const secondsSpent = Math.floor(itemSeconds);
+    if (!item || (item.checked && !isExam) || secondsSpent <= (item.secondsSpent || 0)) return;
+    item.secondsSpent = secondsSpent;
+    const draft = { ...(pending.get(cur) || { answer: item.answer || '', state: item.state }), secondsSpent };
+    pending.set(cur, draft);
+    localDrafts.set(cur, draft);
+    persistDrafts();
+  }
+  function tick() {
+    const now = performance.now();
+    const delta = (now - lastTick) / 1000;
+    lastTick = now;
+    if (isOwner && active() && !paused && !document.hidden) {
+      totalSeconds += delta;
+      itemSeconds += delta;
+    }
+    const left = limit ? (isExam ? countdown(A.startedAt, limit, Date.now()) : Math.max(0, limit * 60000 - totalSeconds * 1000)) : null;
+    if (timerEl) {
+      timerEl.hidden = !showClock;
+      timerEl.textContent = formatDuration(left == null ? totalSeconds : Math.ceil(left / 1000));
+      timerEl.classList.toggle('low', left != null && left <= 60000);
+    }
+    if (itemTimer) {
+      itemTimer.hidden = !showClock;
+      itemTimer.textContent = formatDuration(itemSeconds);
+      itemTimer.classList.toggle('low', itemSeconds >= 180);
+      itemTimer.title = itemSeconds >= 180 ? 'На задание ушло больше трёх минут' : '';
+    }
+    if (isOwner && active() && left != null && !paused) {
+      const threshold = left <= 60000 ? 1 : left <= 300000 && limit > 5 ? 5 : null;
+      if (threshold && left > 0 && !warned.has(threshold)) {
+        warned.add(threshold);
+        toast(threshold === 1 ? 'По таймеру осталась одна минута' : 'По таймеру осталось пять минут', 'warn');
+      }
+      if (left === 0 && !warned.has(0)) {
+        warned.add(0);
+        toast(isExam ? 'Время вышло. Сохраняем ответы.' : 'Запланированное время вышло. Можно продолжить.', 'warn');
+        if (isExam) finish(true).catch(() => toast('Завершите вариант после восстановления связи.', 'warn'));
+      }
+    }
+    if (isOwner && active()) saveClock();
+  }
+  const timerId = setInterval(tick, 1000);
+  function togglePause() {
+    tick();
+    paused = !paused;
+    panel.inert = paused;
+    if (pauseButton) pauseButton.textContent = paused ? 'Продолжить' : 'Пауза';
+    saveClock();
+    queueTime();
+    flush();
+  }
+  onCleanup(() => {
+    queueTime(); saveClock(); clearInterval(timerId); view?.destroy();
+    window.removeEventListener('pagehide', onUnload); window.removeEventListener('online', onOnline);
+    window.removeEventListener('beforeunload', beforeUnload); document.removeEventListener('keydown', navKeys); flush();
+  });
 
   // ---------- навигация ----------
   function renderNums() {
@@ -144,16 +260,20 @@ export async function page({ params, query }) {
     requestAnimationFrame(() => numsNav.querySelector('.current')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
   }
   function go(i) {
-    if (i < 0 || i >= A.items.length) return;
-    save.flush();
+    if (paused || i < 0 || i >= A.items.length) return;
+    tick(); queueTime(); save.flush();
     cur = i;
+    itemSeconds = Math.max(A.items[cur].secondsSpent || 0, Number(itemsClock[cur]) || 0);
+    if (from === '/trainer') {
+      try { localStorage.setItem('ruege:trainer:position:' + A._id, String(cur)); } catch { /* browser storage unavailable */ }
+    }
     history.replaceState({}, '', `/solve/${A._id}?` + new URLSearchParams({ i, ...(from ? { from } : {}) }));
     renderNums(); renderCard(); renderSide();
     body.classList.remove('clip-w'); void body.offsetWidth; body.classList.add('clip-w');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const navKeys = (e) => {
-    if (document.querySelector('.modal-wrap')) return;
+    if (paused || document.querySelector('.modal-wrap')) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       const button = body.querySelector('[data-check]');
       if (button && !button.disabled) { e.preventDefault(); button.click(); }
@@ -240,17 +360,26 @@ export async function page({ params, query }) {
       reveal: review && t.revealed, result: verdictOf(it),
       onChange: (state, answer) => {
         it.state = state; it.answer = answer;
-        if (isOwner && active()) { pending.set(cur, { answer, state: structuredClone(state) }); saveNotice.textContent = 'Сохраняется…'; save(); }
+        if (isOwner && active()) {
+          const draft = { answer, state: structuredClone(state), secondsSpent: Math.floor(itemSeconds) };
+          pending.set(cur, draft);
+          localDrafts.set(cur, draft);
+          persistDrafts();
+          saveNotice.textContent = 'Сохраняется…';
+          save();
+        }
         const btn = numsNav.children[cur]; if (btn) btn.classList.toggle('answered', !!answer);
         renderProgress();
       },
       openRule, onReport: (word) => reportDialog({ task: t._id, word }),
     });
-    body.append(
+    const card = h('details.solve-task-card', { open: true },
+      h('summary', 'Свернуть или развернуть задание'),
       ...(t.sourceId ? [h('div.muted.small.mb', 'Код задания ', h('code', t.sourceId))] : []),
       ...(t.instruction ? [h('div.task-instr', { html: md(t.instruction) })] : []),
       view.el,
     );
+    body.append(card);
 
     // подсказки
     const hintsCount = t.hintsCount || 0;
@@ -279,7 +408,10 @@ export async function page({ params, query }) {
     // решение
     if (review && t.revealed) {
       const det = h('details.collapse', { open: !isExam || A.items.length < 6 },
-        h('summary', 'Решение', icon('chevronD', 18)),
+        h('summary', 'Разбор ответа', icon('chevronD', 18)),
+        t.answerType !== 'essay' && t.answer ? h('dl.solve-answer-summary',
+          h('dt', 'Ваш ответ'), h('dd', it.answer || 'Пропущено'),
+          h('dt', 'Правильный ответ'), h('dd', t.answer.split('|').join(' / '))) : null,
         buildExplanation(t, view, { onReport: () => reportDialog({ task: t._id }) }));
       body.append(det);
     } else if (review && !t.revealed && A.status === 'finished') {
@@ -293,6 +425,13 @@ export async function page({ params, query }) {
         booking(true)));
     }
 
+    if (isOwner && active() && !review) {
+      body.append(h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: (event) =>
+        btnLoading(event.currentTarget, async () => {
+          if (await flush()) toast('Черновик сохранён', 'ok');
+        }) }, 'Сохранить черновик'));
+    }
+
     // футер
     const foot = h('div.task-foot',
       h('div.row', h('button.btn.btn-ghost', { type: 'button', disabled: cur === 0, onclick: () => go(cur - 1) }, icon('chevronL', 16), 'Назад'),
@@ -300,7 +439,7 @@ export async function page({ params, query }) {
       h('div.row',
         isOwner && active() && !isExam && !it.checked && t.answerType !== 'essay' ? h('button.btn.btn-primary', { type: 'button', 'data-check': '', title: 'Проверить · Ctrl+Enter', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, icon('check', 16), 'Проверить') : null,
         isOwner && active() && !isExam && !it.checked && t.answerType === 'essay' ? h('button.btn.btn-primary', { type: 'button', 'data-check': '', title: 'Проверить · Ctrl+Enter', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, 'Сохранить и оценить') : null,
-        cur < A.items.length - 1 ? h('button', { type: 'button', class: 'btn ' + (isExam || it.checked ? 'btn-primary' : 'btn-ghost'), onclick: () => go(cur + 1) }, 'Далее', icon('chevronR', 16)) :
+        cur < A.items.length - 1 ? h('button', { type: 'button', class: 'btn ' + (isExam || it.checked ? 'btn-primary' : 'btn-ghost'), onclick: () => go(cur + 1) }, !isExam && active() && !it.checked && !it.answer ? 'Пропустить' : 'Далее', icon('chevronR', 16)) :
           (isOwner && active() ? h('button.btn.btn-ok', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, 'Завершить') : null),
       ),
     );
@@ -335,10 +474,13 @@ export async function page({ params, query }) {
   async function check() {
     const index = cur;
     const it = A.items[index];
-    const payload = { answer: view.getAnswer(), state: structuredClone(view.getState()) };
+    tick();
+    const payload = { answer: view.getAnswer(), state: structuredClone(view.getState()), secondsSpent: Math.floor(itemSeconds) };
     await saving;
     const r = await api(`/attempts/${A._id}/items/${index}/check`, { method: 'POST', body: payload });
     pending.delete(index);
+    localDrafts.delete(index);
+    persistDrafts();
     saveNotice.textContent = pending.size ? 'Сохраняется…' : 'Сохранено';
     Object.assign(it, { checked: true, correct: r.item.correct, pending: r.item.pending, score: r.item.score, max: r.item.max, task: r.item.task, answer: r.item.answer, state: r.item.state });
     A.primary = r.primary; A.maxPrimary = r.maxPrimary; A.status = r.status;
@@ -350,7 +492,8 @@ export async function page({ params, query }) {
   }
 
   async function finish(force = false) {
-    if (!(await flush()) && !force) { toast('Ответы не сохранены. Проверьте соединение и попробуйте снова.', 'warn'); return; }
+    queueTime();
+    if (!(await flush())) { toast('Ответы не сохранены. Проверьте соединение и попробуйте снова.', 'warn'); return; }
     if (!force) {
       const empty = A.items.filter((x) => !x.answer && !x.state?.essay).length;
       const ok = await confirmDialog(empty ? `Без ответа ${pluralN(empty, 'задание', 'задания', 'заданий')}. Завершить работу? Изменить ответы будет нельзя.` : 'Завершить работу и посмотреть результат?', { ok: 'Завершить' });
@@ -358,6 +501,9 @@ export async function page({ params, query }) {
     }
     const r = await api(`/attempts/${A._id}/finish`, { method: 'POST' });
     A = r.attempt;
+    pending.clear();
+    localDrafts.clear();
+    persistDrafts();
     clearInterval(timerId);
     toast('Работа завершена', 'ok');
     renderNums(); renderCard(); renderSide();
@@ -384,7 +530,7 @@ export async function page({ params, query }) {
     const rule = rkey && ruleInfo(rkey);
 
     // правило к заданию
-    if (rule) {
+    if (rule && (canPeek || A.settings?.allowRules !== false)) {
       const ruleBody = h('div.ege-rule-body',
         h('span.ege-rule-topic', (meta.title || '').toUpperCase() || 'ПРАВИЛО'),
         h('h2', rule.title),
@@ -432,14 +578,33 @@ export async function page({ params, query }) {
       it.n ? h('div.ege-progress-bottom', h('span', 'Задание'), h('b', `${cur + 1} из ${A.items.length}`)) : null,
     );
     renderProgress();
-    if (limit && active()) { timerEl = h('b.timer'); prog.append(h('div.ege-progress-bottom', h('span', 'Время'), timerEl)); tick(); } else timerEl = null;
+    if (active() && isOwner) {
+      timerEl = h('b.timer');
+      itemTimer = h('b.timer');
+      const visibility = h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => {
+        showClock = !showClock;
+        visibility.textContent = showClock ? 'Скрыть таймер' : 'Показать таймер';
+        tick();
+      } }, showClock ? 'Скрыть таймер' : 'Показать таймер');
+      pauseButton = !isExam ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: togglePause }, paused ? 'Продолжить' : 'Пауза') : null;
+      prog.append(h('div.ege-progress-bottom', h('span', limit ? 'До конца' : 'На тренировку'), timerEl),
+        h('div.ege-progress-bottom', h('span', 'На задание'), itemTimer), h('div.row.mt', visibility, pauseButton));
+      tick();
+    } else { timerEl = null; itemTimer = null; }
     if (isOwner && active()) prog.append(h('button.btn.btn-ok.btn-block.mt', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, isExam ? 'Завершить вариант' : 'Завершить тренировку'));
     if (finished) {
       const links = h('div.stack.mt');
+      if (A.mode === 'diagnostic' && isOwner) links.append(h('a.btn.btn-primary.btn-block', { href: '/diagnostic' }, 'Результаты диагностики'));
+      if (A.startedAt && A.finishedAt) {
+        const minutes = Math.max(0, Math.round((new Date(A.finishedAt) - new Date(A.startedAt)) / 60000));
+        prog.append(h('div.ege-progress-bottom', h('span', 'Затрачено'), h('b', minutes + ' мин')));
+      }
+      const wrong = A.items.flatMap((item, index) => !item.pending && item.score != null && item.score < item.max ? [index] : []);
+      if (wrong.length) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: () => go(wrong[0]) }, `К разбору ошибок (${wrong.length})`));
       if (A.assignment) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/assignment/' + A.assignment }, icon('chart', 16), 'Таблица класса'));
       else if (A.variant) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/variant/' + A.variant }, icon('chart', 16), 'Таблица результатов'));
       if (isOwner && A.items.some((x) => !x.pending && x.score != null && x.score < x.max)) links.append(h('a.btn.btn-ghost.btn-block', { href: '/mistakes' }, icon('repeat', 16), 'Работа над ошибками'));
-      if (isOwner && A.variant && !A.assignment) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await api('/attempts', { method: 'POST', body: { variant: A.variant, restart: true } }); navigate('/solve/' + r.attempt._id); }) }, icon('repeat', 16), 'Решить ещё раз'));
+      if (isOwner && A.variant && !A.assignment) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await api('/attempts', { method: 'POST', body: { variant: A.variant, restart: true, variantPractice: A.mode === 'exam-practice' } }); navigate('/solve/' + r.attempt._id); }) }, icon('repeat', 16), 'Решить ещё раз'));
       prog.append(links);
     }
     side.append(prog);

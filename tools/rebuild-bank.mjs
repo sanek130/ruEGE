@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { russian } from '../shared/subjects/russian.js';
-import { cleanMarkup, termPlacementToMatching } from './content/normalize.mjs';
+import { cleanMarkup, reviewInstruction, termPlacementToMatching } from './content/normalize.mjs';
 import { tasks as previousTasks } from '../server/seed/ruege-data.js';
 
 const input = process.argv[2];
@@ -74,6 +74,7 @@ for (const row of rows) {
     const clearOptions = exp.slice(-5);
     if (/из привед[её]нных ниже/i.test(instruction) && clearOptions.length === 5 && clearOptions.every((line) => line.length < 55)) body = clearOptions.join('\n');
   }
+  if (n === 22) instruction = reviewInstruction(instruction, body);
   let matching = [8, 22].includes(n) ? matchingFrom(tidy(row.explanation), n) || matchingFrom(body, n) : undefined;
   if (n === 22 && !matching) matching = termPlacementToMatching({ n, instruction, body }).matching;
   if (matching) body = '';

@@ -1,3 +1,4 @@
+import * as adminContent from './admin-content.js';
 import { h, icon, api, store, pageHead, empty, tag, fmtDateTime, fmtDate, toast, isAdmin, confirmDialog, modal, select, debounce, pageLoading, animateIn } from '../core.js';
 import { reportsTab } from './teacher.js';
 
@@ -6,12 +7,20 @@ const ROLES = [['student', 'Ученик'], ['teacher', 'Учитель'], ['adm
 export async function page({ query }) {
   if (!isAdmin()) throw Object.assign(new Error('Раздел для администраторов'), { status: store.user ? 403 : 401 });
   let tab = query.tab || 'overview';
-  const T = [['overview', 'Обзор'], ['users', 'Пользователи'], ['news', 'Новости'], ['projects', 'Проекты'], ['tickets', 'Поддержка'], ['reports', 'Ошибки в заданиях'], ['settings', 'Настройки']];
+  const T = [['overview', 'Обзор'], ['inventory', 'Задания'], ['import', 'Импорт'], ['analytics', 'Аналитика'], ['product', 'Учебные метрики'], ['log', 'Журнал'], ['users', 'Пользователи'], ['news', 'Новости'], ['projects', 'Проекты'], ['tickets', 'Поддержка'], ['reports', 'Ошибки в заданиях'], ['settings', 'Настройки']];
   const tabs = h('div.tabs');
   const body = h('div');
   const drawTabs = () => tabs.replaceChildren(...T.map(([k, l]) => h('button', { type: 'button', class: tab === k ? 'on' : '', onclick: () => { tab = k; history.replaceState({}, '', '/admin?tab=' + k); drawTabs(); load(); } }, l)));
-  const views = { overview, users, news, projects, tickets, reports: () => reportsTab(true), settings };
-  async function load() { body.replaceChildren(pageLoading()); body.replaceChildren(await views[tab]()); animateIn(body); }
+  const views = { overview, inventory: adminContent.inventory, import: adminContent.importTasks, analytics: adminContent.analytics, product: adminContent.productAnalytics, log: adminContent.log, users, news, projects, tickets, reports: () => reportsTab(true), settings };
+  let revision = 0;
+  async function load() {
+    const current = ++revision;
+    body.replaceChildren(pageLoading());
+    const view = await views[tab]();
+    if (revision !== current) return;
+    body.replaceChildren(view);
+    animateIn(body);
+  }
   drawTabs(); load();
   return h('div', pageHead('Администрирование', 'Пользователи, контент сайта, обращения и настройки.'), tabs, body);
 }

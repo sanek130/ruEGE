@@ -1,5 +1,6 @@
 import { User, Mistake, Task, TaskStat } from '../models/index.js';
 import { isCatalogTask } from './catalog.js';
+import { repetitionSchedule } from '../../shared/preparation.js';
 import { dayKey } from './util.js';
 
 // Стрик: сколько дней подряд ученик занимается
@@ -20,7 +21,7 @@ export async function touchStreak(userId) {
   return s;
 }
 
-// Учёт ошибок для «Работы над ошибками»: задача закрывается после 2 верных решений подряд
+// Учёт ошибок и расписание повторений
 export async function recordResult(userId, task, correct, answer) {
   const taskId = task._id || task;
   if (isCatalogTask(taskId)) {
@@ -30,12 +31,20 @@ export async function recordResult(userId, task, correct, answer) {
   }
   if (!userId) return;
   const m = await Mistake.findOne({ user: userId, task: taskId });
+  const at = new Date();
   if (!correct) {
-    if (m) { m.wrongCount += 1; m.streak = 0; m.resolved = false; m.lastAnswer = answer; await m.save(); }
-    else await Mistake.create({ user: userId, task: taskId, n: task.n, lastAnswer: answer });
-  } else if (m && !m.resolved) {
-    m.streak += 1;
-    if (m.streak >= 2) m.resolved = true;
+    const schedule = repetitionSchedule(0, false, at);
+    if (m) {
+      m.wrongCount += 1;
+      Object.assign(m, { streak: 0, resolved: false, lastAnswer: answer, lastWrongAt: at,
+        reviewStage: schedule.stage, nextReviewAt: schedule.nextReviewAt });
+      await m.save();
+    } else await Mistake.create({ user: userId, task: taskId, n: task.n, lastAnswer: answer,
+      lastWrongAt: at, reviewStage: schedule.stage, nextReviewAt: schedule.nextReviewAt });
+  } else if (m && !m.resolved && (!m.nextReviewAt || m.nextReviewAt <= at)) {
+    const schedule = repetitionSchedule(m.reviewStage ?? m.streak, true, at);
+    Object.assign(m, { streak: schedule.stage, resolved: schedule.resolved,
+      reviewStage: schedule.stage, nextReviewAt: schedule.nextReviewAt });
     await m.save();
   }
 }
