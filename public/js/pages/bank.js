@@ -1,4 +1,4 @@
-import { h, icon, api, navigate, taskMeta, subject, store, select, pageHead, btnLoading, empty, debounce, pluralN, promptDialog, copyText, md } from '../core.js';
+import { h, icon, api, navigate, taskMeta, subject, store, select, pageHead, btnLoading, empty, debounce, pluralN, promptDialog, copyText, md, onCleanup } from '../core.js';
 import { previewBody } from '/shared/dsl.js';
 
 const statuses = [
@@ -70,6 +70,53 @@ export async function page({ query }) {
   const filterBadge = h('span.study-filter-badge');
   const extra = h('div.study-topic-filters');
   const reveals = new Map();
+  const solutions = new Map();
+  let inline = null;
+  let disposed = false;
+  function closeSolution() {
+    if (!inline) return;
+    inline.destroy?.();
+    inline.panel.hidden = true;
+    inline.panel.replaceChildren();
+    inline.button.setAttribute('aria-expanded', 'false');
+    inline.button.textContent = 'Решать';
+    inline = null;
+  }
+  onCleanup(() => { disposed = true; version++; closeSolution(); });
+
+  async function toggleSolution(task, panel, button, status) {
+    if (inline?.button === button) { closeSolution(); return; }
+    closeSolution();
+    const opened = { panel, button };
+    inline = opened;
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    button.textContent = 'Свернуть решение';
+    panel.replaceChildren(h('p.small.muted', { role: 'status' }, 'Открываем задание…'));
+    if (!solutions.has(task._id)) {
+      solutions.set(task._id, api('/attempts', { method: 'POST', body: { task: task._id }, silent: true })
+        .then(({ attempt }) => ({ id: attempt._id, item: attempt.items[0] }))
+        .catch((error) => { solutions.delete(task._id); throw error; }));
+    }
+    try {
+      const [{ mountSolution }, session] = await Promise.all([import('./bank-solution.js'), solutions.get(task._id)]);
+      if (session.checking) await session.checking;
+      if (disposed || inline !== opened) return;
+      opened.destroy = mountSolution(panel, session, (item) => {
+        task.progress.tried = true;
+        if (!item.pending) {
+          if (item.correct) task.progress.right = true;
+          else task.progress.wrong = true;
+        }
+        status.hidden = false;
+        status.textContent = item.pending ? 'Ответ сохранён' : item.correct ? 'Решено верно' : 'Была ошибка';
+      });
+    } catch (error) {
+      if (inline !== opened) return;
+      panel.replaceChildren(h('p', { role: 'alert' }, error.message),
+        h('button.btn.btn-ghost', { type: 'button', onclick: () => { closeSolution(); toggleSolution(task, panel, button, status); } }, 'Повторить'));
+    }
+  }
   let page = Math.max(0, Math.trunc(Number(query.page) || 0)), version = 0, report;
   let compact = query.view === 'compact';
   if (!query.view) {
@@ -84,11 +131,18 @@ export async function page({ query }) {
   const random = h('button.btn.btn-ghost.btn-sm', {
     type: 'button', disabled: true, title: 'Открыть одно случайное задание из результатов',
     onclick: (event) => btnLoading(event.currentTarget, async () => {
-      const randomPage = Math.max(0, Math.floor(Math.random() * Math.ceil(report.total / report.limit)));
-      const params = new URLSearchParams(Object.entries({ ...state, page: randomPage }).filter(([, value]) => value));
-      const data = await api('/tasks/study?' + params, { silent: true });
-      const task = data.items[Math.floor(Math.random() * data.items.length)];
-      if (task) return startStudy({ task: task._id });
+      if (!report?.items.length) return;
+      page = Math.floor(Math.random() * Math.ceil(report.total / report.limit));
+      updateURL();
+      const requested = version + 1;
+      await load();
+      if (disposed || version !== requested) return;
+      const buttons = list.querySelectorAll('button[data-bank-solve]');
+      const button = buttons[Math.floor(Math.random() * buttons.length)];
+      if (button) {
+        button.scrollIntoView({ block: 'center' });
+        button.click();
+      }
     }),
   }, icon('repeat', 15), 'Случайное');
   const deferred = debounce(() => { if (input.isConnected) reload(); }, 230);
@@ -239,11 +293,15 @@ export async function page({ query }) {
     }, 'Показать ответ');
     const response = h('div.study-answer', { hidden: true });
     const newState = task.progress.wrong ? 'Была ошибка' : task.progress.right ? 'Решено верно' : task.progress.tried ? 'Начато' : '';
+    const status = h('span.study-chip', { hidden: !newState }, newState);
+    const panel = h('div.study-inline-solution', { id: 'bank-solution-' + task._id, hidden: true });
+    const solve = h('button.btn.btn-primary.btn-sm', { type: 'button', 'aria-expanded': 'false',
+      'aria-controls': panel.id, 'data-bank-solve': '', onclick: () => toggleSolution(task, panel, solve, status) }, 'Решать');
     return h('article.card.study-item',
       h('div.row-between.study-card-head',
         h('div.study-item-meta', task.sourceId ? h('code', task.sourceId) : null,
           h('strong.study-number', '№ ' + task.n), h('span', { class: 'study-difficulty level-' + task.difficulty }, labels.difficulty[task.difficulty]),
-          task.topic ? h('span.study-chip', task.topic) : null, newState ? h('span.study-chip', newState) : null),
+          task.topic ? h('span.study-chip', task.topic) : null, status),
         h('div.row.study-card-tools', bookmark, h('button.icon-btn', { type: 'button', title: 'Скопировать ссылку', 'aria-label': 'Скопировать ссылку',
           onclick: () => copyText(location.origin + url({ task: task._id })) }, icon('link', 16)))),
       h('h2.study-item-title', cardTitle(task)),
@@ -253,9 +311,7 @@ export async function page({ query }) {
         task.hasPassage ? h('span', icon('book', 14), 'К общему тексту') : null,
         task.hasAnswer ? h('span.study-checked', icon('check', 14), 'Есть ответ') : task.answerStatus !== 'ok' ? h('span', 'Ключ проверяется') : null,
         h('span', formats[task.format] || formats.short)),
-      h('div.row.study-card-actions', h('button.btn.btn-primary.btn-sm', { type: 'button',
-        onclick: (event) => btnLoading(event.currentTarget, () => startStudy({ task: task._id })) }, 'Решать'),
-      task.canReveal ? show : null), task.canReveal ? response : null);
+      h('div.row.study-card-actions', solve, task.canReveal ? show : null), task.canReveal ? response : null, panel);
   }
 
   function updateURL() {
@@ -280,6 +336,7 @@ export async function page({ query }) {
       report = data;
       filters();
       count.textContent = pluralN(data.total, 'задание', 'задания', 'заданий');
+      closeSolution();
       list.replaceChildren(...(data.items.length ? data.items.map(card) : [empty('Заданий нет', 'Попробуйте убрать один из фильтров.',
         h('button.btn.btn-ghost', { type: 'button', onclick: () => reset.click() }, 'Сбросить фильтры'))]));
       start.disabled = !data.items.length;
@@ -291,7 +348,10 @@ export async function page({ query }) {
         h('button.btn.btn-ghost.btn-sm', { type: 'button', disabled: page + 1 >= pages, onclick: () => step(1) }, 'Далее'),
       ] : []));
     } catch (error) {
-      if (current === version) list.replaceChildren(empty(error.message, '', h('button.btn.btn-ghost', { type: 'button', onclick: load }, 'Повторить')));
+      if (current === version) {
+        closeSolution();
+        list.replaceChildren(empty(error.message, '', h('button.btn.btn-ghost', { type: 'button', onclick: load }, 'Повторить')));
+      }
     } finally { if (current === version) list.setAttribute('aria-busy', 'false'); }
   }
 

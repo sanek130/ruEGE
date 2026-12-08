@@ -1,92 +1,92 @@
-/* ruEGE — монохромная «Монохром»-система: тёмная по умолчанию, светлая по [data-theme="light"] */
+/* ruEGE — чёрно-белая палитра для светлой и тёмной тем */
 /* Общие цвета приложения, включая окна и всплывающие элементы вне основного контейнера. */
 :root {
-  --bg: #16191f;
-  --bg-2: #1b1f26;
-  --surface: #20252e;
-  --surface-2: #292f3a;
-  --surface-3: #323a49;
-  --border: #343c4a;
-  --border-2: #505d71;
-  --text: #eef1f7;
-  --text-2: #c1c9d7;
-  --text-3: #a7b3c5;
-  --text-4: #8290a4;
-  --accent: #bdcdeb;
-  --accent-2: #d7e3fa;
-  --accent-ink: #172231;
-  --accent-soft: #303e54;
-  --btn1-bg: #bdcdeb;
-  --btn1-ink: #172231;
-  --btn2-bg: #272e39;
-  --btn2-border: #424d5f;
-  --btn2-text: #e6ecf6;
-  --btn3-text: #c1c9d7;
+  --bg: #101010;
+  --bg-2: #1f1f1f;
+  --surface: #181818;
+  --surface-2: #2f2f2f;
+  --surface-3: #393939;
+  --border: #393939;
+  --border-2: #5c5c5c;
+  --text: #f5f5f5;
+  --text-2: #c8c8c8;
+  --text-3: #b2b2b2;
+  --text-4: #8e8e8e;
+  --accent: #f0f0f0;
+  --accent-2: #e2e2e2;
+  --accent-ink: #212121;
+  --accent-soft: #3d3d3d;
+  --btn1-bg: #cccccc;
+  --btn1-ink: #212121;
+  --btn2-bg: #2d2d2d;
+  --btn2-border: #4c4c4c;
+  --btn2-text: #ebebeb;
+  --btn3-text: #c8c8c8;
   --btn-h: 44px;
   --btn-px: 34px;
   --btn-fs: 14px;
   --bw: 1.5px;
   --r-btn: 999px;
   --r-card: 20px;
-  --ok: #8ac4a9;
-  --ok-soft: #294239;
-  --bad: #f0a2a4;
-  --bad-soft: #492e36;
-  --warn: #e9c183;
-  --warn-soft: #433829;
-  --info: #adc8f4;
-  --hl-y: #735a36;
-  --hl-g: #385e4e;
-  --hl-b: #395373;
-  --hl-p: #634259;
-  --sidebar-bg: #1a1e26;
-  --sidebar-surface: #252b35;
+  --ok: #ededed;
+  --ok-soft: #3c3c3c;
+  --bad: #dedede;
+  --bad-soft: #343434;
+  --warn: #e5e5e5;
+  --warn-soft: #393939;
+  --info: #e8e8e8;
+  --hl-y: #5d5d5d;
+  --hl-g: #555555;
+  --hl-b: #505050;
+  --hl-p: #4b4b4b;
+  --sidebar-bg: #1e1e1e;
+  --sidebar-surface: #2a2a2a;
   --sidebar-ink: var(--text);
   --sidebar-muted: var(--text-3);
   --sidebar-line: var(--border);
   --sidebar-active: var(--accent-soft);
   --sidebar-accent: var(--accent-2);
-  --ink-deep: #141c2b;
+  --ink-deep: #1b1b1b;
   --shadow: none;
   --shadow-sm: none;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f4f6fa;
-  --bg-2: #eef2f8;
-  --surface: #fff;
-  --surface-2: #edf1f7;
-  --surface-3: #e2e8f1;
-  --border: #d6deea;
-  --border-2: #a8b7cc;
-  --text: #192638;
-  --text-2: #374961;
-  --text-3: #51647d;
-  --text-4: #64758c;
-  --accent: #314f80;
-  --accent-2: #213c68;
+  --bg: #f7f7f7;
+  --bg-2: #f2f2f2;
+  --surface: #ffffff;
+  --surface-2: #f1f1f1;
+  --surface-3: #e7e7e7;
+  --border: #d7d7d7;
+  --border-2: #b5b5b5;
+  --text: #151515;
+  --text-2: #474747;
+  --text-3: #626262;
+  --text-4: #737373;
+  --accent: #222222;
+  --accent-2: #393939;
   --accent-ink: #fff;
-  --accent-soft: #e3ebf8;
-  --btn1-bg: #2a3b57;
+  --accent-soft: #eaeaea;
+  --btn1-bg: #393939;
   --btn1-ink: #fff;
   --btn2-bg: #fff;
-  --btn2-border: #ccd7e6;
-  --btn2-text: #243650;
-  --btn3-text: #374961;
-  --ok: #24644d;
-  --ok-soft: #e3f2eb;
-  --bad: #9c3848;
-  --bad-soft: #f9e9ee;
-  --warn: #805814;
-  --warn-soft: #fff1d7;
-  --info: #315b91;
-  --hl-y: #f4dfaa;
-  --hl-g: #cde7da;
-  --hl-b: #d0e0f6;
-  --hl-p: #efd8e6;
-  --sidebar-bg: #fbfcfe;
-  --sidebar-surface: #eef2f7;
-  --ink-deep: #223246;
+  --btn2-border: #d6d6d6;
+  --btn2-text: #343434;
+  --btn3-text: #474747;
+  --ok: #252525;
+  --ok-soft: #eeeeee;
+  --bad: #222222;
+  --bad-soft: #ededed;
+  --warn: #303030;
+  --warn-soft: #f2f2f2;
+  --info: #333333;
+  --hl-y: #e0e0e0;
+  --hl-g: #e1e1e1;
+  --hl-b: #dedede;
+  --hl-p: #dedede;
+  --sidebar-bg: #fcfcfc;
+  --sidebar-surface: #f2f2f2;
+  --ink-deep: #303030;
   color-scheme: light;
 }
 :root {
@@ -157,7 +157,7 @@ p { margin: 0 0 .75em; }
 .outlet { min-width: 0; padding: 26px clamp(20px, 3.4vw, 48px) 72px; outline: none; }
 .outlet > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
 .only-mobile { display: none !important; }
-.drawer { position: fixed; inset: 0; z-index: 80; background: rgba(10, 11, 8, .55); display: none; }
+.drawer { position: fixed; inset: 0; z-index: 80; background: rgba(11, 11, 11, .55); display: none; }
 .drawer.open { display: block; }
 .drawer-panel { width: min(300px, 86vw); height: 100%; background: var(--sidebar-bg); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--sidebar-line); }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 12px; }
@@ -306,7 +306,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 .toast-error { border-color: color-mix(in srgb, var(--bad) 50%, transparent); color: var(--bad); }
 .toast-ok { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .toast.out { opacity: 0; transform: translateY(8px); }
-.modal-wrap { position: fixed; inset: 0; z-index: 150; background: rgba(15, 16, 12, .6); display: grid; place-items: center; padding: 16px; }
+.modal-wrap { position: fixed; inset: 0; z-index: 150; background: rgba(15, 15, 15, .6); display: grid; place-items: center; padding: 16px; }
 .modal { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--r-lg); box-shadow: var(--shadow); outline: none; }
 .modal-wide { width: min(860px, 100%); }
 .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px 0; }
@@ -837,3 +837,11 @@ html.user-focus-mode .workspace-subject { display: none; }
 
 [hidden]:not([hidden="until-found"]) { display: none !important; }
 .admin-task-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Сохраняем различие состояний и пометок в монохромной палитре. */
+img[src="/logo.png"], img[src^="/avatars/"] { filter: grayscale(1); }
+.sample-option.sample-wrong, .ex-item.ex-bad { border-style: dashed; }
+.mark-bad { text-decoration: underline dashed; text-underline-offset: .2em; }
+:is(.sw-hl-g, .g-hl-g) { background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, currentColor 12%, transparent) 4px 5px); }
+:is(.sw-hl-b, .g-hl-b) { background-image: radial-gradient(color-mix(in srgb, currentColor 20%, transparent) 1px, transparent 1px); background-size: 5px 5px; }
+:is(.sw-hl-p, .g-hl-p) { background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, currentColor 12%, transparent) 3px 4px); }
