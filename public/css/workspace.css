@@ -300,3 +300,37 @@
   border-top: 1px solid var(--line);
 }
 .study-inline-solution .task-view { min-width: 0; }
+
+/* Мягкие карточки главной: светлые тона, hover — scale + расходящаяся «сфера» вместо тени */
+.home-step-list .card, .notebook, .workspace-topic, .workspace-modes a {
+  position: relative;
+  isolation: isolate;
+  transition: transform .25s cubic-bezier(.22, .61, .36, 1), border-color .2s;
+}
+.home-step-list .card::after, .notebook::after, .workspace-topic::after, .workspace-modes a::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: -70%;
+  width: 130%; aspect-ratio: 1;
+  transform: translateX(-50%) scale(.4);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #4f7cff) 16%, transparent), transparent 72%);
+  opacity: 0;
+  transition: transform .45s cubic-bezier(.22, .61, .36, 1), opacity .3s;
+  pointer-events: none;
+  z-index: -1;
+}
+.home-step-list .card:hover, .notebook:hover, .workspace-topic:hover, .workspace-modes a:hover {
+  transform: scale(1.02);
+  border-color: color-mix(in srgb, var(--accent, #4f7cff) 45%, var(--line-strong));
+}
+.home-step-list .card:hover::after, .notebook:hover::after, .workspace-topic:hover::after, .workspace-modes a:hover::after {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+}
+.home-step-list .card { background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 92%, var(--accent, #4f7cff) 8%), var(--panel) 60%); }
+.notebook { background-color: color-mix(in srgb, var(--panel-sunk) 88%, var(--blue-soft, transparent) 12%);
+  background-image: none; }
+@media (prefers-reduced-motion: reduce) {
+  .home-step-list .card, .notebook, .workspace-topic, .workspace-modes a { transition: none; }
+  .home-step-list .card:hover, .notebook:hover, .workspace-topic:hover, .workspace-modes a:hover { transform: none; }
+}
