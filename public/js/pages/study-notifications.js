@@ -8,10 +8,11 @@ export function reminder(stats) {
   const prefs = readLocal(key('settings'), null);
   const now = new Date();
   const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  if (!prefs?.enabled || `${pad(now.getHours())}:${pad(now.getMinutes())}` < prefs.time ||
+  const time = prefs?.time || '18:00';
+  if (prefs?.enabled === false || `${pad(now.getHours())}:${pad(now.getMinutes())}` < time ||
       readLocal(key('shown'), '') === day) return null;
-  const unfinished = stats?.history.find((item) => item.status === 'active');
-  const due = stats?.totals.dueMistakes;
+  const unfinished = stats?.history?.find((item) => item.status === 'active');
+  const due = stats?.totals?.dueMistakes;
   const [message, href, action] = due
     ? [`Пора повторить задания с ошибками: ${due}.`, '/mistakes?status=due', 'Повторить ошибки']
     : unfinished ? ['У вас осталась незавершённая тренировка.', '/solve/' + unfinished._id, 'Продолжить']
@@ -25,8 +26,8 @@ export function reminder(stats) {
 
 export function page() {
   const prefs = readLocal(key('settings'), null);
-  const enabled = h('input', { type: 'checkbox', checked: Boolean(prefs?.enabled) });
-  const time = h('input.input', { type: 'time', required: true, value: prefs?.time || '17:00' });
+  const enabled = h('input', { type: 'checkbox', checked: prefs ? Boolean(prefs.enabled) : true });
+  const time = h('input.input', { type: 'time', required: true, value: prefs?.time || '18:00' });
   const status = h('p.small', { role: 'status' });
   return h('div.study-flow.stack', pageHead('Уведомления', 'Напоминания о тренировках и повторениях'),
     h('form.card.stack', { onsubmit: (event) => {

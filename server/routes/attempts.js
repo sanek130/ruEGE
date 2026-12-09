@@ -98,7 +98,7 @@ async function present(req, a, role) {
   if (role === 'teacher') showAnswers = true;
   return {
     attempt: {
-      _id: a._id, kind: a.kind, mode: a.mode, title: a.title, status: a.status, subject: a.subject,
+      _id: a._id, kind: a.kind, mode: a.mode, title: a.title, status: a.status, subject: a.subject, endless: a.endless,
       variant: a.variant, assignment: a.assignment, settings: a.settings,
       primary: a.primary, secondary: a.secondary, maxPrimary: a.maxPrimary, fullExam: a.fullExam,
       startedAt: a.startedAt, finishedAt: a.finishedAt, user: a.user,
@@ -217,6 +217,13 @@ r.post('/', wrap(async (req, res) => {
     const tmeta = taskMeta(t.subject || 'russian', t.n);
     taskList = [t];
     Object.assign(doc, { kind: 'training', title: 'Задание ' + t.n + (tmeta?.title ? ' · ' + tmeta.title : '') });
+  } else if (b.endless != null && /^\d{1,2}$/.test(String(b.endless).trim())) {
+    const n = Math.trunc(Number(b.endless));
+    const meta = taskMeta('russian', n);
+    if (!meta) fail(400, 'Неизвестный номер задания');
+    taskList = await sampleTasksCombined({ subject: 'russian', n, visibility: 'public' }, 30);
+    if (!taskList.length) fail(404, 'Пока нет заданий с таким номером');
+    Object.assign(doc, { kind: 'training', endless: n, title: 'Бесконечно · задание ' + n + (meta.title ? ' · ' + meta.title : '') });
   } else if (b.training) {
     const n = Number(b.training.n);
     const meta = taskMeta('russian', n);

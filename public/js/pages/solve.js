@@ -159,7 +159,6 @@ export async function page({ params, query }) {
   const termActions = h('div.term-actions');
   const termTop = h('div.term-top', h('button.term-grip', { type: 'button', 'aria-label': 'Панель задания', title: 'Терминал решения' }, icon('grip', 14)),
     h('div.term-ticker', tkNum, tkSub), termIndicators, termActions);
-  const termRail = h('div.term-rail');
   const termRailR = h('div.term-rail-r');
   const footZone = h('div.term-foot-zone');
   const termClock = h('span.term-clock', '00:00:00');
@@ -205,12 +204,11 @@ export async function page({ params, query }) {
         h('h1', A.title || 'Решение'),
         subEl),
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
-    termTop, termRail, h('div.ege-columns', panel, side), termRailR, termBot,
+    termTop, h('div.ege-columns', panel, side), termRailR, termBot,
     h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
     edgeL, edgeR, kbdHint,
   );
   termActions.append(
-    h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Скрыть/показать рейл инструментов', title: 'Рейл инструментов', onclick: (e) => { const on = root.classList.toggle('rail-hidden'); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, icon('menu', 15)),
     h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Скрыть/показать панель заданий', title: 'Панель заданий', onclick: (e) => { const on = root.classList.toggle('side-hidden'); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, icon('grid', 15)),
     h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Сбросить раскладку', title: 'Сбросить раскладку панелей', onclick: () => { try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage */ } window.dispatchEvent(new Event('ruege:layout-reset')); } }, icon('layers', 15)),
     h('a.btn.btn-ghost.btn-sm', { href: back, 'aria-label': 'Выйти к списку', title: 'Выйти к списку' }, icon('logout', 15)));
@@ -218,6 +216,7 @@ export async function page({ params, query }) {
   function kindLabel() {
     const k = A.mode === 'diagnostic' ? 'Диагностика' : { exam: 'Пробный вариант', training: 'Тренировка', mistakes: 'Работа над ошибками' }[A.kind] || '';
     const parts = [k, pluralN(A.items.length, 'задание', 'задания', 'заданий')];
+    if (A.endless) parts.push('бесконечный режим');
     if (A.assignment) parts.push('работа от учителя');
     if (A.status === 'finished') parts.push('завершено ' + fmtDateTime(A.finishedAt));
     return parts.join(' · ');
@@ -569,27 +568,19 @@ export async function page({ params, query }) {
       view.el,
     );
     body.append(ohlc, card);
-    // левый рейл: переносим тулбар разметки + сервисные кнопки
-    const toolsEl = view.el.querySelector?.('.task-tools');
-    termRail.replaceChildren();
+    // правый стеклянный рейл: разметка + сервисные действия — всегда справа от карточки
+    const toolsEl = stageOn ? view.el.querySelector?.('.task-tools') : null;
+    termRailR.replaceChildren();
+    const rrail = h('div.term-rail-in');
     if (toolsEl && toolsEl.querySelector('.tool-btn')) {
       toolsEl.classList.add('term-tools');
-      termRail.append(toolsEl);
+      rrail.append(toolsEl, h('div.rail-sep'));
     }
-    const railActs = h('div');
-    railActs.append(h('div.rail-sep'));
-    if (t.rules?.length && ruleInfo(t.rules[0])) railActs.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Правило · Alt+R', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 15)));
-    if (hintsCountSafe(t) && active() && isOwner && A.settings?.allowHints !== false) railActs.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказка', 'aria-label': 'Открыть подсказку', onclick: () => openHint(0) }, icon('bulb', 15)));
-    if (isOwner && active() && isExam) railActs.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: flagged.has(cur) ? 'Снять флажок' : 'Флажок', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ } renderNums(); renderCard(); } }, icon('flag', 15)));
-    if (canBookmark) railActs.append(booking());
-    if (review && t.revealed) railActs.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Разбор', 'aria-label': 'К разбору', onclick: () => { const d = body.querySelector('details.collapse'); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } }, icon('book', 15)));
-    termRail.append(railActs);
-    // правый рельс — сервисные действия (Pravex rail.bottom)
-    termRailR.replaceChildren();
-    const rrail = h('div');
-    if (canBookmark) rrail.append(h('button.tool-btn.rail-btn' + (saved.has(t._id) ? ' on' : ''), { type: 'button', title: saved.has(t._id) ? 'Убрать из отложенных' : 'Отложить', 'aria-label': 'Отложить задание', onclick: (e) => booking(true).click() }, icon('star', 15)));
-    if (isOwner && active() && isExam) rrail.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: 'Флажок', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ } renderNums(); renderCard(); } }, icon('flag', 15)));
-    if (t.rules?.length && ruleInfo(t.rules[0])) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Правило', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('layers', 15)));
+    if (t.rules?.length && ruleInfo(t.rules[0])) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Правило · Alt+R', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 15)));
+    if (hintsCountSafe(t) && active() && isOwner && A.settings?.allowHints !== false) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказка', 'aria-label': 'Открыть подсказку', onclick: () => openHint(0) }, icon('bulb', 15)));
+    if (isOwner && active() && isExam) rrail.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: flagged.has(cur) ? 'Снять флажок' : 'Флажок', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ } renderNums(); renderCard(); } }, icon('flag', 15)));
+    if (canBookmark) rrail.append(booking());
+    if (review && t.revealed) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Разбор', 'aria-label': 'К разбору', onclick: () => { const d = body.querySelector('details.collapse'); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } }, icon('book', 15)));
     rrail.append(h('div.rail-sep'), h('span.sp'));
     rrail.append(
       h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказки', 'aria-label': 'Подсказки по разметке', onclick: () => { const s = side.querySelector('.side-extra'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, icon('bulb', 15)),
@@ -944,6 +935,7 @@ export async function page({ params, query }) {
       if (A.assignment) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/assignment/' + A.assignment }, icon('chart', 16), 'Таблица класса'));
       else if (A.variant) links.append(h('a.btn.btn-ghost.btn-block', { href: '/results/variant/' + A.variant }, icon('chart', 16), 'Таблица результатов'));
       if (isOwner && A.items.some((x) => !x.pending && x.score != null && x.score < x.max)) links.append(h('a.btn.btn-ghost.btn-block', { href: '/mistakes' }, icon('repeat', 16), 'Работа над ошибками'));
+      if (isOwner && A.endless) links.append(h('button.btn.btn-primary.btn-block', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => startStudy({ endless: A.endless })) }, icon('repeat', 16), 'Ещё партия · задание ' + A.endless));
       if (isOwner && A.variant && !A.assignment) links.append(h('button.btn.btn-ghost.btn-block', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await api('/attempts', { method: 'POST', body: { variant: A.variant, restart: true, variantPractice: A.mode === 'exam-practice' } }); navigate('/solve/' + r.attempt._id); }) }, icon('repeat', 16), 'Решить ещё раз'));
       prog.append(links);
     }

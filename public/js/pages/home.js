@@ -1,40 +1,24 @@
 import { event, homeVariation } from '../telemetry.js';
-import { h, icon, api, store, subject, subjectKey, navigate } from '../core.js';
-
-const steps = [
-  ['Оцените уровень', 'Короткая диагностика подскажет, какие темы повторить первыми.'],
-  ['Соберите план', 'Выберите цель и время на подготовку — план учтёт ошибки и результаты занятий.'],
-  ['Решайте и разбирайте', 'После каждого ответа — объяснение и правило; ошибки уходят в повторение через 1, 3, 7, 14 и 30 дней.'],
-];
-const marquee = ['Тренажёр', 'Банк заданий', 'Пробные варианты', 'Конспекты', 'Тренинг теории', 'Работа над ошибками', 'Сочинение', 'Статистика', 'Классы'];
-
-function sample() {
-  const result = h('div.sample-result', { role: 'status' }, 'Один вариант ответа');
-  const buttons = ['звонИт', 'звОнит'].map((word, i) => h('button.sample-option', {
-    type: 'button', 'aria-pressed': 'false',
-    onclick: () => {
-      buttons.forEach((b, j) => { b.classList.toggle('sample-right', j === 0); b.classList.toggle('sample-wrong', i === 1 && j === i); b.setAttribute('aria-pressed', String(i === j)); });
-      result.textContent = i === 0 ? 'Верно. ЗвонИт, звонИшь, звонЯт.' : 'Ударение падает на И — звонИт.';
-    },
-  }, h('kbd', String(i + 1)), word));
-  return h('div.notebook',
-    h('div.notebook-meta', icon('edit', 17), 'Быстрое упражнение', h('span', '№ 04')),
-    h('div.notebook-question', 'Куда падает ударение?'),
-    h('div.notebook-word', 'звон', h('span', 'и'), 'т'),
-    h('div.sample-options', buttons), result);
-}
+import { h, icon, api, store, subject, subjectKey, navigate, btnLoading, pluralN, fmtDate } from '../core.js';
+import { startStudy } from './bank.js';
+import { reminder } from './study-notifications.js';
 
 export async function page() {
   const s = subject();
-  const [{ rows }, { items }, variation] = await Promise.all([
+  const logged = Boolean(store.user);
+  const [counts, mine, variation, stats, assignments] = await Promise.all([
     api('/tasks/counts'),
     api('/attempts/mine?limit=8', { silent: true }).catch(() => ({ items: [] })),
     homeVariation(),
+    logged ? api('/stats/me', { silent: true }).catch(() => null) : null,
+    logged ? api('/classes/assignments/mine', { silent: true }).catch(() => null) : null,
   ]);
+  const rows = counts.rows;
   const total = rows.reduce((acc, r) => acc + r.count, 0);
-  const recent = items.find((a) => a.status === 'active');
-  const experiment = Boolean(variation && !recent);
-  event('home.view', experiment);
+  const recent = (mine.items || []).find((a) => a.status === 'active');
+  const remind = stats ? reminder(stats) : null;
+  const pendingWorks = (assignments?.assigned || []).filter((a) => !a.my || a.my.status !== 'finished');
+  event('home.view', Boolean(variation && !recent));
 
   const subjects = store.meta?.subjects || [];
   const subjectPick = subjects.length > 1 ? h('select.input.hero-subject', {
@@ -45,119 +29,89 @@ export async function page() {
     },
   }, subjects.map((item) => h('option', { value: item.slug, selected: item.slug === s.slug }, item.title))) : null;
 
-  const card = (cls, kicker, title, text, foot, extra) => h('article.bento-card.cx-card.' + cls,
-    h('i.cx-ring', h('b')),
-    h('span.bento-kicker.cx-eb', kicker),
-    h('h3.bento-title', title),
-    h('p.bento-text', text),
-    extra || null,
-    h('div.bento-foot', foot));
+  const openAssignment = async (a, btn) => {
+    btn.disabled = true;
+    try {
+      const r = await api('/attempts', { method: 'POST', body: { assignment: a._id } });
+      navigate('/solve/' + r.attempt._id);
+    } catch (e) { btn.disabled = false; throw e; }
+  };
 
-  const root = h('div',
-    h('section.hero-full',
-      subjectPick,
-      h('span.hero-kicker', 'ЕГЭ · 2026 · ' + (s?.title || 'предмет')),
-      h('h1.hero-title.metal-text', 'Подготовка без хаоса.'),
-      h('p.hero-subtitle', 'Персональный план, тренажёр, разборы и прогресс — в одном месте. Начните без регистрации: прогресс сохранится в браузере.'),
-      h('div.hero-actions',
-        h('a.btn.btn-primary.btn-lg', { href: recent ? '/solve/' + recent._id : '/trainer', onclick: () => event('home.cta', experiment) },
-          icon('play', 18), recent ? 'Продолжить решение' : variation === 'b' ? 'Выбрать задания' : 'Начать тренировку'),
-        h('a.btn.btn-ghost.btn-lg', { href: '/diagnostic' }, 'Пройти диагностику')),
-      h('p.hero-meta', 'Бесплатно · Один аккаунт на все устройства · ' + total.toLocaleString('ru-RU') + ' заданий в банке')),
-
-    h('section.window-wrap', h('div.window.cx-card',
-      h('i.cx-ring', h('b')),
-      h('div.window-bar',
-        h('div.window-dots', h('i'), h('i'), h('i')),
-        h('span.window-title', 'ruEGE — быстрое упражнение · № 04'),
-        h('span.window-chip', 'demo')),
-      h('div.window-body', sample()))),
-
-    h('section.bento',
-      card('c4', '01 · Тренажёр', 'Подборки от 5 до 30 заданий',
-        'Выберите номер, сложность и формат. Проверка сразу, с разбором каждого пропуска и ссылкой на правило.',
-        [h('a.btn.btn-primary', { href: '/trainer' }, icon('target', 16), 'Открыть тренажёр'),
-         h('a.btn.btn-ghost', { href: '/train' }, 'Тренировка по номерам')]),
-      card('c2', '02 · Банк', total.toLocaleString('ru-RU') + ' заданий в банке',
-        'Фильтры по теме, сложности, формату ответа и вашему прогрессу. Пресеты подборок сохраняются.',
-        [h('a.btn.btn-ghost', { href: '/bank' }, 'Открыть банк')],
-        h('div.bento-nums', (s?.tasks || []).map((t) => h('a.bento-num', { href: '/train/' + t.n, title: t.title }, String(t.n).padStart(2, '0'))))),
-      card('c2', '03 · Варианты', 'Пробники как на экзамене',
-        'Полный формат ЕГЭ: таймер 3 ч 30 мин, ответы после завершения, таблица результатов.',
-        [h('a.btn.btn-ghost', { href: '/variants' }, 'Выбрать вариант')]),
-      card('c2', '04 · Ошибки', 'Повторение по дням',
-        'Каждая ошибка возвращается через 1, 3, 7, 14 и 30 дней — пока правило не закрепится.',
-        [h('a.btn.btn-ghost', { href: '/mistakes' }, 'Мои ошибки')]),
-      card('c2', '05 · Сочинение', 'Конструктор задания 27',
-        'План по критериям, черновик со счётчиком слов, версии текста и чек-лист самопроверки.',
-        [h('a.btn.btn-ghost', { href: '/essay' }, 'Открыть конструктор')]),
-      card('c2', '06 · Статистика', 'Прогноз баллов',
-        'Точность по темам, календарь активности и пороги «аттестат / вуз» на одной шкале.',
-        [h('a.btn.btn-ghost', { href: '/me' }, 'Личный кабинет')]),
-      card('c2', '07 · Теория', 'Правила без зубрёжки',
-        'Короткие конспекты, тесты по правилам и практика применения на каждом номере.',
-        [h('a.btn.btn-ghost', { href: '/theory' }, 'Конспекты'),
-         h('a.btn.btn-ghost', { href: '/drill' }, 'Тренинг правил')]),
-      card('c6', '', 'Учителям: классы, работы и таблицы результатов',
-        'Соберите вариант из банка, выдайте классу по коду и смотрите, кто открыл подсказку.',
-        [h('a.btn.btn-ghost', { href: '/teacher' }, 'Кабинет учителя'),
-         h('a.btn.btn-ghost', { href: '/classes' }, 'Классы')])),
-
-    h('div.mq', h('div.mq-track', [...marquee, ...marquee].map((label) => h('span', label)))),
-
-    h('section.split',
-      h('div',
-        h('span.hero-kicker', 'Как это работает'),
-        h('h2.split-title', 'Из ошибки — в уверенное правило.')),
-      h('div',
-        h('p.split-text', 'Разбор связывает ответ с правилом, а интервальное повторение проверяет, что правило закрепилось. Пробные варианты показывают, как распределять время между заданиями.'),
-        h('ol.split-steps', steps.map(([label, text]) => h('li', h('div', h('b', label), h('p.muted', text))))))),
-
-    h('section.cta-band',
-      h('h2.hero-title.metal-text', 'Начните с одной темы.'),
-      h('div.hero-actions',
-        h('a.btn.btn-primary.btn-lg', { href: '/trainer' }, icon('play', 18), 'Открыть тренажёр'),
-        h('a.btn.btn-ghost.btn-lg', { href: '/onboarding' }, 'Настроить подготовку')),
-      h('p.hero-meta', 'Бесплатно · Без регистрации · ЕГЭ 2026')));
-
-  // drag-to-scale на bento-панелях: тянем за уголок, масштаб 0.85–1.25, dblclick — сброс
-  const scaleKey = 'ruege:home-scales';
-  let scales = {};
-  try { scales = JSON.parse(localStorage.getItem(scaleKey) || '{}') || {}; } catch { /* storage */ }
-  root.querySelectorAll('.bento-card').forEach((panel, index) => {
-    const key = 'b' + index;
-    const saved = Number(scales[key]);
-    if (saved >= 0.85 && saved <= 1.25) { panel.style.transform = 'scale(' + saved + ')'; panel.classList.add('is-scaled'); }
-    const grip = h('button.bento-grip', { type: 'button', 'aria-label': 'Масштабировать панель',
-      title: 'Потяните вверх/вниз для масштаба · двойной клик — сброс' }, icon('grip', 13));
-    panel.append(grip);
-    let drag = null;
-    grip.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      e.preventDefault(); e.stopPropagation();
-      drag = { y: e.clientY, s: Number(scales[key]) || 1 };
-      grip.setPointerCapture(e.pointerId);
+  // Бесконечное решение по типу задания: карточки в ряд, тянем мышью/пальцем
+  const endlessRow = h('div.endless-row', { role: 'list' });
+  const taskTypes = s?.tasks || [];
+  if (taskTypes.length) {
+    taskTypes.forEach((t) => {
+      endlessRow.append(h('button.endless-card.cx-card', { type: 'button', role: 'listitem', onclick: (e) => btnLoading(e.currentTarget, () => startStudy({ endless: t.n })) },
+        h('i.cx-ring', h('b')),
+        h('span.endless-num', String(t.n).padStart(2, '0')),
+        h('span.endless-title', t.title || 'Задание ' + t.n),
+        h('span.endless-go', icon('play', 14), 'Решать')));
     });
-    grip.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const s = Math.min(1.25, Math.max(0.85, drag.s + (drag.y - e.clientY) * 0.005));
-      scales[key] = +s.toFixed(3);
-      panel.style.transform = 'scale(' + s + ')';
-      panel.classList.add('is-scaled');
-    });
-    const end = () => {
-      if (!drag) return;
+    let drag = null, justDragged = false;
+    const stopDrag = () => {
+      justDragged = Boolean(drag?.moved);
       drag = null;
-      try { localStorage.setItem(scaleKey, JSON.stringify(scales)); } catch { /* storage */ }
+      window.removeEventListener('pointermove', onDragMove);
     };
-    grip.addEventListener('pointerup', end);
-    grip.addEventListener('pointercancel', end);
-    grip.addEventListener('dblclick', () => {
-      delete scales[key];
-      panel.style.transform = '';
-      panel.classList.remove('is-scaled');
-      try { localStorage.setItem(scaleKey, JSON.stringify(scales)); } catch { /* storage */ }
+    endlessRow.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { x: e.clientX, left: endlessRow.scrollLeft, moved: false };
+      window.addEventListener('pointermove', onDragMove);
+      window.addEventListener('pointerup', stopDrag, { once: true });
+      window.addEventListener('pointercancel', stopDrag, { once: true });
     });
-  });
+    const onDragMove = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 6) drag.moved = true;
+      if (drag.moved) endlessRow.scrollLeft = drag.left - dx;
+    };
+    endlessRow.addEventListener('click', (e) => {
+      if (justDragged) { e.preventDefault(); e.stopPropagation(); justDragged = false; }
+    }, true);
+  }
+
+  const root = h('div.home-v2',
+    h('section.home-top',
+      h('div.home-top-row',
+        subjectPick,
+        h('span.home-total', total.toLocaleString('ru-RU'), ' заданий ФИПИ в банке'))),
+
+    remind,
+
+    pendingWorks.length ? h('section.home-block',
+      h('h2.home-h', icon('edit', 18), 'Домашнее задание от учителя'),
+      h('div.list', pendingWorks.slice(0, 5).map((a) => {
+        const late = a.deadline && new Date(a.deadline) < new Date();
+        return h('div.list-item',
+          h('div', h('b', a.title),
+            h('div.muted.small', [pluralN(a.tasks || 0, 'задание', 'задания', 'заданий'), a.deadline ? 'до ' + fmtDate(a.deadline) : 'без срока', late ? 'срок прошёл' : ''].filter(Boolean).join(' · '))),
+          h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: (e) => openAssignment(a, e.currentTarget) },
+            a.my?.status === 'active' ? 'Продолжить' : 'Выполнить'));
+      })),
+      pendingWorks.length > 5 ? h('a.link-btn', { href: '/classes' }, 'Все работы ', icon('chevronR', 14)) : null) : null,
+
+    h('section.home-block',
+      h('h2.home-h', icon('play', 18), 'Тренировка'),
+      h('div.home-actions',
+        h('a.btn.btn-primary.btn-lg', { href: recent ? '/solve/' + recent._id : '/trainer', onclick: () => event('home.cta', Boolean(variation && !recent)) },
+          icon('play', 18), recent ? 'Продолжить решение' : 'Тренажёр'),
+        ...[5, 15].map((minutes) => h('button.btn.btn-ghost.btn-lg', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => startStudy({ quick: minutes })) },
+          icon('clock', 16), minutes + ' минут')),
+        h('a.btn.btn-ghost.btn-lg', { href: '/train' }, 'По номерам')),
+      h('p.muted.small', 'Короткие подборки с проверкой и разбором каждого ответа.')),
+
+    h('section.home-block',
+      h('h2.home-h', icon('book', 18), 'ФИПИ · банк заданий'),
+      h('div.home-actions',
+        h('a.btn.btn-ghost.btn-lg', { href: '/bank' }, icon('target', 16), 'Открыть банк'),
+        h('a.btn.btn-ghost.btn-lg', { href: '/variants' }, icon('chart', 16), 'Пробные варианты'),
+        h('a.btn.btn-ghost.btn-lg', { href: '/mistakes' }, icon('repeat', 16), 'Ошибки'))),
+
+    taskTypes.length ? h('section.home-block',
+      h('h2.home-h', icon('layers', 18), 'Бесконечное решение', h('span.home-hint', 'по типу задания · тяните ряд вбок')),
+      endlessRow) : null);
+
   return root;
 }

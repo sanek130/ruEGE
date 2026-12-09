@@ -110,6 +110,7 @@ const AttemptSchema = new Schema({
   assignment: ref('Assignment'),
   kind: { type: String, enum: ['exam', 'training', 'mistakes'], default: 'exam' },
   title: String,
+  endless: Number,
   mode: { type: String, enum: ['diagnostic', 'mini', 'speed', 'exam-practice'] },
   items: [AttemptItemSchema],
   events: [{ type: { type: String }, task: ref('Task'), n: Number, data: Schema.Types.Mixed, at: { type: Date, default: Date.now } }],
