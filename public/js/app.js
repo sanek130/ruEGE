@@ -143,7 +143,12 @@ function openComfort() {
     choice('Ширина чтения', 'Можно сделать строки короче или вместить больше текста.', width),
     choice('Повышенный контраст', 'Усиливает границы, текст и состояния элементов.', contrast),
     choice('Минимум движения', 'Отключает анимации и плавные перемещения.', motion),
-    choice('Режим фокуса', 'Скрывает боковое меню; на экране появится кнопка выхода.', focus));
+    choice('Режим фокуса', 'Скрывает боковое меню; на экране появится кнопка выхода.', focus),
+    h('div.comfort-row', h('span', h('strong', 'Раскладка панелей'), h('small', 'Позиции перетаскиваемых панелей на странице решения.')),
+      h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => {
+        try { localStorage.removeItem('ruege:layout'); } catch { /* local storage unavailable */ }
+        window.dispatchEvent(new Event('ruege:layout-reset'));
+      } }, 'Сбросить раскладку')));
   modal({ title: 'Удобство и доступность', body });
   const save = () => {
     const next = { scale: scale.value, width: width.value, contrast: contrast.checked, motion: motion.checked, focus: focus.checked,
