@@ -150,6 +150,17 @@ export async function page({ params, query }) {
         h('stop', { offset: '0%', 'stop-color': '#a78bfa' }), h('stop', { offset: '100%', 'stop-color': '#22d3ee' }))),
       h('circle.ring-bg', { cx: 23, cy: 23, r: 19 }), ringFg), ringNum);
   const streakEl = h('span.solve-streak', icon('fire', 14), '0');
+  const indAnswered = h('span.term-ind', h('b', '0/0'));
+  const indAcc = h('span.term-ind', 'точность ', h('b', '—'));
+  const termIndicators = h('div.term-indicators', streakEl, indAnswered, indAcc);
+  const tkNum = h('span.tk-num', '—');
+  const tkSub = h('span.tk-sub', '');
+  const termActions = h('div.term-actions');
+  const termTop = h('div.term-top', h('button.term-grip', { type: 'button', 'aria-label': 'Панель задания', title: 'Терминал решения' }, icon('grip', 14)),
+    h('div.term-ticker', tkNum, tkSub), termIndicators, termActions);
+  const termRail = h('div.term-rail');
+  const footZone = h('div.term-foot-zone');
+  const termClock = h('span.term-clock', '00:00:00');
   const forksPending = new Set(), forksDone = new Set();
   let forkFor = -1, slideDir = 0;
   const prevBest = store.user?.streak?.best || 0;
@@ -158,27 +169,28 @@ export async function page({ params, query }) {
   const ACC_FOR_RULE = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
 
   const numsNav = h('div.ege-question-steps', { role: 'tablist', 'aria-label': 'Задания' });
-  const strip = h('div.ege-question-strip', h('span', 'ЗАДАНИЕ'), numsNav, h('span.ege-step-of', `из ${A.items.length}`));
+  const strip = h('div.ege-question-strip', numsNav);
+  const termBot = h('div.term-bot', strip, footZone, termClock);
   const topNum = h('span.ege-task-number');
   const topTitle = h('b');
   const topSub = h('small');
   const topMeta = h('div.ege-task-meta');
-  const topBar = h('div.ege-exercise-top', h('div.ege-task-id', topNum, h('span', topTitle, topSub)), topMeta, streakEl, ring);
+  const topBar = h('div.ege-exercise-top', h('div.ege-task-id', topNum, h('span', topTitle, topSub)), topMeta, ring);
   const body = h('div.ege-exercise-body');
-  const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, topBar, strip, body);
-  if (panel.requestFullscreen && document.fullscreenEnabled) {
-    const expand = h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => {
+  const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, topBar, body);
+  if (root.requestFullscreen && document.fullscreenEnabled) {
+    const expand = h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Полный экран', title: 'Полный экран', onclick: async () => {
       try {
-        if (document.fullscreenElement === panel) await document.exitFullscreen();
-        else await panel.requestFullscreen();
+        if (document.fullscreenElement === root) await document.exitFullscreen();
+        else await root.requestFullscreen();
       } catch { toast('Полноэкранный режим недоступен', 'warn'); }
-    } }, 'Полный экран');
+    } }, icon('monitor', 15));
     const syncFullscreen = () => {
-      expand.textContent = document.fullscreenElement === panel ? 'Закрыть полный экран' : 'Полный экран';
+      expand.title = document.fullscreenElement === root ? 'Выйти из полного экрана' : 'Полный экран';
     };
     document.addEventListener('fullscreenchange', syncFullscreen);
     onCleanup(() => document.removeEventListener('fullscreenchange', syncFullscreen));
-    topBar.append(expand);
+    termActions.append(expand);
   }
   const side = h('aside.ege-aside');
   const subEl = h('p', kindText);
@@ -192,10 +204,14 @@ export async function page({ params, query }) {
         h('h1', A.title || 'Решение'),
         subEl),
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
-    h('div.ege-columns', panel, side),
+    termTop, termRail, h('div.ege-columns', panel, side), termBot,
     h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
     edgeL, edgeR, kbdHint,
   );
+  termActions.append(
+    h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Скрыть/показать панель заданий', title: 'Панель заданий', onclick: (e) => { const on = root.classList.toggle('side-hidden'); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, icon('grid', 15)),
+    h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Сбросить раскладку', title: 'Сбросить раскладку панелей', onclick: () => { try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage */ } window.dispatchEvent(new Event('ruege:layout-reset')); } }, icon('layers', 15)),
+    h('a.btn.btn-ghost.btn-sm', { href: back, 'aria-label': 'Выйти к списку', title: 'Выйти к списку' }, icon('logout', 15)));
 
   function kindLabel() {
     const k = A.mode === 'diagnostic' ? 'Диагностика' : { exam: 'Пробный вариант', training: 'Тренировка', mistakes: 'Работа над ошибками' }[A.kind] || '';
@@ -231,7 +247,7 @@ export async function page({ params, query }) {
   if (isOwner) persistDrafts();
   let saving = Promise.resolve(true);
   const saveNotice = h('span.solve-save', { role: 'status' });
-  topBar.append(saveNotice);
+  termIndicators.append(saveNotice);
   const flush = (onExit = false) => {
     saving = saving.then(async () => {
       if (!pending.size) return true;
@@ -283,6 +299,7 @@ export async function page({ params, query }) {
   const warned = new Set(clock.warned || []);
   let lastTick = performance.now();
   panel.inert = paused && isOwner && active();
+  if (paused) root.classList.add('term-paused');
 
   function saveClock() {
     itemsClock[cur] = Math.floor(itemSeconds);
@@ -315,6 +332,13 @@ export async function page({ params, query }) {
       timerEl.textContent = formatDuration(left == null ? totalSeconds : Math.ceil(left / 1000));
       timerEl.classList.toggle('low', left != null && left <= 60000);
     }
+    if (termClock) {
+      const secs = left == null ? Math.floor(totalSeconds) : Math.max(0, Math.ceil(left / 1000));
+      const hh = Math.floor(secs / 3600), mm = Math.floor((secs % 3600) / 60), ss = secs % 60;
+      termClock.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      termClock.classList.toggle('low', left != null && left <= 300000);
+      termClock.classList.toggle('hot', left == null ? itemSeconds > 180 : false);
+    }
     if (itemTimer) {
       itemTimer.hidden = !showClock;
       itemTimer.textContent = formatDuration(itemSeconds);
@@ -340,6 +364,7 @@ export async function page({ params, query }) {
     tick();
     paused = !paused;
     panel.inert = paused;
+    root.classList.toggle('term-paused', paused);
     if (pauseButton) pauseButton.textContent = paused ? 'Продолжить' : 'Пауза';
     saveClock();
     queueTime();
@@ -433,6 +458,7 @@ export async function page({ params, query }) {
   }
   const hintCache = {};
 
+  const hintsCountSafe = (tt) => tt.hintsCount || 0;
   // ---------- карточка ----------
   function renderCard() {
     const it = A.items[cur];
@@ -446,6 +472,8 @@ export async function page({ params, query }) {
     topNum.textContent = String(it.n).padStart(2, '0');
     topTitle.textContent = `Задание ${it.n}`;
     topSub.textContent = meta.title || `Номер в КИМ: ${it.n}`;
+    tkNum.textContent = '№' + it.n + (meta.short ? ' · ' + meta.short : '');
+    tkSub.textContent = [meta.title, DIFF[t.difficulty]].filter(Boolean).join(' · ');
     clear(topMeta);
     topMeta.append(
       h('span', DIFF[t.difficulty] || ''),
@@ -494,17 +522,33 @@ export async function page({ params, query }) {
       },
       openRule, onReport: (word) => reportDialog({ task: t._id, word }),
     });
+    const ohlc = h('div.ohlc',
+      h('span.ohlc-item.ohlc-your', 'ваш: ', h('b', it.answer ? String(it.answer).slice(0, 24) : '—')),
+      h('span.ohlc-item.ohlc-true', 'верный: ', h('b', review && t.revealed && t.answer ? String(t.answer).split('|').slice(0, 3).join('/') : '—')),
+      h('span.ohlc-item.ohlc-score', 'баллы: ', h('b', { class: review && it.score != null ? (it.score >= it.max ? 'ok' : it.score > 0 ? 'part' : 'bad') : '' }, it.score != null ? `${it.score}/${it.max}` : '—')),
+      h('span.ohlc-item.ohlc-time', 'время: ', h('b', '', '00:00')));
     const card = h('details.solve-task-card', { open: true },
       h('summary', 'Свернуть или развернуть задание'),
       ...(t.sourceId ? [h('div.muted.small.mb', 'Код задания ', h('code', t.sourceId))] : []),
       ...(t.instruction ? [h('div.task-instr', { html: md(t.instruction) })] : []),
       view.el,
     );
-    body.append(card);
-    const toolsEl = view.el.querySelector?.('.task-tools') || body.querySelector('.task-tools');
-    if (toolsEl) makeDockable(toolsEl, layoutStore, 'tools');
-    makeDockable(strip, layoutStore, 'strip');
-    makeDockable(side, layoutStore, 'aside');
+    body.append(ohlc, card);
+    // левый рейл: переносим тулбар разметки + сервисные кнопки
+    const toolsEl = view.el.querySelector?.('.task-tools');
+    termRail.replaceChildren();
+    if (toolsEl && toolsEl.querySelector('.tool-btn')) {
+      toolsEl.classList.add('term-tools');
+      termRail.append(toolsEl);
+    }
+    const railActs = h('div');
+    railActs.append(h('div.rail-sep'));
+    if (t.rules?.length && ruleInfo(t.rules[0])) railActs.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Правило · Alt+R', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 15)));
+    if (hintsCountSafe(t) && active() && isOwner && A.settings?.allowHints !== false) railActs.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказка', 'aria-label': 'Открыть подсказку', onclick: () => openHint(0) }, icon('bulb', 15)));
+    if (isOwner && active() && isExam) railActs.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: flagged.has(cur) ? 'Снять флажок' : 'Флажок', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ } renderNums(); renderCard(); } }, icon('flag', 15)));
+    if (canBookmark) railActs.append(booking());
+    if (review && t.revealed) railActs.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Разбор', 'aria-label': 'К разбору', onclick: () => { const d = body.querySelector('details.collapse'); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } }, icon('book', 15)));
+    termRail.append(railActs);
 
     // подсказки
     const hintsCount = t.hintsCount || 0;
@@ -530,30 +574,46 @@ export async function page({ params, query }) {
     }
     if (t.answerType === 'essay' && review) body.append(essayGrading(it));
 
-    // развилка после проверки: вместо прокрутки к разбору — экран выбора ветки
+    // multi-pane после проверки: полотно C делится на 4 pane
     const showFork = forksPending.has(cur) && !forksDone.has(cur) && review && t.revealed && isOwner && !it.pending && it.checked && t.answerType !== 'essay';
     if (showFork) {
       forkFor = cur;
       const dismiss = () => { forksDone.add(cur); forksPending.delete(cur); forkFor = -1; renderCard(); };
-      const branch = (acc, ic, title, text, onclick, external) => h('button.fork-card.acc-' + acc,
-        { type: 'button', onclick },
-        h('span.ico', icon(ic, 18)), h('b', title), h('span', text),
-        external ? h('span.fork-hint', 'Откроется в новой вкладке') : null);
-      const similarBtn = !it.correct ? branch(2, 'repeat', 'Похожее задание', 'Сразу решать задание на ту же тему', () => {
-        forksDone.add(cur); forkFor = -1;
-        startStudy({ similar: t._id, exclude: A.items.map((x) => x.task._id) }, back);
-      }) : null;
-      body.append(h('div.fork-screen',
-        h('div.fork-title', 'Ответ проверен — куда дальше?'),
-        h('div.fork-grid',
-          branch(0, 'book', 'Разбор', 'Пошаговое объяснение с верным ответом', dismiss),
-          t.rules?.length ? branch(1, 'branch', 'Правило', ruleInfo(t.rules[0])?.title || 'Открыть правило', () => { forksDone.add(cur); forkFor = -1; openRule(t.rules[0]); }) : null,
-          similarBtn,
-          branch(3, 'chevronR', cur < A.items.length - 1 ? 'Следующее' : 'Завершить', cur < A.items.length - 1 ? `Задание ${A.items[cur + 1].n}` : 'Итоги и статистика', () => {
-            forksDone.add(cur); forkFor = -1;
-            if (cur < A.items.length - 1) go(cur + 1); else finish();
-          })),
-        h('div.fork-hint', 'Esc — вернуться к заданию')));
+      const pane = (dotCls, title, val, bodyContent, idx) => {
+        const p = h('section.pane.pane-enter', { style: `animation-delay:${idx * 40}ms` },
+          h('header.pane-head', h('i.dot.' + dotCls), title, h('span.pane-val', val),
+            h('span.pane-ctl',
+              h('button', { type: 'button', title: 'Развернуть', 'aria-label': 'Развернуть панель', onclick: (e) => { const g = e.currentTarget.closest('.pane-grid'); p.classList.toggle('expanded'); g?.querySelectorAll('.pane.expanded').forEach((x) => { if (x !== p) x.classList.remove('expanded'); }); } }, icon('monitor', 12)),
+              h('button', { type: 'button', title: 'Закрыть', 'aria-label': 'Закрыть панель', onclick: () => { p.remove(); if (!body.querySelector('.pane')) dismiss(); } }, icon('x', 12)))),
+          h('div.pane-body', bodyContent));
+        p.querySelector('.pane-head').addEventListener('dblclick', () => {
+          const g = p.closest('.pane-grid');
+          p.classList.toggle('expanded');
+          g?.querySelectorAll('.pane.expanded').forEach((x) => { if (x !== p) x.classList.remove('expanded'); });
+        });
+        return p;
+      };
+      const v = verdictOf(it);
+      const scoreTxt = `${it.score}/${it.max}`;
+      const p1 = pane(v === 'ok' ? 'ok' : v === 'part' ? 'ok' : 'bad', 'Задание', scoreTxt,
+        h('dl.solve-answer-summary',
+          h('dt', 'Ваш ответ'), h('dd', it.answer || 'Пропущено'),
+          h('dt', 'Правильный ответ'), h('dd', String(t.answer || '—').split('|').join(' / '))), 0);
+      const rule = t.rules?.length ? ruleInfo(t.rules[0]) : null;
+      const p3 = pane('violet', 'Правило', rule ? 'открыто' : 'нет', rule ? h('div',
+        h('p.small', rule.text),
+        h('a.ege-rule-link', { href: `/theory/${rule.theory}#${rule.anchor}`, target: '_blank', rel: 'noopener' }, 'Открыть теорию ', icon('chevronR', 13))) : h('p.muted.small', 'К этому заданию правило не привязано.'), 2);
+      const nextBtn = cur < A.items.length - 1
+        ? h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: () => { forksDone.add(cur); forkFor = -1; go(cur + 1); } }, 'Далее · задание ' + A.items[cur + 1].n, icon('chevronR', 14))
+        : h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: () => { forksDone.add(cur); forkFor = -1; finish(); } }, 'Завершить', icon('check', 14));
+      const p4 = pane('amber', 'Следующий шаг', '', h('div.pane-next',
+        nextBtn,
+        !it.correct ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => { forksDone.add(cur); forkFor = -1; startStudy({ similar: t._id, exclude: A.items.map((x) => x.task._id) }, back); } }, icon('repeat', 14), 'Похожее задание') : null,
+        h('a.btn.btn-ghost.btn-sm', { href: `/theory` }, icon('book', 14), 'Теория')) , 3);
+      body.append(h('div.pane-grid',
+        p1,
+        pane('info', 'Разбор по пропускам', '', buildExplanation(t, view, { onReport: () => reportDialog({ task: t._id }) }), 1),
+        p3, p4));
     } else if (review && t.revealed) {
       const det = h('details.collapse', { open: !isExam || A.items.length < 6 },
         h('summary', 'Разбор ответа', icon('chevronD', 18)),
@@ -591,8 +651,15 @@ export async function page({ params, query }) {
           (isOwner && active() ? h('button.btn.btn-ok', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, 'Завершить') : null),
       ),
     );
-    body.append(foot);
-    makeDockable(foot, layoutStore, 'foot');
+    footZone.replaceChildren(foot);
+    const timeB = ohlc.querySelector('.ohlc-time b');
+    if (timeB) {
+      const s = Math.floor(itemSeconds);
+      timeB.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      timeB.className = s > 300 ? 'low' : s > 180 ? 'hot' : '';
+    }
+    const yourB = ohlc.querySelector('.ohlc-your b');
+    if (yourB && view?.getAnswer) yourB.textContent = String(view.getAnswer() || '—').slice(0, 24) || '—';
   }
 
   // burst частиц + конфетти при рекорде стрика
@@ -685,9 +752,9 @@ export async function page({ params, query }) {
     if (it.pending) { toast('Ответ сохранён. К этому заданию эталон ещё проверяется — оно не влияет на балл.', 'warn'); renderNums(); renderCard(); renderSide(); return; }
     if (it.correct) {
       burst(document.querySelector('[data-check]'));
-      forksPending.add(index);
       updateStreak(r.streak);
     }
+    if (it.task.answerType !== 'essay') forksPending.add(index);
     toast(it.correct ? 'Верно' : it.score > 0 ? 'Частично верно' : 'Неверно — посмотрите разбор', it.correct ? 'ok' : 'error');
     renderNums(); renderCard(); renderSide();
   }
@@ -723,17 +790,23 @@ export async function page({ params, query }) {
       streakEl.lastChild.textContent = st;
       streakEl.style.display = st > 0 ? '' : 'none';
     }
+    if (indAnswered) indAnswered.querySelector('b').textContent = `${n}/${A.items.length}`;
+    if (indAcc) {
+      const checkedItems = A.items.filter((x) => x.checked && !x.pending && x.max > 0);
+      const b = indAcc.querySelector('b');
+      if (checkedItems.length) {
+        const ok = checkedItems.filter((x) => x.score >= x.max).length;
+        const pct = Math.round((ok / checkedItems.length) * 100);
+        b.textContent = pct + '%';
+        b.className = pct >= 70 ? 'ok' : pct >= 40 ? 'part' : 'bad';
+        indAcc.classList.toggle('ok', pct >= 70); indAcc.classList.toggle('bad', pct < 40);
+      } else { b.textContent = '—'; b.className = ''; indAcc.classList.remove('ok', 'bad'); }
+    }
   }
   function onLayoutReset() {
     Object.keys(layoutStore).forEach((k) => delete layoutStore[k]);
     try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage unavailable */ }
     resetDocked(root);
-    makeDockable(strip, layoutStore, 'strip');
-    makeDockable(side, layoutStore, 'aside');
-    const toolsEl = body.querySelector('.task-tools');
-    if (toolsEl) makeDockable(toolsEl, layoutStore, 'tools');
-    const footEl = body.querySelector('.task-foot');
-    if (footEl) makeDockable(footEl, layoutStore, 'foot');
     toast('Раскладка панелей сброшена', 'ok');
   }
   window.addEventListener('ruege:layout-reset', onLayoutReset);
@@ -748,6 +821,30 @@ export async function page({ params, query }) {
     const canPeek = !(active() && isOwner);
     const rkey = t.rules?.[0];
     const rule = rkey && ruleInfo(rkey);
+
+    // watchlist — список заданий работы
+    const watchFilter = { f: 'all' };
+    const watchRows = h('div');
+    const drawWatch = () => {
+      clear(watchRows);
+      A.items.forEach((x, i) => {
+        if (watchFilter.f === 'wrong' && !(x.score != null && x.score < x.max)) return;
+        if (watchFilter.f === 'flag' && !flagged.has(i)) return;
+        const st = x.checked && !x.pending ? (x.score >= x.max ? 'ok' : x.score > 0 ? 'part' : 'bad') : (x.answer || x.state?.essay) ? 'dim' : 'dim';
+        const mark = st === 'ok' ? '✓' : st === 'bad' ? '✗' : st === 'part' ? '½' : flagged.has(i) ? '⚑' : '·';
+        watchRows.append(h('button.tw-row' + (i === cur ? ' current' : ''), { type: 'button', onclick: () => go(i) },
+          h('span', String(x.n).padStart(2, '0')),
+          h('span.tw-score', x.score != null ? `${x.score}/${x.max}` : '—'),
+          h('span.tw-st ' + (st === 'part' ? 'warn' : st), mark)));
+      });
+    };
+    const wfBtn = (f, label) => h('button.tw-f' + (watchFilter.f === f ? ' on' : ''), { type: 'button', onclick: () => { watchFilter.f = f; drawWatch(); watch.querySelectorAll('.tw-f').forEach((b, j) => b.classList.toggle('on', ['all', 'wrong', 'flag'][j] === f)); } }, label);
+    const watch = h('div.term-watch',
+      h('div.tw-head', h('span.tw-kicker', 'Задания'), h('span.tw-filters', wfBtn('all', 'все'), wfBtn('wrong', 'ошибки'), wfBtn('flag', 'флажки'))),
+      watchRows,
+      h('div.tw-score-big', h('b', A.primary != null ? A.primary : answered), h('span', A.primary != null ? 'первичных баллов' : 'отвечено')));
+    drawWatch();
+    side.append(watch);
 
     // правило к заданию
     if (rule && (canPeek || A.settings?.allowRules !== false)) {
