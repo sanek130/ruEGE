@@ -710,7 +710,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
   .verdict-axis { display: none; }
 }
 @media (max-width: 860px) {
-  .term-rail { display: none; }
+  .term-rail, .term-rail-r { display: none; }
   .term-top { position: sticky; top: 66px; z-index: 45; }
   .term-bot { position: sticky; bottom: 0; z-index: 45; }
   .solve-stage.term-paused .ege-exercise-body { filter: blur(3px) saturate(.6); }
@@ -724,3 +724,37 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
   .solve-stage.side-hidden { grid-template-columns: 44px minmax(0, 1fr) 0px; }
   .solve-stage.side-hidden .ege-aside { display: none; }
 }
+
+/* 6.9 · Pravex-порты: правая колонка, ось вердиктов, watchlist-колонки, правый рельс */
+@media (min-width: 861px) {
+  .solve-stage { grid-template: "top top top top" 48px "rail canvas side rail2" minmax(0, 1fr) "bot bot bot bot" 56px / 44px minmax(0, 1fr) minmax(0, 272px) 40px; }
+  .solve-stage .term-rail-r { grid-area: rail2; }
+  .solve-stage.side-hidden { grid-template-columns: 44px minmax(0, 1fr) 0px 40px; }
+  .solve-stage.side-hidden .ege-aside { display: none; }
+  .solve-stage.rail-hidden { grid-template-columns: 0px minmax(0, 1fr) minmax(0, 272px) 40px; }
+  .solve-stage.rail-hidden .term-rail { display: none; }
+  .solve-stage.rail-hidden.side-hidden { grid-template-columns: 0px minmax(0, 1fr) 0px 40px; }
+  .solve-stage.side-hidden .term-rail-r, .solve-stage.rail-hidden .term-rail-r { display: flex; }
+  .term-rail-r { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0;
+    border-left: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 55%, transparent); }
+  .term-rail-r .tool-btn { width: 30px; height: 30px; min-width: 30px; }
+  .term-rail-r .rail-sep { width: 20px; }
+  .term-rail-r .sp { flex: 1; }
+}
+/* ось вердиктов — правая кромка полотна (аналог .tags у Pravex) */
+.ege-exercise-panel { position: relative; }
+.verdict-axis { position: absolute; right: 4px; top: 90px; bottom: 12px; z-index: 25;
+  display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; pointer-events: none; }
+.verdict-axis .v-pill { pointer-events: auto; }
+.v-pill { transition: transform .12s ease; }
+.v-pill.flash, .task-text .gap.flash, .task-text .slot.flash { animation: v-flash .6s ease; }
+@keyframes v-flash { 0%,100% { transform: scale(1); } 40% { transform: scale(1.35); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); } }
+/* watchlist: шапка колонок + правое выравнивание (аналог .wl-cols/.wl-row) */
+.term-watch .wl-cols { display: grid; grid-template-columns: 30px 56px 1fr; gap: 6px; padding: 0 8px 6px;
+  font: 600 9.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-4); }
+.term-watch .wl-cols span:nth-child(n+2) { text-align: right; }
+.tw-row .tw-score, .tw-row .tw-st { text-align: right; }
+.term-watch .wl-scroll { max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+/* тикер-пилюли в топбаре */
+.term-ticker .tk-sub { display: inline-flex; gap: 6px; }
+.term-ticker .tk-sub .pill-mini { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-2); color: var(--text-4); }

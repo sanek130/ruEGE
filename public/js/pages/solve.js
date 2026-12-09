@@ -159,6 +159,7 @@ export async function page({ params, query }) {
   const termTop = h('div.term-top', h('button.term-grip', { type: 'button', 'aria-label': 'Панель задания', title: 'Терминал решения' }, icon('grip', 14)),
     h('div.term-ticker', tkNum, tkSub), termIndicators, termActions);
   const termRail = h('div.term-rail');
+  const termRailR = h('div.term-rail-r');
   const footZone = h('div.term-foot-zone');
   const termClock = h('span.term-clock', '00:00:00');
   const forksPending = new Set(), forksDone = new Set();
@@ -204,11 +205,12 @@ export async function page({ params, query }) {
         h('h1', A.title || 'Решение'),
         subEl),
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
-    termTop, termRail, h('div.ege-columns', panel, side), termBot,
+    termTop, termRail, h('div.ege-columns', panel, side), termRailR, termBot,
     h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
     edgeL, edgeR, kbdHint,
   );
   termActions.append(
+    h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Скрыть/показать рейл инструментов', title: 'Рейл инструментов', onclick: (e) => { const on = root.classList.toggle('rail-hidden'); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, icon('menu', 15)),
     h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Скрыть/показать панель заданий', title: 'Панель заданий', onclick: (e) => { const on = root.classList.toggle('side-hidden'); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, icon('grid', 15)),
     h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Сбросить раскладку', title: 'Сбросить раскладку панелей', onclick: () => { try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage */ } window.dispatchEvent(new Event('ruege:layout-reset')); } }, icon('layers', 15)),
     h('a.btn.btn-ghost.btn-sm', { href: back, 'aria-label': 'Выйти к списку', title: 'Выйти к списку' }, icon('logout', 15)));
@@ -473,7 +475,9 @@ export async function page({ params, query }) {
     topTitle.textContent = `Задание ${it.n}`;
     topSub.textContent = meta.title || `Номер в КИМ: ${it.n}`;
     tkNum.textContent = '№' + it.n + (meta.short ? ' · ' + meta.short : '');
-    tkSub.textContent = [meta.title, DIFF[t.difficulty]].filter(Boolean).join(' · ');
+    clear(tkSub);
+    if (meta.title) tkSub.append(h('span.tk-sub-label', meta.title));
+    if (DIFF[t.difficulty]) tkSub.append(h('span.pill-mini', DIFF[t.difficulty]));
     clear(topMeta);
     topMeta.append(
       h('span', DIFF[t.difficulty] || ''),
@@ -549,6 +553,33 @@ export async function page({ params, query }) {
     if (canBookmark) railActs.append(booking());
     if (review && t.revealed) railActs.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Разбор', 'aria-label': 'К разбору', onclick: () => { const d = body.querySelector('details.collapse'); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } }, icon('book', 15)));
     termRail.append(railActs);
+    // правый рельс — сервисные действия (Pravex rail.bottom)
+    termRailR.replaceChildren();
+    const rrail = h('div');
+    if (canBookmark) rrail.append(h('button.tool-btn.rail-btn' + (saved.has(t._id) ? ' on' : ''), { type: 'button', title: saved.has(t._id) ? 'Убрать из отложенных' : 'Отложить', 'aria-label': 'Отложить задание', onclick: (e) => booking(true).click() }, icon('star', 15)));
+    if (isOwner && active() && isExam) rrail.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: 'Флажок', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ } renderNums(); renderCard(); } }, icon('flag', 15)));
+    if (t.rules?.length && ruleInfo(t.rules[0])) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Правило', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('layers', 15)));
+    rrail.append(h('div.rail-sep'), h('span.sp'));
+    rrail.append(
+      h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказки', 'aria-label': 'Подсказки по разметке', onclick: () => { const s = side.querySelector('.side-extra'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, icon('bulb', 15)),
+      h('button.tool-btn.rail-btn', { type: 'button', title: 'Сообщить об ошибке', 'aria-label': 'Сообщить об ошибке', onclick: () => reportDialog({ task: t._id }) }, icon('alert', 15)));
+    termRailR.append(rrail);
+    // ось вердиктов у правой кромки полотна
+    panel.querySelector('.verdict-axis')?.remove();
+    if (review && t.revealed) {
+      const marks = [...body.querySelectorAll('.gap.v-ok, .gap.v-bad, .gap.v-miss, .slot.v-ok, .slot.v-bad, .slot.v-miss')];
+      if (marks.length) {
+        const axis = h('div.verdict-axis', { role: 'list', 'aria-label': 'Вердикты по пропускам' });
+        marks.forEach((el, i) => {
+          const ok = el.classList.contains('v-ok');
+          const miss = el.classList.contains('v-miss');
+          axis.append(h('button.v-pill' + (ok ? ' ok' : miss ? ' part' : ' bad'), { type: 'button', role: 'listitem',
+            title: `Пропуск ${i + 1}: ${ok ? 'верно' : miss ? 'нет ответа' : 'ошибка'}`,
+            onclick: () => { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, String(i + 1)));
+        });
+        panel.append(axis);
+      }
+    }
 
     // подсказки
     const hintsCount = t.hintsCount || 0;
@@ -841,7 +872,8 @@ export async function page({ params, query }) {
     const wfBtn = (f, label) => h('button.tw-f' + (watchFilter.f === f ? ' on' : ''), { type: 'button', onclick: () => { watchFilter.f = f; drawWatch(); watch.querySelectorAll('.tw-f').forEach((b, j) => b.classList.toggle('on', ['all', 'wrong', 'flag'][j] === f)); } }, label);
     const watch = h('div.term-watch',
       h('div.tw-head', h('span.tw-kicker', 'Задания'), h('span.tw-filters', wfBtn('all', 'все'), wfBtn('wrong', 'ошибки'), wfBtn('flag', 'флажки'))),
-      watchRows,
+      h('div.wl-cols', h('span', '№'), h('span', 'Балл'), h('span', 'Ст.')),
+      h('div.wl-scroll', watchRows),
       h('div.tw-score-big', h('b', A.primary != null ? A.primary : answered), h('span', A.primary != null ? 'первичных баллов' : 'отвечено')));
     drawWatch();
     side.append(watch);
