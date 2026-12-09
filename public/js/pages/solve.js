@@ -437,7 +437,7 @@ export async function page({ params, query }) {
   document.addEventListener('keydown', navKeys);
 
   // ---------- свайп по фону карточки + клик → ветвление ----------
-  const SWIPE_IGNORE = 'button,input,textarea,select,a,label,summary,[contenteditable],.task-tools,.gap,.slot,.w,.rowline,.rowbox,.pane,.verdict-axis';
+  const SWIPE_IGNORE = 'button,input,textarea,select,a,label,summary,[contenteditable],.task-tools,.gap,.slot,.w,.rowline,.rowbox,.pane,.verdict-axis,.workspace-draw';
   let swipe = null, lastSwipeAt = 0;
   body.addEventListener('pointerdown', (e) => {
     if (paused || !stageOn || e.button !== 0 || e.target.closest(SWIPE_IGNORE)) return;
