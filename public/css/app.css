@@ -95,6 +95,7 @@
   --font-brand: 'Unbounded', 'Inter', system-ui, sans-serif;
   --font-text: 'Literata', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-dyslexic: 'Atkinson Hyperlegible', 'Inter', system-ui, sans-serif;
   --r: 10px; --r-sm: 8px; --r-lg: var(--r-card);
   --topbar: 64px; --rail: 226px;
   --text-xs: 12px; --text-sm: 13px; --text-base: 15px; --text-md: 17px; --text-lg: 19px; --text-xl: 26px; --text-2xl: 32px;
@@ -102,7 +103,7 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--text-base)/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--text-base) var(--font); line-height: var(--line-height, 1.55); -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-2); }
 button { font: inherit; color: inherit; }
@@ -332,7 +333,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 .sw-hl-y { background: var(--hl-y); } .sw-hl-g { background: var(--hl-g); } .sw-hl-b { background: var(--hl-b); } .sw-hl-p { background: var(--hl-p); }
 
 /* prose */
-.prose { font-size: var(--text-base); line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.prose { font-size: var(--text-base); line-height: var(--line-height, 1.7); color: var(--text); overflow-wrap: anywhere; }
 .prose h1, .prose h2 { font-size: var(--text-lg); margin-top: 1.4em; }
 .prose h3 { font-size: var(--text-md); margin-top: 1.2em; }
 .prose p, .prose ul, .prose ol { margin: 0 0 .9em; }
@@ -666,6 +667,7 @@ a.list-item:hover { background: var(--surface-2); color: var(--text); }
 .th-mark.th-att .th-pin { background: var(--warn); }
 .th-mark.th-vuz .th-pin { background: var(--accent); }
 .th-mark.th-fc .th-pin { background: var(--ok); height: 28px; margin-top: -3px; }
+.th-mark.th-goal .th-pin { background: var(--accent-2, var(--accent)); height: 26px; margin-top: -2px; border-radius: 4px; }
 .th-label { display: block; margin-top: 4px; font-size: var(--text-xs); color: var(--text-2); white-space: nowrap; }
 .th-ends { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--text-3); }
 .exam-chart { width: 100%; height: auto; display: block; }
@@ -849,7 +851,7 @@ html[data-text-scale="large"] {
 html[data-text-scale="xlarge"] {
   --text-xs: 15px; --text-sm: 16px; --text-base: 19px; --text-md: 21px; --text-lg: 24px; --text-xl: 30px; --text-2xl: 38px;
 }
-.task-instr { font-size: var(--text-md); color: var(--text); margin-bottom: 16px; line-height: 1.65; max-width: 72ch; }
+.task-instr { font-size: var(--text-md); color: var(--text); margin-bottom: 16px; line-height: var(--line-height, 1.65); max-width: 72ch; }
 html[data-reading-width="narrow"] .ege-main { max-width: 1180px; margin-inline: auto; }
 html[data-reading-width="narrow"] .prose { max-width: 68ch; }
 html[data-reading-width="wide"] .ege-main { max-width: none; }
@@ -909,3 +911,22 @@ img[src="/logo.png"], img[src^="/avatars/"] { filter: grayscale(1); }
   @keyframes rb-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
   @keyframes rb-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
 }
+
+/* ---- шрифт для дислексии (self-hosted, без CDN) ---- */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible-700.woff2') format('woff2');
+}
+html.user-dyslexic-font body,
+html.user-dyslexic-font .prose, html.user-dyslexic-font .task-text,
+html.user-dyslexic-font .task-instr, html.user-dyslexic-font .card,
+html.user-dyslexic-font .modal, html.user-dyslexic-font .table {
+  font-family: var(--font-dyslexic);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

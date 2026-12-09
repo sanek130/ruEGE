@@ -92,7 +92,7 @@ function toggleTheme() {
 }
 
 const comfortKey = 'ruege-comfort';
-const comfortDefaults = { scale: 'normal', width: 'normal', contrast: false, motion: false, focus: false };
+const comfortDefaults = { scale: 'normal', width: 'normal', contrast: false, motion: false, focus: false, dyslexic: false, leading: 1.55 };
 function comfortSettings() {
   try { return { ...comfortDefaults, ...JSON.parse(localStorage.getItem(comfortKey) || '{}') }; }
   catch { return { ...comfortDefaults }; }
@@ -120,6 +120,8 @@ function applyComfort(value = comfortSettings()) {
   root.classList.toggle('user-high-contrast', Boolean(value.contrast));
   root.classList.toggle('user-reduced-motion', Boolean(value.motion));
   root.classList.toggle('user-focus-mode', Boolean(value.focus));
+  root.classList.toggle('user-dyslexic-font', Boolean(value.dyslexic));
+  root.style.setProperty('--line-height', String(value.leading ?? 1.55));
   syncFocusExit(Boolean(value.focus));
 }
 function openComfort() {
@@ -130,19 +132,26 @@ function openComfort() {
   const width = h('select.input', {}, ...[['normal', 'Обычная'], ['narrow', 'Узкая для чтения'], ['wide', 'Широкая']]
     .map(([key, label]) => h('option', { value: key, selected: value.width === key }, label)));
   const check = (key) => h('input', { type: 'checkbox', checked: Boolean(value[key]) });
-  const contrast = check('contrast'), motion = check('motion'), focus = check('focus');
+  const contrast = check('contrast'), motion = check('motion'), focus = check('focus'), dyslexic = check('dyslexic');
+  const leading = h('input', { type: 'range', min: '1.2', max: '2.0', step: '0.1', value: String(value.leading ?? 1.55),
+    'aria-label': 'Межстрочный интервал' });
+  const leadingOut = h('output', { class: 'small.muted', for: undefined }, (value.leading ?? 1.55).toFixed(1));
   const body = h('div.comfort-list',
     choice('Размер текста', 'Увеличивает интерфейс и условия заданий.', scale),
+    choice('Межстрочный интервал', 'Более воздушный текст — от 1.2 до 2.0.', h('span.row', leading, leadingOut)),
+    choice('Шрифт для дислексии', 'Atkinson Hyperlegible — шрифт с различимыми буквами.', dyslexic),
     choice('Ширина чтения', 'Можно сделать строки короче или вместить больше текста.', width),
     choice('Повышенный контраст', 'Усиливает границы, текст и состояния элементов.', contrast),
     choice('Минимум движения', 'Отключает анимации и плавные перемещения.', motion),
     choice('Режим фокуса', 'Скрывает боковое меню; на экране появится кнопка выхода.', focus));
   modal({ title: 'Удобство и доступность', body });
   const save = () => {
-    const next = { scale: scale.value, width: width.value, contrast: contrast.checked, motion: motion.checked, focus: focus.checked };
+    const next = { scale: scale.value, width: width.value, contrast: contrast.checked, motion: motion.checked, focus: focus.checked,
+      dyslexic: dyslexic.checked, leading: Number(leading.value) };
     try { localStorage.setItem(comfortKey, JSON.stringify(next)); } catch { /* local storage unavailable */ }
     applyComfort(next);
   };
+  leading.addEventListener('input', () => { leadingOut.value = Number(leading.value).toFixed(1); save(); });
   body.addEventListener('change', save);
   body.append(h('div.comfort-help', h('kbd', 'Ctrl'), ' + ', h('kbd', 'Shift'), ' + ', h('kbd', 'F'), ' — режим фокуса'));
 }
