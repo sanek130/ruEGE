@@ -15,9 +15,16 @@ async function canSee(viewer, uid) {
   return !!(await Klass.exists({ teacher: viewer._id, students: uid }));
 }
 
-async function statsFor(uid) {
+// tz — смещение часового пояса пользователя в минутах к востоку от UTC
+// (Москва = 180). По умолчанию MSK для обратной совместимости.
+const tzParam = (q) => {
+  const n = Number(q);
+  return Number.isFinite(n) ? Math.max(-720, Math.min(840, n)) : 180;
+};
+
+async function statsFor(uid, tz = 180) {
   const id = new mongoose.Types.ObjectId(String(uid));
-  const user = await User.findById(id).select('name email streak createdAt lastSeen role');
+  const user = await User.findById(id).select('name email streak createdAt lastSeen role targetScore');
   if (!user) fail(404, 'Пользователь не найден');
   const attempts = await Attempt.find({ user: id }).sort({ updatedAt: -1 }).select('title kind status primary secondary maxPrimary fullExam startedAt finishedAt items.n items.correct items.checked items.checkedAt items.secondsSpent items.answer items.score items.max items.pending items.hints items.rules assignment variant');
   const byN = {};
@@ -50,12 +57,12 @@ async function statsFor(uid) {
       if (!item.checked || item.pending || !item.answer) continue;
       const at = item.checkedAt || a.finishedAt || a.startedAt;
       if (!at) continue;
-      const d = new Date(at.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
+      const d = new Date(at.getTime() + tz * 60000).toISOString().slice(0, 10);
       days[d] = (days[d] || 0) + 1;
     }
   }
   return {
-    user: { _id: user._id, name: user.name, email: user.email, streak: user.streak, createdAt: user.createdAt, lastSeen: user.lastSeen },
+    user: { _id: user._id, name: user.name, email: user.email, streak: user.streak, targetScore: user.targetScore ?? null, createdAt: user.createdAt, lastSeen: user.lastSeen },
     totals: {
       attempts: attempts.length, finished: attempts.filter((a) => a.status === 'finished').length,
       solved, right, percent: solved ? Math.round((right / solved) * 100) : 0, hints, rules,
@@ -66,7 +73,12 @@ async function statsFor(uid) {
       dueMistakes,
       openMistakes: Object.values(mByN).reduce((s, x) => s + x.open, 0),
     },
-    byN: Object.values(byN).sort((a, b) => a.n - b.n).map((b) => ({ ...b, averageSeconds: b.timed ? Math.round(b.seconds / b.timed) : null, percent: b.max ? Math.round((b.score / b.max) * 100) : 0, mistakes: mByN[b.n] || { open: 0, resolved: 0 } })),
+    byN: Object.values(byN).sort((a, b) => a.n - b.n).map((b) => ({ ...b, averageSeconds: b.timed ? Math.round(b.seconds / b.timed) : null,
+      // percent — доля набранных баллов (учитывает частичные ответы),
+      // accuracy — точность: верные / решённые. Для «силы темы» нужна accuracy.
+      percent: b.max ? Math.round((b.score / b.max) * 100) : 0,
+      accuracy: b.solved ? Math.round((b.correct / b.solved) * 100) : 0,
+      mistakes: mByN[b.n] || { open: 0, resolved: 0 } })),
     mistakesByN: mByN,
     recentExams: exams.slice(0, 5).map((a) => ({ score: a.secondary, at: a.finishedAt })),
     days,
@@ -75,12 +87,12 @@ async function statsFor(uid) {
   };
 }
 
-r.get('/me', wrap(async (req, res) => res.json(await statsFor(req.user._id))));
+r.get('/me', wrap(async (req, res) => res.json(await statsFor(req.user._id, tzParam(req.query.tz)))));
 
 r.get('/user/:id', wrap(async (req, res) => {
   if (!isId(req.params.id)) fail(404, 'Пользователь не найден');
   if (!(await canSee(req.user, req.params.id))) fail(403, 'Статистика доступна только учителю ученика');
-  res.json(await statsFor(req.params.id));
+  res.json(await statsFor(req.params.id, tzParam(req.query.tz)));
 }));
 
 async function mistakesFor(uid, q) {

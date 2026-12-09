@@ -58,7 +58,7 @@ export async function page() {
         h('p', 'Персональный план, тренировки, разборы и прогресс.'),
         h('div.row', h('a.btn.btn-primary', { href: recent ? '/solve/' + recent._id : '/trainer', onclick: () => event('home.cta', experiment) }, icon('play', 16), recent ? 'Продолжить решение' : variation === 'b' ? 'Выбрать задания' : variation === 'a' ? 'Начать тренировку' : 'Начать бесплатно'),
           h('a.btn.btn-ghost', { href: '/diagnostic' }, 'Пройти диагностику')),
-        h('dl.workspace-counts', [['Номеров ЕГЭ', s.tasks.length], ['Заданий в банке', total.toLocaleString('ru-RU')], ['На пробник', '3 ч 30 мин']].map(([label, value]) => h('div', h('dt', label), h('dd', value))))),
+        h('dl.workspace-counts', [['Тем', s.tasks.length], ['Заданий', total.toLocaleString('ru-RU')], ['Время', '3 ч 30 мин']].map(([label, value]) => h('div', h('dt', label), h('dd', value))))),
       sample()),
     h('section.home-guide.stack',
       h('h2', 'Как устроена подготовка'),

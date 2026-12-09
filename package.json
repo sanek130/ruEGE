@@ -18,7 +18,8 @@
     "check": "node tools/build-seed.mjs && node tools/verify-content.mjs",
     "e2e": "node tools/e2e.mjs",
     "test": "node --test",
-    "check:syntax": "node tools/check-syntax.mjs"
+    "check:syntax": "node tools/check-syntax.mjs",
+    "shots": "node tools/screenshots.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -33,6 +34,7 @@
     "mongoose": "^9.13.3"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^10.4.3"
+    "mongodb-memory-server": "^12.0.0",
+    "playwright": "^1.65.2"
   }
 }

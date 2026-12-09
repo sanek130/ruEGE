@@ -92,6 +92,10 @@ const ICONS = {
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
   alert: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3.5 2.5 14.5 0 18-2.5-3.5-2.5-14.5 0-18z"/>',
+  access: '<circle cx="12" cy="4.5" r="2"/><path d="M12 8v5.5"/><path d="M12 13.5c-2.5 1.2-4.5 3.8-5.5 7.5M12 13.5c2.5 1.2 4.5 3.8 5.5 7.5M5.5 15.5 3 14M18.5 15.5 21 14"/>',
 };
 
 // ---------- API ----------
@@ -252,7 +256,7 @@ export async function render() {
   if (currentCleanup) { try { currentCleanup(); } catch { /* */ } currentCleanup = null; }
   const url = new URL(location.href);
   const path = url.pathname;
-  const outlet = document.getElementById('outlet');
+  const outlet = document.getElementById('main');
   for (const r of routes) {
     const m = path.match(r.re);
     if (m) {

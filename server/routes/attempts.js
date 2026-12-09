@@ -214,8 +214,9 @@ r.post('/', wrap(async (req, res) => {
     if (!isId(b.task)) fail(404, 'Задание не найдено');
     const t = await findTaskAny(b.task);
     if (!t || t.visibility !== 'public' || t.archived) fail(404, 'Задание не найдено');
+    const tmeta = taskMeta(t.subject || 'russian', t.n);
     taskList = [t];
-    Object.assign(doc, { kind: 'training', title: 'Задание ' + t.n + (t.sourceId ? ' · ' + t.sourceId : '') });
+    Object.assign(doc, { kind: 'training', title: 'Задание ' + t.n + (tmeta?.title ? ' · ' + tmeta.title : '') });
   } else if (b.training) {
     const n = Number(b.training.n);
     const meta = taskMeta('russian', n);
@@ -288,7 +289,7 @@ r.get('/diagnostic/latest', wrap(async (req, res) => {
 
 r.get('/mine', wrap(async (req, res) => {
   const q = req.user ? { user: req.user._id } : { guestKey: req.guestKey, user: null };
-  const items = await Attempt.find(q).sort({ updatedAt: -1 }).limit(Math.min(100, Math.max(1, Math.trunc(Number(req.query.limit) || 50))))
+  const items = await Attempt.find(q).sort({ updatedAt: -1 }).limit(Math.min(300, Math.max(1, Math.trunc(Number(req.query.limit) || 50))))
     .select('title kind status primary secondary maxPrimary fullExam variant assignment startedAt finishedAt items.n items.correct items.checked items.pending items.secondsSpent items.answer');
   res.json({ items: items.map((attempt) => {
     const row = attempt.toObject();

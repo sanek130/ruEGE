@@ -1,10 +1,11 @@
 import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isTeacher, isAdmin, clear, toast, modal, subject } from './core.js';
 import { avatar } from './avatar.js';
+import { maybeStartGuide } from './guide/tour.js';
 
 const NAV = [
   { href: '/', icon: 'home', label: 'Обзор', exact: true },
   { href: '/trainer', icon: 'target', label: 'Тренажёр' },
-  { href: '/bank', icon: 'grid', label: 'Банк заданий' },
+  { href: '/bank', icon: 'layers', label: 'Банк заданий' },
   { href: '/variants', icon: 'file', label: 'Варианты' },
   { href: '/theory', icon: 'book', label: 'Конспекты' },
   { href: '/drill', icon: 'bulb', label: 'Тренинг теории' },
@@ -12,7 +13,7 @@ const NAV = [
   { href: '/me', icon: 'chart', label: 'Статистика' },
   { href: '/mistakes', icon: 'repeat', label: 'Ошибки' },
   { href: '/classes', icon: 'users', label: 'Классы', auth: true },
-  { href: '/teacher', icon: 'grid', label: 'Кабинет учителя', teacher: true },
+  { href: '/teacher', icon: 'monitor', label: 'Кабинет учителя', teacher: true },
   { href: '/admin', icon: 'shield', label: 'Админка', admin: true },
 ];
 
@@ -91,7 +92,7 @@ function toggleTheme() {
 }
 
 const comfortKey = 'ruege-comfort';
-const comfortDefaults = { scale: 'normal', width: 'normal', contrast: false, motion: false, focus: false };
+const comfortDefaults = { scale: 'normal', width: 'normal', contrast: false, motion: false, focus: false, dyslexic: false, leading: 1.55 };
 function comfortSettings() {
   try { return { ...comfortDefaults, ...JSON.parse(localStorage.getItem(comfortKey) || '{}') }; }
   catch { return { ...comfortDefaults }; }
@@ -119,6 +120,8 @@ function applyComfort(value = comfortSettings()) {
   root.classList.toggle('user-high-contrast', Boolean(value.contrast));
   root.classList.toggle('user-reduced-motion', Boolean(value.motion));
   root.classList.toggle('user-focus-mode', Boolean(value.focus));
+  root.classList.toggle('user-dyslexic-font', Boolean(value.dyslexic));
+  root.style.setProperty('--line-height', String(value.leading ?? 1.55));
   syncFocusExit(Boolean(value.focus));
 }
 function openComfort() {
@@ -129,19 +132,26 @@ function openComfort() {
   const width = h('select.input', {}, ...[['normal', 'Обычная'], ['narrow', 'Узкая для чтения'], ['wide', 'Широкая']]
     .map(([key, label]) => h('option', { value: key, selected: value.width === key }, label)));
   const check = (key) => h('input', { type: 'checkbox', checked: Boolean(value[key]) });
-  const contrast = check('contrast'), motion = check('motion'), focus = check('focus');
+  const contrast = check('contrast'), motion = check('motion'), focus = check('focus'), dyslexic = check('dyslexic');
+  const leading = h('input', { type: 'range', min: '1.2', max: '2.0', step: '0.1', value: String(value.leading ?? 1.55),
+    'aria-label': 'Межстрочный интервал' });
+  const leadingOut = h('output', { class: 'small.muted', for: undefined }, (value.leading ?? 1.55).toFixed(1));
   const body = h('div.comfort-list',
     choice('Размер текста', 'Увеличивает интерфейс и условия заданий.', scale),
+    choice('Межстрочный интервал', 'Более воздушный текст — от 1.2 до 2.0.', h('span.row', leading, leadingOut)),
+    choice('Шрифт для дислексии', 'Atkinson Hyperlegible — шрифт с различимыми буквами.', dyslexic),
     choice('Ширина чтения', 'Можно сделать строки короче или вместить больше текста.', width),
     choice('Повышенный контраст', 'Усиливает границы, текст и состояния элементов.', contrast),
     choice('Минимум движения', 'Отключает анимации и плавные перемещения.', motion),
     choice('Режим фокуса', 'Скрывает боковое меню; на экране появится кнопка выхода.', focus));
   modal({ title: 'Удобство и доступность', body });
   const save = () => {
-    const next = { scale: scale.value, width: width.value, contrast: contrast.checked, motion: motion.checked, focus: focus.checked };
+    const next = { scale: scale.value, width: width.value, contrast: contrast.checked, motion: motion.checked, focus: focus.checked,
+      dyslexic: dyslexic.checked, leading: Number(leading.value) };
     try { localStorage.setItem(comfortKey, JSON.stringify(next)); } catch { /* local storage unavailable */ }
     applyComfort(next);
   };
+  leading.addEventListener('input', () => { leadingOut.value = Number(leading.value).toFixed(1); save(); });
   body.addEventListener('change', save);
   body.append(h('div.comfort-help', h('kbd', 'Ctrl'), ' + ', h('kbd', 'Shift'), ' + ', h('kbd', 'F'), ' — режим фокуса'));
 }
@@ -162,16 +172,17 @@ function renderChrome() {
       h('a.btn.btn-primary.btn-sm.workspace-login', { href: '/login?next=' + encodeURIComponent(path + location.search) }, avatar(null), 'Войти'),
   );
   rail.classList.toggle('is-open', menuOpen);
-  const navItem = (it) => h('a', { href: it.href, class: isActive(it, path) ? 'is-current' : '', 'aria-current': isActive(it, path) ? 'page' : undefined, onclick: closeMenu }, icon(it.icon, 18), it.label);
+  const navItem = (it) => h('a', { href: it.href, class: isActive(it, path) ? 'is-current' : '', 'aria-current': isActive(it, path) ? 'page' : undefined, onclick: closeMenu }, icon(it.icon, 20), h('span.nav-label', it.label));
   clear(rail).append(
     h('div.ege-side-caption', 'Подготовка'),
     h('nav.ege-side-nav', { 'aria-label': 'Подготовка' }, NAV.slice(0, 7).map(navItem)),
     h('div.ege-side-rule'),
     h('div.ege-side-caption', 'Личный кабинет'),
     h('nav.ege-side-nav', { 'aria-label': 'Личный кабинет' }, NAV.slice(7).filter(visible).map(navItem)),
-    h('div.workspace-side-footer', h('a', { href: '/subjects', onclick: closeMenu }, icon('grid', 17), 'Предметы ЕГЭ'), h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 17), 'Горячие клавиши и разметка'),
-      h('button', { type: 'button', onclick: () => { closeMenu(); openComfort(); } }, icon('edit', 17), 'Удобство и доступность'),
-      h('a', { href: '/support', onclick: closeMenu }, icon('heart', 17), 'Поддержка')),
+    h('div.workspace-side-footer', h('a', { href: '/subjects', onclick: closeMenu }, icon('globe', 20), h('span.nav-label', 'Предметы ЕГЭ')), h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 20), h('span.nav-label', 'Горячие клавиши и разметка')),
+      h('button', { type: 'button', onclick: () => { closeMenu(); openComfort(); } }, icon('access', 20), h('span.nav-label', 'Удобство и доступность')),
+      h('a', { href: '/guide', onclick: closeMenu }, icon('play', 20), h('span.nav-label', 'Интерактивный гайд')),
+      h('a', { href: '/support', onclick: closeMenu }, icon('heart', 20), h('span.nav-label', 'Поддержка'))),
   );
 }
 function toggleMenu() { menuOpen = !menuOpen; renderChrome(); }
@@ -192,7 +203,7 @@ async function boot() {
   const app = document.getElementById('app');
   topbar = h('header.ege-topbar');
   rail = h('aside.ege-sidebar', { 'aria-label': 'Навигация' });
-  const outlet = h('main#outlet.outlet.ege-main', { tabindex: '-1' });
+  const outlet = h('main#main.outlet.ege-main', { tabindex: '-1' });
   document.querySelector('.skip-link')?.addEventListener('click', () => outlet.focus());
   app.replaceChildren(topbar, h('div.ege-body', rail, outlet));
 
@@ -218,6 +229,7 @@ async function boot() {
   route('/exam-prep', lazy(() => import('./pages/exam-prep.js'), 'page'));
   route('/skills', lazy(() => import('./pages/study-insights.js'), 'skills'));
   route('/onboarding', lazy(() => import('./pages/onboarding.js'), 'page'));
+  route('/guide', lazy(() => import('./pages/guide.js'), 'page'));
   route('/diagnostic', lazy(() => import('./pages/study-insights.js'), 'diagnostic'));
   route('/study-plan', lazy(() => import('./pages/study-insights.js'), 'studyPlan'));
   route('/forecast', lazy(() => import('./pages/study-insights.js'), 'forecast'));
@@ -284,6 +296,8 @@ async function boot() {
   });
   renderChrome();
   render();
+  // Интерактивный гайд — только при первом визите (флаг в localStorage)
+  setTimeout(maybeStartGuide, 600);
 }
 
 boot();

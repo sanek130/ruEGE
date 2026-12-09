@@ -1,4 +1,4 @@
-import { h, icon, api, store, setUser, navigate, pageHead, empty, tag, fmtDate, fmtDateTime, pluralN, toast, subject, taskMeta, requireLogin, confirmDialog, md, countUp, btnLoading } from '../core.js';
+import { h, icon, api, store, setUser, navigate, pageHead, empty, tag, fmtDate, fmtDateTime, plural, pluralN, toast, subject, taskMeta, requireLogin, confirmDialog, md, countUp, btnLoading } from '../core.js';
 import { mistakeReasons } from '/shared/mistake-reasons.js';
 import { reminder } from './study-notifications.js';
 import { preparation } from './preparation.js';
@@ -11,58 +11,173 @@ function kpi(label, value, sub) {
   return h('div.kpi', h('div.kpi-label', label), v, sub ? h('div.kpi-sub', sub) : null);
 }
 
+// Локальный день пользователя — совпадает с ключами st.days (сервер считает по переданному tz)
+const localDay = (offset = 0) => {
+  const d = new Date(Date.now() - offset * 86400e3);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// Лёгкий SVG-спарклайн без внешних библиотек
+function sparkline(values, { w = 120, h = 32, label = '' } = {}) {
+  if (!values.length) return h('span.muted.small', 'нет данных');
+  const max = Math.max(1, ...values);
+  const step = values.length > 1 ? w / (values.length - 1) : w;
+  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - 3 - (v / max) * (h - 6)).toFixed(1)}`).join(' ');
+  return h('svg.spark', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': label, preserveAspectRatio: 'none' },
+    h('title', label || 'Активность'),
+    h('desc', `Заданий в день за последние ${values.length} дней: от ${Math.min(...values)} до ${Math.max(...values)}`),
+    h('polyline', { points: pts, fill: 'none', class: 'spark-line' }));
+}
+
+// Шкала порогов ЕГЭ 0–100 с отметками
+function thresholdScale({ attestat, vuz, forecast, goal }) {
+  const mark = (value, label, cls) => value == null ? null :
+    h('div.th-mark ' + cls, { style: { left: Math.max(0, Math.min(100, value)) + '%' }, title: label },
+      h('span.th-pin'), h('span.th-label', label));
+  return h('div.th-scale',
+    h('div.th-track'),
+    mark(attestat, 'Аттестат ' + attestat, 'th-att'),
+    mark(vuz, 'Вуз ' + vuz, 'th-vuz'),
+    mark(forecast, 'Прогноз ' + forecast, 'th-fc'),
+    mark(goal, 'Цель ' + goal, 'th-goal'),
+    h('div.th-ends', h('span', '0'), h('span', '100')));
+}
+
+// Тепловая сетка по номерам заданий с сортировкой
+function heatGrid(tasks, byN, self) {
+  const wrap = h('div.heat');
+  const draw = (mode) => {
+    const rows = [...tasks];
+    if (mode === 'weak') rows.sort((a, b) => (byN[a.n]?.accuracy ?? 101) - (byN[b.n]?.accuracy ?? 101) || a.n - b.n);
+    wrap.replaceChildren(rows.map((tm) => {
+      const b = byN[tm.n];
+      const lv = !b ? 0 : b.accuracy < 40 ? 1 : b.accuracy < 70 ? 2 : 3;
+      return h(self ? 'a' : 'div', { class: 'heat-cell lv' + lv, href: self ? '/train/' + tm.n : undefined,
+        title: `${tm.title}${b ? `: точность ${b.accuracy}%, решено ${b.solved}, верно ${b.correct}` : ''}` },
+        h('div.n', tm.n), h('div.p', b ? b.accuracy + '%' : '—'), b?.mistakes?.open ? h('div.p', { style: { color: 'var(--bad)' } }, 'ошибок ' + b.mistakes.open) : null);
+    }));
+  };
+  const seg = h('div.seg.mb', [['num', 'По номеру'], ['weak', 'По слабым местам']].map(([mode, label]) =>
+    h('button', { type: 'button', class: mode === 'num' ? 'on' : '', onclick: (e) => {
+      seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.target));
+      draw(mode);
+    } }, label)));
+  draw('num');
+  // Дублёр для скринридеров: тепловая сетка — это картинки-ссылки без текста таблицы
+  const srTable = h('table.sr-only', { 'aria-label': 'Точность по номерам заданий' },
+    h('thead', h('tr', h('th', '№'), h('th', 'Тема'), h('th.num', 'Точность'), h('th.num', 'Решено'))),
+    h('tbody', tasks.map((tm) => {
+      const b = byN[tm.n];
+      return h('tr', h('td.num', tm.n), h('td', tm.title),
+        h('td.num', b ? b.accuracy + '%' : 'нет данных'), h('td.num', b ? b.solved : 0));
+    })));
+  return h('div', seg, wrap, srTable);
+}
+
+// Динамика тестовых баллов по завершённым пробникам
+function examTrend(history, attestat) {
+  const series = history.filter((a) => a.fullExam && a.status === 'finished' && a.secondary != null)
+    .sort((a, b) => new Date(a.finishedAt) - new Date(b.finishedAt));
+  if (series.length < 2) return null;
+  const w = 560, h = 120, pad = 8;
+  const vals = series.map((a) => a.secondary);
+  const min = Math.max(0, Math.min(...vals) - 5), max = Math.min(100, Math.max(...vals) + 5);
+  const X = (i) => pad + (i * (w - 2 * pad)) / (series.length - 1);
+  const Y = (v) => h - pad - ((v - min) / Math.max(1, max - min)) * (h - 2 * pad);
+  const pts = vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+  return h('svg.exam-chart', { viewBox: `0 0 ${w} ${h}`, role: 'img',
+    'aria-label': 'Динамика тестовых баллов по пробникам: ' + series.map((a) => a.secondary).join(', ') },
+    h('title', 'Динамика тестовых баллов по пробникам'),
+    h('desc', `Результаты от ${Math.min(...vals)} до ${Math.max(...vals)} баллов из 100 по ${series.length} вариантам`),
+    h('line', { x1: pad, x2: w - pad, y1: Y(attestat ?? 24), y2: Y(attestat ?? 24), class: 'exam-th' }),
+    h('polyline', { points: pts, class: 'exam-line' }),
+    series.map((a, i) => h('circle', { cx: X(i), cy: Y(a.secondary), r: 4, class: 'exam-dot' })));
+}
+
 function activity(days) {
   const cells = [];
-  const today = new Date(Date.now() + 3 * 3600e3);
+  const today = new Date();
   for (let i = 83; i >= 0; i--) {
-    const d = new Date(today.getTime() - i * 86400e3).toISOString().slice(0, 10);
-    const v = days[d] || 0;
+    const d = new Date(today.getTime() - i * 86400e3);
+    const key = localDay(i);
+    const v = days[key] || 0;
     const lv = v === 0 ? 0 : v < 5 ? 1 : v < 15 ? 2 : 3;
-    cells.push(h('span', { class: 'cal-cell lv' + lv, title: `${d}: ${pluralN(v, 'задание', 'задания', 'заданий')}` }));
+    cells.push(h('span', { class: 'cal-cell lv' + lv, title: `${d.toLocaleDateString('ru-RU')}: ${pluralN(v, 'задание', 'задания', 'заданий')}` }));
   }
-  return h('div.cal', cells);
+  return h('div.cal', cells,
+    h('div.cal-legend', h('span', 'Меньше'), [0, 1, 2, 3].map((lv) => h('i', { class: 'cal-cell lv' + lv })), h('span', 'Больше')));
 }
+
+// Смещение часового пояса пользователя в минутах к востоку от UTC —
+// сервер считает «дни» активности в этом поясе.
+const tzParam = () => -new Date().getTimezoneOffset();
 
 function statsView(st, { self }) {
   const t = st.totals;
   const s = subject();
   const byN = Object.fromEntries(st.byN.map((b) => [b.n, b]));
   const kindName = { exam: 'Пробник', training: 'Тренировка', mistakes: 'Ошибки' };
-  const weakest = st.byN.filter((row) => row.solved > 0).sort((a, b) => a.percent - b.percent || b.solved - a.solved).slice(0, 3);
+  const weakest = st.byN.filter((row) => row.solved > 0).sort((a, b) => a.accuracy - b.accuracy || b.solved - a.solved).slice(0, 3);
   const trainerSummary = (rows, label, href) => {
     const total = rows.reduce((acc, row) => acc + row.answered, 0);
     const correct = rows.reduce((acc, row) => acc + row.correct, 0);
     return h('div', h('strong', label), h('p.muted.small', total ? `Верно ${correct} из ${total} · ${Math.round(100 * correct / total)}%` : 'Пока нет ответов'),
       self ? h('a.link-btn', { href }, 'Открыть') : null);
   };
+  // Прогноз и динамика по завершённым пробникам
+  const exams = st.history.filter((a) => a.fullExam && a.status === 'finished' && a.secondary != null)
+    .sort((a, b) => new Date(a.finishedAt) - new Date(b.finishedAt));
+  const recentScores = exams.slice(-3).map((a) => a.secondary);
+  const forecast = recentScores.length ? Math.round(recentScores.reduce((a, b) => a + b, 0) / recentScores.length) : null;
+  const forecastRange = recentScores.length > 1 ? [Math.min(...recentScores), Math.max(...recentScores)] : null;
+  // Динамика «решено заданий»: последние 7 дней против предыдущих 7
+  const solved7 = Array.from({ length: 7 }, (_, i) => st.days[localDay(i + 1)] || 0).reduce((a, b) => a + b, 0);
+  const solvedPrev7 = Array.from({ length: 7 }, (_, i) => st.days[localDay(i + 8)] || 0).reduce((a, b) => a + b, 0);
+  const solvedDelta = solved7 - solvedPrev7;
+  const solvedSpark = Array.from({ length: 14 }, (_, i) => st.days[localDay(13 - i)] || 0);
+  const hero = h('section.card.hero-stat.stack',
+    h('div.kpi-label', 'Прогноз баллов ЕГЭ'),
+    forecast != null
+      ? h('div.hero-num', `~${forecast}`, h('span.hero-of', 'из 100'))
+      : h('div.hero-num', '—'),
+    h('p.muted.small', forecast != null
+      ? `Среднее последних ${pluralN(recentScores.length, 'пробника', 'пробников', 'пробников')}` +
+        (forecastRange ? ` · диапазон ${forecastRange[0]}–${forecastRange[1]}` : '') +
+        ` · всего завершено пробников: ${exams.length}`
+      : `Для прогноза решите ещё ${Math.max(1, 30 - t.solved)} ${plural(Math.max(1, 30 - t.solved), 'задание', 'задания', 'заданий')} или пройдите пробный вариант`),
+    forecast != null || st.user.targetScore != null
+      ? thresholdScale({ attestat: s.thresholds.attestat, vuz: s.thresholds.vuz, forecast, goal: st.user.targetScore ?? null }) : null);
   const root = h('div',
+    hero,
     h('div.kpis',
-      kpi('Решено заданий', t.solved, `верно ${t.right} · ${t.percent}%`),
-      kpi('Средний балл за пробник', t.avgSecondary, t.exams ? `${pluralN(t.exams, 'полный вариант', 'полных варианта', 'полных вариантов')}, лучший — ${t.bestSecondary}` : 'полных вариантов ещё нет'),
+      h('div.kpi', h('div.kpi-label', 'Решено заданий'),
+        h('div.kpi-value', t.solved),
+        h('div.kpi-sub', `верно ${t.right} · точность ${t.percent}%`),
+        sparkline(solvedSpark, { label: 'Заданий в день за 2 недели' }),
+        h('div.kpi-delta ' + (solvedDelta >= 0 ? 'ok' : 'bad'), (solvedDelta >= 0 ? '▲ ' : '▼ ') + Math.abs(solvedDelta) + ' к прошлой неделе')),
+      kpi('Точность', t.percent + '%', `верных ответов ${t.right} из ${t.solved}`),
       kpi('Стрик', st.user.streak?.current || 0, `дней подряд · рекорд ${st.user.streak?.best || 0}`),
       kpi('Ошибок на разбор', t.openMistakes, `подсказок открыто: ${t.hints}, правил: ${t.rules}`),
     ),
     h('div.section.grid.grid-2',
-      h('div.card', h('h3', 'Активность за 12 недель'), activity(st.days), h('p.small.muted.mt', 'Чем ярче клетка, тем больше заданий решено в этот день.')),
-      h('div.card', h('h3', 'Пороги ЕГЭ'), h('p.small.muted', `Аттестат — ${s.thresholds.attestat} тестовых баллов, поступление в вуз — ${s.thresholds.vuz}. Максимум ${s.maxPrimary} первичных = 100 тестовых.`),
-        t.avgSecondary != null ? h('div', { class: 'bar ' + (t.avgSecondary < s.thresholds.attestat ? 'bad' : t.avgSecondary < 70 ? 'warn' : '') }, h('span', { style: { width: t.avgSecondary + '%' } })) : h('p.muted.small', 'Решите полный пробный вариант, чтобы увидеть прогноз.')),
+      h('div.card', h('h3', 'Активность за 12 недель'), activity(st.days),
+        h('p.small.muted.mt', 'Чем ярче клетка, тем больше заданий решено в этот день.')),
+      exams.length ? h('div.card.stack', h('h3', 'Результаты пробников'),
+        examTrend(st.history, s.thresholds.attestat),
+        h('p.small.muted', `Тестовый балл — по шкале 0–100. Средний: ${t.avgSecondary ?? '—'}${t.avgPrimary != null ? ` · первичных ${t.avgPrimary}/50` : ''}.`)) :
+        h('div.card.stack', h('h3', 'Пороги ЕГЭ'),
+          h('p.small.muted', `Аттестат — ${s.thresholds.attestat} тестовых баллов, поступление в вуз — ${s.thresholds.vuz}. Максимум ${s.maxPrimary} первичных = 100 тестовых.`),
+          thresholdScale({ attestat: s.thresholds.attestat, vuz: s.thresholds.vuz, forecast: null, goal: st.user.targetScore ?? null }),
+          h('p.muted.small', `Решите ещё ${Math.max(1, 30 - t.solved)} ${plural(Math.max(1, 30 - t.solved), 'задание', 'задания', 'заданий')} для прогноза`)),
     ),
-    h('div.section.grid.grid-2',
-      h('div.card.stack', h('h3', 'Результаты коротких упражнений'),
-        trainerSummary(st.drill || [], 'Тренинг теории', '/drill'), trainerSummary(st.practice || [], 'Нарешка теории', '/practice')),
-      h('div.card.stack', h('h3', 'Темы для повторения'),
-        weakest.length ? weakest.map((row) => h('div.row-between', h(self ? 'a' : 'span', { href: self ? '/train/' + row.n : undefined },
-          `№ ${row.n}. ${taskMeta(row.n)?.title || ''}`), h('span.muted', `${row.percent}% · ${row.solved} решено`))) : h('p.muted', 'Здесь появятся темы после первых решений.'))),
     h('div.section', h('h2.section-title', 'По номерам заданий'),
-      h('div.heat', s.tasks.map((tm) => {
-        const b = byN[tm.n];
-        const lv = !b ? 0 : b.percent < 50 ? 1 : b.percent < 80 ? 2 : 3;
-        return h(self ? 'a' : 'div', { class: 'heat-cell lv' + lv, href: self ? '/train/' + tm.n : undefined, title: `${tm.title}${b ? `: решено ${b.solved}, верно ${b.correct}` : ''}` },
-          h('div.n', tm.n), h('div.p', b ? b.percent + '%' : '—'), b?.mistakes?.open ? h('div.p', { style: { color: 'var(--bad)' } }, 'ошибок ' + b.mistakes.open) : null);
-      }))),
+      h('div.heat-legend',
+        h('span.tag', 'нет данных'), h('span.tag', { style: { background: 'var(--bad-bg, #f8d7da)' } }, 'точность < 40%'),
+        h('span.tag', { style: { background: 'var(--warn-bg, #fff3cd)' } }, '40–70%'), h('span.tag', { style: { background: 'var(--ok-bg, #d4edda)' } }, '> 70%')),
+      heatGrid(s.tasks, byN, self)),
     h('div.section', h('h2.section-title', 'История'),
       st.history.length ? h('div.table-wrap', h('table.table',
-        h('thead', h('tr', h('th', 'Работа'), h('th', 'Тип'), h('th.num', 'Баллы'), h('th.num', 'Подск./правила'), h('th', 'Дата'))),
+        h('thead', h('tr', h('th', 'Работа'), h('th', 'Тип'), h('th.num', 'Баллы'), h('th.num', 'Подсказки / правила'), h('th', 'Дата'))),
         h('tbody', st.history.map((a) => h('tr',
           h('td', h('a', { href: '/solve/' + a._id }, a.title || 'Без названия'), a.assignment ? h('span.tag.tag-accent', { style: { marginLeft: '6px' } }, 'от учителя') : null),
           h('td', kindName[a.kind] || a.kind, a.status === 'active' ? h('span.muted', ' · в процессе') : null),
@@ -86,10 +201,10 @@ export async function me() {
           h('a.btn.btn-ghost', { href: '/essay' }, 'Написать сочинение'))),
       h('div.notice', h('a.link-btn', { href: '/login?next=/me' }, 'Войти и перенести гостевые попытки')));
   }
-  const [st, guest] = await Promise.all([api('/stats/me'), api('/attempts/guest-progress')]);
+  const [st, guest] = await Promise.all([api('/stats/me?tz=' + tzParam()), api('/attempts/guest-progress')]);
   const u = store.user;
   const active = st.history.find((item) => item.status === 'active');
-  const weak = st.byN.filter((row) => row.solved > 0 && row.percent < 80).sort((a, b) => a.percent - b.percent)[0];
+  const weak = st.byN.filter((row) => row.solved > 0 && row.accuracy < 80).sort((a, b) => a.accuracy - b.accuracy)[0];
   const actions = [
     [active ? 'Продолжить тренировку' : 'Решить тренировку', active ? '/solve/' + active._id : weak ? '/trainer?n=' + weak.n : '/trainer'],
     st.totals.openMistakes ? ['Повторить ошибки', '/mistakes'] : ['Пройти короткую подборку', '/trainer'],
@@ -97,13 +212,16 @@ export async function me() {
     ['Написать сочинение', '/essay'],
   ];
   const name = h('input.input', { value: u.name || '', placeholder: 'ФИО' });
+  const target = h('input.input', { type: 'number', min: 0, max: 100, value: u.targetScore ?? '', placeholder: 'Например, 75' });
   const oldP = h('input.input', { type: 'password', placeholder: 'Текущий пароль', autocomplete: 'current-password' });
   const newP = h('input.input', { type: 'password', placeholder: 'Новый пароль', autocomplete: 'new-password' });
   const roleNames = { student: 'Ученик', teacher: 'Учитель', admin: 'Администратор' };
   const settings = h('div.card.stack',
     h('h3', 'Профиль'),
     h('label.field', h('span.label', 'ФИО (видно учителю)'), name),
+    h('label.field', h('span.label', 'Цель в тестовых баллах (0–100)'), target),
     h('div.row', h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: async () => { const r = await api('/auth/me', { method: 'PATCH', body: { name: name.value } }); setUser(r.user); toast('Сохранено', 'ok'); } }, 'Сохранить имя'),
+      h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { const r = await api('/auth/me', { method: 'PATCH', body: { targetScore: target.value === '' ? null : Number(target.value) } }); setUser(r.user); toast('Цель сохранена', 'ok'); navigate('/me', { replace: true }); } }, 'Сохранить цель'),
       u.role === 'student' ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { if (!(await confirmDialog('Переключить аккаунт в режим учителя? Появится кабинет для создания заданий, вариантов и классов.', { ok: 'Стать учителем' }))) return; const r = await api('/auth/me', { method: 'PATCH', body: { role: 'teacher' } }); setUser(r.user); toast('Теперь вам доступен кабинет учителя', 'ok'); navigate('/teacher'); } }, 'Я учитель') : null),
     h('details', h('summary.small', { style: { cursor: 'pointer' } }, 'Сменить пароль'), h('div.stack.mt', oldP, newP, h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { await api('/auth/me', { method: 'PATCH', body: { password: oldP.value, newPassword: newP.value } }); oldP.value = newP.value = ''; toast('Пароль изменён', 'ok'); } }, 'Сменить пароль'))),
     h('button.btn.btn-danger.btn-sm', { type: 'button', onclick: logout }, icon('logout', 14), 'Выйти'),
@@ -122,7 +240,7 @@ export async function me() {
     reminder(st),
     h('section.card.stack', h('h2', 'Что сделать сегодня'),
       h('div.row', actions.map(([label, href], index) => h('a', { class: 'btn ' + (index ? 'btn-ghost' : 'btn-primary'), href }, label))),
-      h('div.row',
+      h('div.chips',
         h('a.link-btn', { href: '/skills' }, 'Карта навыков'),
         h('a.link-btn', { href: '/diagnostic' }, 'Диагностика'),
         h('a.link-btn', { href: '/study-plan' }, 'Персональный план'),
@@ -146,10 +264,10 @@ export async function me() {
 
 export async function student({ params }) {
   if (!requireLogin()) return h('div');
-  const [st, ms] = await Promise.all([api('/stats/user/' + params.id), api('/stats/mistakes/user/' + params.id + '?status=open')]);
+  const [st, ms] = await Promise.all([api('/stats/user/' + params.id + '?tz=' + tzParam()), api('/stats/mistakes/user/' + params.id + '?status=open')]);
   return h('div',
     h('button.link-btn.mb', { type: 'button', onclick: () => history.back() }, icon('chevronL', 15), 'Назад'),
-    pageHead(st.user.name || st.user.email, `${st.user.email} · последний визит ${fmtDateTime(st.user.lastSeen) || '—'}`),
+    pageHead(st.user.name || 'Ученик', `${['teacher', 'admin'].includes(store.user?.role) ? st.user.email + ' · ' : ''}последний визит ${fmtDateTime(st.user.lastSeen) || '—'}`),
     statsView(st, { self: false }),
     h('div.section', h('h2.section-title', 'Открытые ошибки ученика'), ms.items.length ? mistakesList(ms.items, { readonly: true }) : h('p.muted', 'Открытых ошибок нет.')),
   );
