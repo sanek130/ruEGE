@@ -42,7 +42,7 @@ async function canView(req, a) {
   return false;
 }
 
-function scoreItem(item, task) {
+export function scoreItem(item, task) {
   const meta = taskMeta(task.subject, task.n) || {};
   // Задание без проверенного эталона ответа: не оцениваем как ошибку.
   const unverified = (task.answerStatus && task.answerStatus !== 'ok') || !String(task.answer ?? '').length;
@@ -54,6 +54,9 @@ function scoreItem(item, task) {
     return;
   }
   if ((task.answerType || meta.answer) === 'essay') {
+    // Без выставленных критериев эссе не оценивается: pending исключает его
+    // и из баллов попытки, и из статистики до проверки учителем.
+    item.pending = !item.essay;
     const sum = item.essay ? Object.values(item.essay).reduce((s, x) => s + (Number(x) || 0), 0) : 0;
     item.score = Math.min(meta.max ?? 22, sum);
     item.max = meta.max ?? 22;
