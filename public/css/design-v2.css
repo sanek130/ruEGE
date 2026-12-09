@@ -181,3 +181,172 @@ body {
 }
 html.user-reduced-motion .bento-card, html.user-reduced-motion .window,
 html.user-reduced-motion .hero-title { animation: none !important; }
+
+/* ============================================================
+   ЧАСТЬ 4 · SOLVE: фокус, пункты, цвет, стекло, туманность
+   ============================================================ */
+
+/* 4.0 · Туманность за страницей решения */
+.solve-page { position: relative; }
+.solve-page::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; filter: blur(12px);
+  background:
+    radial-gradient(52% 38% at 78% 6%,  rgba(124, 58, 237, .16), transparent 70%),
+    radial-gradient(46% 34% at 10% 32%, rgba(34, 211, 238, .10), transparent 70%),
+    radial-gradient(60% 46% at 50% 98%, rgba(244, 114, 182, .08), transparent 72%);
+}
+:root[data-theme="light"] .solve-page::before {
+  background:
+    radial-gradient(52% 38% at 78% 6%,  rgba(109, 40, 217, .10), transparent 70%),
+    radial-gradient(46% 34% at 10% 32%, rgba(8, 145, 178, .08), transparent 70%),
+    radial-gradient(60% 46% at 50% 98%, rgba(190, 24, 93, .06), transparent 72%);
+}
+
+/* 4.1 · Панель-стекло. overflow: clip (не hidden!) — иначе sticky не работает */
+.ege-exercise-panel {
+  overflow: clip; border-radius: 18px; border-color: var(--border-2);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 30px 90px -40px rgba(0, 0, 0, .7), var(--glow-soft);
+}
+
+/* 4.2 · Навигация по пунктам — sticky под топбаром, стекло */
+.ege-question-strip {
+  position: sticky; top: 66px; z-index: 40;
+  padding: 10px clamp(14px, 2.4vw, 24px);
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border-2);
+}
+.ege-question-strip > span:first-child { font-family: var(--font-mono); letter-spacing: .18em; }
+.ege-question-steps {
+  gap: 10px;
+  background: linear-gradient(var(--border-2), var(--border-2)) center / 100% 2px no-repeat;
+}
+.ege-question-strip .nbtn { width: 40px; height: 40px; border-radius: 999px; font-size: 13px; }
+.ege-question-strip .nbtn.current {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 26px -6px var(--accent);
+}
+.ege-question-strip .nbtn.answered::before {
+  content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok);
+}
+
+/* 4.3 · Решение «по пунктам»: шаги 01–04 с вертикальной рейкой.
+   Скоуплено на .solve-page — .task-instr/.task-view/.answer-box
+   используются и в превью банка/редактора, там нумерация не нужна. */
+.solve-task-card { position: relative; }
+.solve-task-card > summary {
+  position: absolute; top: -4px; right: 0; list-style: none;
+  font-size: 11px; color: var(--text-4);
+}
+.solve-task-card > summary::-webkit-details-marker { display: none; }
+.solve-task-card::before {
+  content: ''; position: absolute; left: 17px; top: 48px; bottom: 150px; width: 1px;
+  background: linear-gradient(180deg, var(--border-2), transparent);
+}
+:is(.solve-page .task-instr, .solve-page .solve-task-card .task-view, .solve-page .task-view .answer-box) {
+  position: relative; padding-left: 58px;
+}
+.solve-page .task-instr::before { content: '01'; }
+.solve-page .solve-task-card .task-view::before { content: '02'; }
+.solve-page .task-view .answer-box::before { content: '03'; }
+:is(.solve-page .task-instr, .solve-page .solve-task-card .task-view, .solve-page .task-view .answer-box)::before {
+  position: absolute; left: 0; top: 4px; width: 34px; height: 34px; display: grid; place-items: center;
+  font: 600 13px/1 var(--font-mono); color: var(--text-3);
+  border: 1px solid var(--border-2); border-radius: 10px; background: var(--surface-2);
+}
+
+/* 4.4 · Акцент на важном: пропуски и знаки «зовут», ответ крупный моно */
+.gap {
+  min-width: 1.5em; padding: 0 .22em;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 7%, transparent);
+  transition: box-shadow .2s ease, background .2s ease, transform .12s ease;
+}
+.gap:hover { transform: translateY(-1px); }
+.gap:not(.filled):not(:disabled), .slot:not(.has):not(:disabled) { animation: gap-beckon 2.6s ease-in-out infinite; }
+@keyframes gap-beckon {
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 10%, transparent), 0 0 22px -6px var(--accent); }
+}
+.gap.filled { background: color-mix(in srgb, var(--accent) 26%, transparent); font-weight: 700; animation: none; }
+.answer-input { min-height: 52px; max-width: 420px; font: 600 20px/1 var(--font-mono); letter-spacing: .08em; }
+
+/* 4.5 · Пункт 04 — sticky-бар действий снизу (стекло) */
+.ege-exercise-body { --solve-pad: clamp(18px, 3vw, 40px); padding: 8px var(--solve-pad) 0; }
+.task-foot {
+  position: sticky; bottom: 0; z-index: 30;
+  margin: 26px calc(-1 * var(--solve-pad)) 0; padding: 14px var(--solve-pad);
+  border-top: 1px solid var(--border-2);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 -18px 40px -30px rgba(0, 0, 0, .8);
+}
+.task-foot::before {
+  content: '04'; align-self: center; width: 34px; height: 34px; display: grid; place-items: center;
+  font: 600 13px/1 var(--font-mono); color: var(--text-3);
+  border: 1px solid var(--border-2); border-radius: 10px; background: var(--surface-2);
+}
+
+/* 4.6 · Затемнение второстепенного (скоуп: страница решения) */
+.solve-page .task-tools { opacity: .45; transition: opacity .2s ease; }
+.solve-page .task-tools:hover, .solve-page .task-tools:focus-within { opacity: 1; }
+.ege-aside .ege-rule-card, .ege-aside .ege-coach-note, .ege-aside .side-extra { opacity: .55; transition: opacity .25s ease; }
+.ege-aside .ege-rule-card:hover, .ege-aside .ege-rule-card:focus-within,
+.ege-aside .ege-coach-note:hover, .ege-aside .ege-coach-note:focus-within,
+.ege-aside .side-extra:hover, .ege-aside .side-extra:focus-within { opacity: 1; }
+.workspace-task-hint { font: 500 12px/1.5 var(--font-mono); letter-spacing: .02em; color: var(--text-4); }
+
+/* 4.7 · Цветные выделения. Паттерны сохранены — различимость без цвета */
+.g-hl-y, .sw-hl-y { background: rgba(251, 191, 36, .20); box-shadow: inset 0 -2px 0 #fbbf24; }
+.g-hl-g, .sw-hl-g {
+  background: rgba(167, 139, 250, .18);
+  background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(167, 139, 250, .28) 4px 5px);
+  box-shadow: inset 0 -2px 0 #a78bfa;
+}
+.g-hl-b, .sw-hl-b {
+  background: rgba(34, 211, 238, .16);
+  background-image: radial-gradient(rgba(34, 211, 238, .34) 1px, transparent 1px); background-size: 5px 5px;
+  box-shadow: inset 0 -2px 0 #22d3ee;
+}
+.g-hl-p, .sw-hl-p {
+  background: rgba(244, 114, 182, .16);
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(244, 114, 182, .26) 3px 4px);
+  box-shadow: inset 0 -2px 0 #f472b6;
+}
+.g-c-prich { background: rgba(34, 211, 238, .10);  box-shadow: inset 0 -2px 0 rgba(34, 211, 238, .85); }
+.g-c-deepr { background: rgba(251, 191, 36, .10);  box-shadow: inset 0 -2px 0 rgba(251, 191, 36, .85); }
+.g-c-odn   { background: rgba(163, 230, 53, .10);  box-shadow: inset 0 -2px 0 rgba(163, 230, 53, .80); }
+.g-c-osn   { background: rgba(255, 255, 255, .07); box-shadow: inset 0 -2px 0 var(--accent); }
+.g-c-vvod, .g-c-obr { background: rgba(244, 114, 182, .10); box-shadow: inset 0 -2px 0 rgba(244, 114, 182, .80); }
+.g-c-main, .g-c-part { background: rgba(96, 165, 250, .10); box-shadow: inset 0 -2px 0 rgba(96, 165, 250, .80); }
+.g-c-sub   { background: rgba(167, 139, 250, .10); box-shadow: inset 0 -2px 0 rgba(167, 139, 250, .80); }
+.gbr-c-sub { color: #a78bfa; }
+.gbr-c-vvod, .gbr-c-obr { color: #f472b6; }
+/* Светлая тема: те же тона, темнее и плотнее */
+:root[data-theme="light"] .g-hl-y, :root[data-theme="light"] .sw-hl-y { background: rgba(217, 119, 6, .16); box-shadow: inset 0 -2px 0 #b45309; }
+:root[data-theme="light"] .g-hl-g, :root[data-theme="light"] .sw-hl-g { background: rgba(124, 58, 237, .14); background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(124, 58, 237, .30) 4px 5px); box-shadow: inset 0 -2px 0 #6d28d9; }
+:root[data-theme="light"] .g-hl-b, :root[data-theme="light"] .sw-hl-b { background: rgba(8, 145, 178, .14); background-image: radial-gradient(rgba(8, 145, 178, .36) 1px, transparent 1px); box-shadow: inset 0 -2px 0 #0e7490; }
+:root[data-theme="light"] .g-hl-p, :root[data-theme="light"] .sw-hl-p { background: rgba(190, 24, 93, .13); background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(190, 24, 93, .28) 3px 4px); box-shadow: inset 0 -2px 0 #be185d; }
+:root[data-theme="light"] .g-c-prich { background: rgba(8, 145, 178, .10);  box-shadow: inset 0 -2px 0 rgba(8, 145, 178, .9); }
+:root[data-theme="light"] .g-c-deepr { background: rgba(217, 119, 6, .10);  box-shadow: inset 0 -2px 0 rgba(180, 83, 9, .9); }
+:root[data-theme="light"] .g-c-odn   { background: rgba(77, 124, 15, .10);  box-shadow: inset 0 -2px 0 rgba(77, 124, 15, .9); }
+:root[data-theme="light"] .g-c-vvod, :root[data-theme="light"] .g-c-obr { background: rgba(190, 24, 93, .10); box-shadow: inset 0 -2px 0 rgba(190, 24, 93, .85); }
+:root[data-theme="light"] .g-c-main, :root[data-theme="light"] .g-c-part { background: rgba(29, 78, 216, .10); box-shadow: inset 0 -2px 0 rgba(29, 78, 216, .85); }
+:root[data-theme="light"] .g-c-sub   { background: rgba(109, 40, 217, .10); box-shadow: inset 0 -2px 0 rgba(109, 40, 217, .85); }
+:root[data-theme="light"] .gbr-c-sub { color: #6d28d9; }
+:root[data-theme="light"] .gbr-c-vvod, :root[data-theme="light"] .gbr-c-obr { color: #be185d; }
+
+/* 4.8 · Мобильные и reduced-motion */
+@media (max-width: 640px) {
+  .ege-question-strip { top: 60px; }
+  .ege-question-strip .nbtn { width: 34px; height: 34px; font-size: 12px; }
+  .solve-page .task-instr, .solve-page .solve-task-card .task-view, .solve-page .task-view .answer-box { padding-left: 44px; }
+  :is(.solve-page .task-instr, .solve-page .solve-task-card .task-view, .solve-page .task-view .answer-box)::before { width: 28px; height: 28px; font-size: 11px; }
+  .solve-task-card::before { left: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gap:not(.filled):not(:disabled), .slot:not(.has):not(:disabled) { animation: none !important; }
+}
+html.user-reduced-motion .gap, html.user-reduced-motion .slot { animation: none !important; }
