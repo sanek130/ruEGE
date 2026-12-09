@@ -1,5 +1,6 @@
 import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isTeacher, isAdmin, clear, toast, modal, subject } from './core.js';
 import { avatar } from './avatar.js';
+import { maybeStartGuide } from './guide/tour.js';
 
 const NAV = [
   { href: '/', icon: 'home', label: 'Обзор', exact: true },
@@ -171,6 +172,7 @@ function renderChrome() {
     h('nav.ege-side-nav', { 'aria-label': 'Личный кабинет' }, NAV.slice(7).filter(visible).map(navItem)),
     h('div.workspace-side-footer', h('a', { href: '/subjects', onclick: closeMenu }, icon('globe', 20), h('span.nav-label', 'Предметы ЕГЭ')), h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 20), h('span.nav-label', 'Горячие клавиши и разметка')),
       h('button', { type: 'button', onclick: () => { closeMenu(); openComfort(); } }, icon('access', 20), h('span.nav-label', 'Удобство и доступность')),
+      h('a', { href: '/guide', onclick: closeMenu }, icon('play', 20), h('span.nav-label', 'Интерактивный гайд')),
       h('a', { href: '/support', onclick: closeMenu }, icon('heart', 20), h('span.nav-label', 'Поддержка'))),
   );
 }
@@ -218,6 +220,7 @@ async function boot() {
   route('/exam-prep', lazy(() => import('./pages/exam-prep.js'), 'page'));
   route('/skills', lazy(() => import('./pages/study-insights.js'), 'skills'));
   route('/onboarding', lazy(() => import('./pages/onboarding.js'), 'page'));
+  route('/guide', lazy(() => import('./pages/guide.js'), 'page'));
   route('/diagnostic', lazy(() => import('./pages/study-insights.js'), 'diagnostic'));
   route('/study-plan', lazy(() => import('./pages/study-insights.js'), 'studyPlan'));
   route('/forecast', lazy(() => import('./pages/study-insights.js'), 'forecast'));
@@ -284,6 +287,8 @@ async function boot() {
   });
   renderChrome();
   render();
+  // Интерактивный гайд — только при первом визите (флаг в localStorage)
+  setTimeout(maybeStartGuide, 600);
 }
 
 boot();

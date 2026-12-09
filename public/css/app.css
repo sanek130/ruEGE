@@ -874,3 +874,32 @@ img[src="/logo.png"], img[src^="/avatars/"] { filter: grayscale(1); }
 :is(.sw-hl-g, .g-hl-g) { background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, currentColor 12%, transparent) 4px 5px); }
 :is(.sw-hl-b, .g-hl-b) { background-image: radial-gradient(color-mix(in srgb, currentColor 20%, transparent) 1px, transparent 1px); background-size: 5px 5px; }
 :is(.sw-hl-p, .g-hl-p) { background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, currentColor 12%, transparent) 3px 4px); }
+
+/* ---- интерактивный гайд ---- */
+.guide-veil { position: fixed; inset: 0; z-index: 140; background: rgba(8, 10, 16, .55); }
+.guide-spot { position: relative; z-index: 141; outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.guide-bubble { position: fixed; z-index: 142; width: min(360px, calc(100vw - 24px)); padding: 16px; box-shadow: var(--shadow); }
+.guide-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.guide-head .stack { min-width: 0; }
+.guide-title { font-size: var(--text-md); }
+.guide-text { margin: 0 0 10px; line-height: 1.55; }
+.guide-dots { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.guide-dot { width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; background: var(--surface-3); cursor: pointer; }
+.guide-dot.on { background: var(--accent); transform: scale(1.25); }
+.guide-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.guide-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.guide-foot .btn-primary { margin-left: auto; }
+.guide-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.robot .rb-head { fill: var(--surface-2); stroke: var(--accent); stroke-width: 2; }
+.robot .rb-ant, .robot .rb-arm { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+.robot .rb-ant-tip { fill: var(--accent); }
+.robot .rb-eye { fill: var(--text); }
+.robot .rb-mouth { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.robot .rb-body { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.robot .rb-belly { fill: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .robot .rb-eyes { transform-origin: 32px 20px; animation: rb-blink 4.2s infinite; }
+  .robot .rb-head { transform-origin: 32px 44px; animation: rb-nod 6s ease-in-out infinite; }
+  @keyframes rb-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
+  @keyframes rb-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+}
