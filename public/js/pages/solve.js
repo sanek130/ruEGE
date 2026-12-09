@@ -180,14 +180,16 @@ export async function page({ params, query }) {
   const body = h('div.ege-exercise-body');
   const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, topBar, body);
   if (root.requestFullscreen && document.fullscreenEnabled) {
-    const expand = h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Полный экран', title: 'Полный экран', onclick: async () => {
+    const expand = h('button.btn.btn-ghost.btn-sm.term-fs', { type: 'button', 'aria-label': 'Полный экран', title: 'Полный экран · F11', onclick: async () => {
       try {
         if (document.fullscreenElement === root) await document.exitFullscreen();
         else await root.requestFullscreen();
       } catch { toast('Полноэкранный режим недоступен', 'warn'); }
     } }, icon('monitor', 15));
     const syncFullscreen = () => {
-      expand.title = document.fullscreenElement === root ? 'Выйти из полного экрана' : 'Полный экран';
+      const on = document.fullscreenElement === root;
+      expand.title = on ? 'Выйти из полного экрана' : 'Полный экран';
+      expand.setAttribute('aria-pressed', String(on));
     };
     document.addEventListener('fullscreenchange', syncFullscreen);
     onCleanup(() => document.removeEventListener('fullscreenchange', syncFullscreen));
