@@ -45,18 +45,19 @@ export async function page() {
     },
   }, subjects.map((item) => h('option', { value: item.slug, selected: item.slug === s.slug }, item.title))) : null;
 
-  const card = (cls, kicker, title, text, foot, extra) => h('article.bento-card.' + cls,
-    h('span.bento-kicker', kicker),
+  const card = (cls, kicker, title, text, foot, extra) => h('article.bento-card.cx-card.' + cls,
+    h('i.cx-ring', h('b')),
+    h('span.bento-kicker.cx-eb', kicker),
     h('h3.bento-title', title),
     h('p.bento-text', text),
     extra || null,
     h('div.bento-foot', foot));
 
-  return h('div',
+  const root = h('div',
     h('section.hero-full',
       subjectPick,
       h('span.hero-kicker', 'ЕГЭ · 2026 · ' + (s?.title || 'предмет')),
-      h('h1.hero-title', 'Подготовка без хаоса.'),
+      h('h1.hero-title.metal-text', 'Подготовка без хаоса.'),
       h('p.hero-subtitle', 'Персональный план, тренажёр, разборы и прогресс — в одном месте. Начните без регистрации: прогресс сохранится в браузере.'),
       h('div.hero-actions',
         h('a.btn.btn-primary.btn-lg', { href: recent ? '/solve/' + recent._id : '/trainer', onclick: () => event('home.cta', experiment) },
@@ -64,7 +65,8 @@ export async function page() {
         h('a.btn.btn-ghost.btn-lg', { href: '/diagnostic' }, 'Пройти диагностику')),
       h('p.hero-meta', 'Бесплатно · Один аккаунт на все устройства · ' + total.toLocaleString('ru-RU') + ' заданий в банке')),
 
-    h('section.window-wrap', h('div.window',
+    h('section.window-wrap', h('div.window.cx-card',
+      h('i.cx-ring', h('b')),
       h('div.window-bar',
         h('div.window-dots', h('i'), h('i'), h('i')),
         h('span.window-title', 'ruEGE — быстрое упражнение · № 04'),
@@ -112,9 +114,50 @@ export async function page() {
         h('ol.split-steps', steps.map(([label, text]) => h('li', h('div', h('b', label), h('p.muted', text))))))),
 
     h('section.cta-band',
-      h('h2.hero-title', 'Начните с одной темы.'),
+      h('h2.hero-title.metal-text', 'Начните с одной темы.'),
       h('div.hero-actions',
         h('a.btn.btn-primary.btn-lg', { href: '/trainer' }, icon('play', 18), 'Открыть тренажёр'),
         h('a.btn.btn-ghost.btn-lg', { href: '/onboarding' }, 'Настроить подготовку')),
       h('p.hero-meta', 'Бесплатно · Без регистрации · ЕГЭ 2026')));
+
+  // drag-to-scale на bento-панелях: тянем за уголок, масштаб 0.85–1.25, dblclick — сброс
+  const scaleKey = 'ruege:home-scales';
+  let scales = {};
+  try { scales = JSON.parse(localStorage.getItem(scaleKey) || '{}') || {}; } catch { /* storage */ }
+  root.querySelectorAll('.bento-card').forEach((panel, index) => {
+    const key = 'b' + index;
+    const saved = Number(scales[key]);
+    if (saved >= 0.85 && saved <= 1.25) { panel.style.transform = 'scale(' + saved + ')'; panel.classList.add('is-scaled'); }
+    const grip = h('button.bento-grip', { type: 'button', 'aria-label': 'Масштабировать панель',
+      title: 'Потяните вверх/вниз для масштаба · двойной клик — сброс' }, icon('grip', 13));
+    panel.append(grip);
+    let drag = null;
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      drag = { y: e.clientY, s: Number(scales[key]) || 1 };
+      grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const s = Math.min(1.25, Math.max(0.85, drag.s + (drag.y - e.clientY) * 0.005));
+      scales[key] = +s.toFixed(3);
+      panel.style.transform = 'scale(' + s + ')';
+      panel.classList.add('is-scaled');
+    });
+    const end = () => {
+      if (!drag) return;
+      drag = null;
+      try { localStorage.setItem(scaleKey, JSON.stringify(scales)); } catch { /* storage */ }
+    };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', () => {
+      delete scales[key];
+      panel.style.transform = '';
+      panel.classList.remove('is-scaled');
+      try { localStorage.setItem(scaleKey, JSON.stringify(scales)); } catch { /* storage */ }
+    });
+  });
+  return root;
 }

@@ -80,6 +80,10 @@ export async function page({ query }) {
   const active = h('div.row.study-active');
   const filterBadge = h('span.study-filter-badge');
   const extra = h('div.study-topic-filters');
+  // сегмент-табы статуса (порт «карточного» кода): Все / Нерешённые / Ошибки / Отложенные
+  const statusTabs = h('div.bank-ctabs.cx-tabs', { role: 'tablist', 'aria-label': 'Статус заданий' },
+    [['', 'Все'], ['new', 'Нерешённые'], ['wrong', 'С ошибками'], ['saved', 'Отложенные']].map(([v, label]) =>
+      h('button', { type: 'button', role: 'tab', 'data-st': v, onclick: () => { state.status = v; reload(); } }, label)));
   const reveals = new Map();
   const solutions = new Map();
   let inline = null;
@@ -265,6 +269,8 @@ export async function page({ query }) {
     if (state.type) chips.push(['type', state.type, meta?.types.find(([id]) => id === state.type)?.[1] || state.type]);
     if (state.task) chips.push(['task', state.task, 'Отдельное задание']);
     filterBadge.textContent = chips.length || '';
+    const st = selected(state.status);
+    [...statusTabs.children].forEach((b) => b.classList.toggle('on', st.length === 0 ? b.dataset.st === '' : st.length === 1 && b.dataset.st === st[0]));
     active.replaceChildren(...chips.map(([key, value, label]) => h('button.chip', {
       type: 'button', 'aria-label': 'Убрать фильтр «' + label + '»', onclick: () => toggle(key, value),
     }, label, icon('x', 12))));
@@ -437,7 +443,7 @@ export async function page({ query }) {
 
   drawView();
   drawPresets();
-  main.append(h('div.study-controls', h('div.row', sort, viewButtons), h('div.row', random, quantity, start)), active, list, pager);
+  main.append(statusTabs, h('div.study-controls', h('div.row', sort, viewButtons), h('div.row', random, quantity, start)), active, list, pager);
   await load();
   return h('div.study-bank',
     pageHead('Банк заданий', 'ЕГЭ · Русский язык', h('a.btn.btn-ghost', { href: '/train' }, 'Тренировка по номерам')),

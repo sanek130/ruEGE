@@ -841,3 +841,39 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .solve-stage .term-bot .task-foot .btn-ok:hover:not(:disabled) { background: color-mix(in srgb, var(--ok) 26%, transparent); }
 .solve-stage .term-bot .task-foot .btn:disabled { opacity: .38; }
 .solve-stage .term-bot .task-foot [data-check] { margin-left: auto; }
+
+/* 6.13 · Порт «карточного» кода: hairline-рамка, бегущее кольцо, eyebrow, сегмент-табы, chrome-текст */
+.cx-ring { position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 42%, transparent), color-mix(in srgb, #fff 15%, transparent) 26%, color-mix(in srgb, #fff 8%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.cx-ring b { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; margin: -220px;
+  background: conic-gradient(transparent 0 6%, rgba(255,170,110,.34) 8%, rgba(255,255,255,.85) 10.5%, rgba(150,185,255,.5) 13%, transparent 16% 56%, rgba(255,170,110,.2) 58%, rgba(255,255,255,.7) 60%, rgba(150,185,255,.3) 62%, transparent 65%);
+  transform: scale(5.4); animation: cx-ring-turn 24s linear infinite; opacity: .45; }
+@keyframes cx-ring-turn { to { transform: rotate(360deg) scale(5.4); } }
+@media (prefers-reduced-motion: reduce) { .cx-ring b { animation: none; } }
+.cx-eb { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border-2); background: color-mix(in srgb, var(--surface) 72%, transparent);
+  font: 600 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+.cx-tabs { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 3px; border-radius: 999px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 62%, transparent); }
+.cx-tabs button { height: 30px; padding: 0 14px; border-radius: 999px; font-size: 13px; color: var(--text-2); white-space: nowrap; transition: .15s; }
+.cx-tabs button:hover { color: var(--text); }
+.cx-tabs button.on { background: linear-gradient(120deg, var(--acc-violet), var(--acc-cyan)); color: #0b0d14; font-weight: 600; }
+.metal-text { background-image: linear-gradient(100deg, #8b909b 0%, #fafbfc 16%, #b4b8c1 30%, #565a63 44%, #dfe1e6 58%, #fff 68%, #8f949f 86%, #d4d6dc 100%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: cx-chrome 9s ease-in-out infinite alternate; }
+@keyframes cx-chrome { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .metal-text { animation: none; } }
+/* drag-to-scale ручка на bento-панелях */
+.bento-card { position: relative; }
+.bento-grip { position: absolute; right: 10px; bottom: 10px; z-index: 5; width: 26px; height: 26px;
+  display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border-2);
+  background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--text-4);
+  cursor: ns-resize; opacity: 0; transition: opacity .18s, color .18s; touch-action: none; }
+.bento-card:hover .bento-grip, .bento-grip:focus-visible { opacity: 1; }
+.bento-grip:hover { color: var(--text); border-color: var(--acc-cyan); }
+.bento-grip svg { width: 13px; height: 13px; }
+.bento-card.is-scaled .bento-grip { opacity: .8; }
+.cx-card { position: relative; }
+.bank-ctabs { margin-bottom: 14px; }
