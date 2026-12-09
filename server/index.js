@@ -68,16 +68,22 @@ api.use('/', contentRoutes);
 api.use((req, res) => res.status(404).json({ error: 'Не найдено' }));
 app.use('/api', api);
 
-const stat = (p) => express.static(p, { maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 });
+// Без хешированных имён файлов долгий max-age приводил к тому, что после
+// деплоя пользователи видели старый JS/CSS до ручной очистки кеша. max-age=0
+// + ETag: браузер перепроверяет каждый файл и получает 304, если он не менялся.
+const stat = (p) => express.static(p, { maxAge: 0 });
 app.use('/shared', stat(path.join(root, 'shared')));
 app.get('/vendor/marked.js', (req, res) => res.sendFile(path.join(root, 'node_modules/marked/lib/marked.esm.js')));
 app.get('/vendor/purify.js', (req, res) => res.sendFile(path.join(root, 'node_modules/dompurify/dist/purify.es.mjs')));
 app.get('/index.html', (req, res) => res.redirect(301, '/'));
-app.use(express.static(path.join(root, 'public'), { index: false, maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+app.use(express.static(path.join(root, 'public'), { index: false, maxAge: 0 }));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(robots()));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(sitemap()));
 app.get('*', (req, res) => {
   const page = seoPage(req.path);
+  // HTML не кэшируем: иначе после деплоя браузер может показать старую
+  // оболочку со ссылками на уже изменившиеся модули.
+  res.set('Cache-Control', 'no-cache');
   res.status(page.status).type('html').send(page.html);
 });
 
