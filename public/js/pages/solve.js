@@ -170,7 +170,8 @@ export async function page({ params, query }) {
 
   const numsNav = h('div.ege-question-steps', { role: 'tablist', 'aria-label': 'Задания' });
   const strip = h('div.ege-question-strip', numsNav);
-  const termBot = h('div.term-bot', strip, footZone, termClock);
+  const botMain = h('div.term-bot-main', strip, termClock);
+  const termBot = h('div.term-bot', botMain, footZone);
   const topNum = h('span.ege-task-number');
   const topTitle = h('b');
   const topSub = h('small');
