@@ -580,7 +580,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 861px) {
   .solve-stage {
     display: grid;
-    grid-template: "top top top" 48px "canvas side rail2" minmax(0, 1fr) "foot foot foot" 58px "bot bot bot" 48px / minmax(0, 1fr) minmax(0, 272px) 52px;
+    grid-template: "top top top" 48px "canvas side rail2" minmax(0, 1fr) "foot foot foot" 58px "bot bot bot" 48px / minmax(0, 1fr) minmax(0, 272px) var(--railw, 52px);
     gap: 0; height: calc(100dvh - 66px); border-radius: 14px;
     border: 1px solid var(--border-2);
     background: color-mix(in srgb, var(--surface) 88%, transparent);
@@ -639,8 +639,21 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 .term-rail-r .task-tools { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none;
   width: 100%; margin: 0; padding: 0; background: none; border: 0; opacity: 1; }
 .term-rail-r .task-tools .tool-label, .term-rail-r .tool-btn .kbd-hint, .term-rail-r .rail-btn .kbd-hint { display: none; }
-.term-rail-r .tool-btn, .term-rail-r .rail-btn { width: 38px; height: 38px; min-width: 38px; padding: 0; justify-content: center; border-radius: 10px; position: relative; }
+.term-rail-r .tool-btn, .term-rail-r .rail-btn { width: calc(38px * var(--ts, 1)); height: calc(38px * var(--ts, 1)); min-width: calc(38px * var(--ts, 1)); padding: 0; justify-content: center; border-radius: 10px; position: relative; }
+.term-rail-r .tool-btn svg, .term-rail-r .rail-btn svg { width: calc(16px * var(--ts, 1)); height: calc(16px * var(--ts, 1)); }
 .term-rail-r .tool-btn.on, .term-rail-r .rail-btn.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+/* шторка: большой режим — подписи и сочетания клавиш под иконками */
+.term-rail-r.rail-big .task-tools, .term-rail-r.rail-big .term-rail-in { gap: 6px; }
+.term-rail-r.rail-big .tool-btn, .term-rail-r.rail-big .rail-btn { height: auto; min-height: calc(46px * var(--ts, 1)); flex-direction: column; gap: 3px; padding: 6px 3px; }
+.term-rail-r.rail-big .tool-btn .tool-label, .term-rail-r.rail-big .tool-btn .kbd-hint { display: inline; }
+.term-rail-r.rail-big .task-tools .tool-label { font-size: 9px; line-height: 1.15; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--text-3); }
+.kbd-hint { font: 600 9px/1 var(--font-mono); letter-spacing: .03em; color: var(--text-4); white-space: nowrap; }
+.term-rail-r.rail-big .kbd-hint { color: var(--accent); }
+/* ручка-шторка внизу рейла */
+.rail-shade { flex: none; width: 46px; height: 16px; margin: 6px auto 2px; border-radius: 999px; cursor: ns-resize; touch-action: none; position: relative; }
+.rail-shade::before { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 28px; height: 5px; border-radius: 3px; background: var(--border-2); transition: background .15s ease; }
+.rail-shade::after { content: ''; position: absolute; left: 50%; top: 3px; transform: translateX(-50%); width: 14px; height: 2px; border-radius: 1px; background: var(--border); }
+.rail-shade:hover::before, .rail-shade:active::before { background: var(--accent); }
 /* ZONE C — статус-строка OHLC */
 .ohlc { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 8px 2px 10px;
   font: 500 12px/1.4 var(--font-mono); letter-spacing: .02em; color: var(--text-3); border-bottom: 1px solid var(--border); margin-bottom: 10px; }
@@ -706,7 +719,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
   .solve-stage.term-paused .ege-exercise-body { filter: blur(3px) saturate(.6); }
   .solve-stage.term-paused .ege-exercise-body::after { content: 'ПАУЗА'; position: absolute; inset: 0; display: grid; place-items: center;
     font: 600 15px/1 var(--font-mono); letter-spacing: .3em; color: var(--text-3); }
-  .solve-stage.side-hidden { grid-template-columns: minmax(0, 1fr) 0px 52px; }
+  .solve-stage.side-hidden { grid-template-columns: minmax(0, 1fr) 0px var(--railw, 52px); }
   .solve-stage.side-hidden .ege-aside { display: none; }
 }
 

@@ -160,6 +160,36 @@ export async function page({ params, query }) {
   const termTop = h('div.term-top', h('button.term-grip', { type: 'button', 'aria-label': 'Панель задания', title: 'Терминал решения' }, icon('grip', 14)),
     h('div.term-ticker', tkNum, tkSub), termIndicators, termActions);
   const termRailR = h('div.term-rail-r');
+  // «шторка» инструментов: тянешь за ручку — кнопки растут/уменьшаются
+  const RAIL_KEY = 'ruege:rail-scale';
+  const clampRail = (v) => Math.min(1.6, Math.max(0.72, v));
+  let railScale = clampRail((() => { try { return parseFloat(localStorage.getItem(RAIL_KEY)) || 1; } catch { return 1; } })());
+  const applyRailScale = (v, save) => {
+    railScale = clampRail(v);
+    termRailR.style.setProperty('--ts', railScale.toFixed(2));
+    termRailR.classList.toggle('rail-big', railScale >= 1.12);
+    root.style.setProperty('--railw', Math.round(30 + railScale * 22) + 'px');
+    if (save) { try { localStorage.setItem(RAIL_KEY, String(+railScale.toFixed(2))); } catch { /* storage */ } }
+  };
+  const railShade = h('div.rail-shade', { role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'Размер инструментов', title: 'Тяни вверх/вниз — размер инструментов · двойной клик — сброс' });
+  railShade.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    railShade.setPointerCapture(e.pointerId);
+    const y0 = e.clientY, s0 = railScale;
+    const move = (ev) => applyRailScale(s0 + (y0 - ev.clientY) / 240, false);
+    const up = () => {
+      railShade.removeEventListener('pointermove', move);
+      railShade.removeEventListener('pointerup', up);
+      railShade.removeEventListener('pointercancel', up);
+      applyRailScale(railScale, true);
+    };
+    railShade.addEventListener('pointermove', move);
+    railShade.addEventListener('pointerup', up);
+    railShade.addEventListener('pointercancel', up);
+  });
+  railShade.addEventListener('dblclick', () => applyRailScale(1, true));
+  applyRailScale(railScale, false);
   const footZone = h('div.term-foot-zone');
   const termClock = h('span.term-clock', '00:00:00');
   let slideDir = 0;
@@ -588,7 +618,7 @@ export async function page({ params, query }) {
     rrail.append(
       h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказки', 'aria-label': 'Подсказки по разметке', onclick: () => { const s = side.querySelector('.side-extra'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, icon('bulb', 15)),
       h('button.tool-btn.rail-btn', { type: 'button', title: 'Сообщить об ошибке', 'aria-label': 'Сообщить об ошибке', onclick: () => reportDialog({ task: t._id }) }, icon('alert', 15)));
-    termRailR.append(rrail);
+    termRailR.append(rrail, railShade);
     // ось вердиктов у правой кромки полотна
     panel.querySelector('.verdict-axis')?.remove();
     if (review && t.revealed) {

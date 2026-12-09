@@ -233,6 +233,9 @@ export function createTaskView(o) {
     else if (e.altKey && e.code === 'KeyB') { e.preventDefault(); toggleBrush(); }
     else if (e.altKey && e.code === 'KeyD') { e.preventDefault(); toggleDrawing(); }
     else if (e.altKey && e.code === 'KeyA') { e.preventDefault(); root.querySelector('.answer-input, textarea.essay')?.focus(); }
+    else if (e.altKey && e.code === 'KeyU') { e.preventDefault(); if (task.n === 4) toggleStress(); }
+    else if (e.altKey && e.code === 'KeyX') { e.preventDefault(); clearAll(); }
+    else if (e.key === 'F1') { e.preventDefault(); showLegend(); }
     else if (!e.altKey && !e.ctrlKey && !e.metaKey && matchSel != null && /^[1-9]$/.test(e.key) && task.matching?.right.some((t, i) => rightNum(t, i) === e.key)) {
       e.preventDefault(); matchChoice(matchSel, e.key);
     }
@@ -274,22 +277,24 @@ export function createTaskView(o) {
     renderAnswer();
   }
 
+  async function clearAll() {
+    if (await confirmDialog('Убрать все пометки и ответ в этом задании? Это можно отменить кнопкой «Отменить».', { ok: 'Очистить', danger: true })) commit((s) => { const e = emptyState(); Object.keys(s).forEach((k) => delete s[k]); Object.assign(s, e); });
+  }
+
   function renderToolbar() {
     clear(toolbar);
     if (readonly) { toolbar.append(h('span.muted.small', 'Пометки только для просмотра')); return; }
-    const b = (ic, label, fn, props = {}) => h('button.tool-btn', { type: 'button', title: label, 'aria-label': label, onclick: fn, ...props }, icon(ic, 16), h('span.tool-label', label));
+    const b = (ic, label, fn, props = {}, kbd = '') => h('button.tool-btn', { type: 'button', title: label + (kbd ? ' · ' + kbd : ''), 'aria-label': label, onclick: fn, ...props }, icon(ic, 16), h('span.tool-label', label), kbd ? h('span.kbd-hint', kbd) : null);
     toolbar.append(
-      b('undo', 'Отменить', undo, { disabled: !past.length }),
-      b('redo', 'Повторить', redo, { disabled: !future.length }),
-      b('brush', 'Маркер', () => toggleBrush(), { class: 'tool-btn' + (brush && !quickMark ? ' is-on' : ''), 'aria-pressed': String(brush && !quickMark) }),
-      task.n === 4 ? b('text', 'Ударение', toggleStress, { 'aria-pressed': String(stressMode) }) : null,
+      b('undo', 'Отменить', undo, { disabled: !past.length }, 'Ctrl Z'),
+      b('redo', 'Повторить', redo, { disabled: !future.length }, 'Ctrl Y'),
+      b('brush', 'Маркер', () => toggleBrush(), { class: 'tool-btn' + (brush && !quickMark ? ' is-on' : ''), 'aria-pressed': String(brush && !quickMark) }, 'Alt B'),
+      task.n === 4 ? b('text', 'Ударение', toggleStress, { 'aria-pressed': String(stressMode) }, 'Alt U') : null,
       ...marks.map((mark) => b('text', shortMarks[mark], () => toggleBrush(mark), { 'aria-pressed': String(brush && quickMark === mark) })),
-      b('edit', 'Черновик', toggleDrawing, { 'aria-pressed': String(!drawing.hasAttribute('hidden')) }),
-      b('trash', 'Очистить', async () => {
-        if (await confirmDialog('Убрать все пометки и ответ в этом задании? Это можно отменить кнопкой «Отменить».', { ok: 'Очистить', danger: true })) commit((s) => { const e = emptyState(); Object.keys(s).forEach((k) => delete s[k]); Object.assign(s, e); });
-      }),
+      b('edit', 'Черновик', toggleDrawing, { 'aria-pressed': String(!drawing.hasAttribute('hidden')) }, 'Alt D'),
+      b('trash', 'Очистить', clearAll, {}, 'Alt X'),
       h('span.tool-sep'),
-      b('help', 'Клавиши', showLegend),
+      b('help', 'Клавиши', showLegend, {}, 'F1'),
     );
   }
   const taskTips = {
@@ -315,7 +320,7 @@ export function createTaskView(o) {
         h('p', 'Нажмите на пропуск «..», чтобы вставить букву, — или наберите её на клавиатуре. Нажмите на слово, чтобы подписать над ним часть речи, спряжение, лицо, член предложения, ударение или заметку.'),
         h('p', 'Правая кнопка мыши (или долгое нажатие) по слову — открыть правило. Выделите несколько слов мышью или включите «Кисть», чтобы отметить оборот, вводное слово, части сложного предложения или маркер.'),
         h('div.legend-grid', MEMBERS.map(([k, name, how]) => h('div.legend-row', h('span', { class: 'w m-' + k }, h('span.w-text', name.toLowerCase())), h('span.muted', how)))),
-        h('p.muted.small', 'Ctrl+Z — отменить, Ctrl+Shift+Z — повторить. Alt+B — маркер, Alt+D — черновик, Alt+A — ответ.'),
+        h('p.muted.small', 'Горячие клавиши: Ctrl+Z — отменить, Ctrl+Y — повторить, Alt+B — маркер, Alt+D — черновик, Alt+A — ответ, Alt+U — ударение, Alt+X — очистить, F1 — эта справка.'),
       ),
     });
   }
