@@ -27,9 +27,9 @@ export async function skills() {
         return [h('article.card.stack', h('h3', '№' + n + '. ' + title(n)),
           h('div.row', tag(names[status], status === 'gap' ? 'bad' : status === 'review' ? 'warn' : status === 'confident' ? 'ok' : '')),
           row ? h('div.stack',
-            h('p', `Баллы по теме: ${row.percent}% · решено: ${row.solved} · с ошибками: ${row.solved - row.correct}`),
+            h('p', `Точность по теме: ${row.accuracy ?? row.percent}% · решено: ${row.solved} · с ошибками: ${row.solved - row.correct}`),
             h('p.small.muted', `Повторных ошибок: ${row.mistakes?.repeats || 0}${row.lastAt ? ' · Последняя работа: ' + fmtDate(row.lastAt) : ''}`),
-            h('progress', { max: 100, value: row.percent, 'aria-label': 'Доля набранных баллов' })) : null,
+            h('progress', { max: 100, value: row.accuracy ?? row.percent, 'aria-label': 'Точность по теме' })) : null,
           h('div.row', link(n === 27 ? '/essay' : training(n), status === 'gap' || status === 'review' ? 'Повторить' : status === 'new' ? 'Начать' : 'Закрепить')))];
       });
       return tiles.length ? [h('section.stack', h('h2', label), h('div.grid.grid-auto', tiles))] : [];
@@ -114,7 +114,7 @@ export async function forecast() {
   const recent = stats?.recentExams || [];
   const range = scoreRange(recent.map((row) => row.score));
   const priorities = planTopics(stats?.byN || []);
-  const strongest = (stats?.byN || []).filter((row) => row.solved >= 5 && row.percent >= 80);
+  const strongest = (stats?.byN || []).filter((row) => row.solved >= 5 && (row.accuracy ?? row.percent) >= 80);
   return h('div.study-flow.stack', pageHead('Прогноз подготовки', 'Ориентир по завершённым полным вариантам'),
     h('section.card.stack', h('h2', range ? `Ориентировочная зона: ${range.low}–${range.high}` : 'Пока мало данных'),
       h('p', range ? 'Диапазон охватывает результаты последних полных вариантов и расширен на 5 баллов с каждой стороны. Он обновляется после нового полного варианта.' : 'Решите хотя бы два полных варианта в аккаунте, чтобы появился диапазон.'),

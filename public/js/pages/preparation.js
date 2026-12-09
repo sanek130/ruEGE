@@ -1,6 +1,11 @@
 import { h, taskMeta } from '../core.js';
 
-const day = (offset = 0) => new Date(Date.now() + 3 * 3600e3 - offset * 86400e3).toISOString().slice(0, 10);
+// Локальная дата пользователя (а не MSK на сервере)
+const pad2 = (v) => String(v).padStart(2, '0');
+const day = (offset = 0) => {
+  const d = new Date(Date.now() - offset * 86400e3);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
 
 export function preparation(st, userId) {
   const key = 'ruege:preparation:' + userId;
@@ -12,8 +17,8 @@ export function preparation(st, userId) {
   const exam = h('input.input', { type: 'date', value: preferences?.exam || '' });
   const reminders = h('input', { type: 'checkbox', checked: preferences?.reminders ?? true });
   const summary = h('div.stack', { 'aria-live': 'polite' });
-  const weakest = st.byN.filter((row) => row.solved > 0 && row.percent < 80).sort((a, b) => a.percent - b.percent)[0];
-  const strongest = st.byN.filter((row) => row.solved >= 5 && row.percent >= 80);
+  const weakest = st.byN.filter((row) => row.solved > 0 && row.accuracy < 80).sort((a, b) => a.accuracy - b.accuracy)[0];
+  const strongest = st.byN.filter((row) => row.solved >= 5 && row.accuracy >= 80);
   const dailyCounts = Array.from({ length: 28 }, (_, offset) => st.days[day(offset)] || 0);
   const weeks = Array.from({ length: 4 }, (_, index) =>
     dailyCounts.slice(index * 7, index * 7 + 7).reduce((sum, count) => sum + count, 0));
@@ -24,7 +29,8 @@ export function preparation(st, userId) {
     summary.replaceChildren(
       h('strong', remaining ? `Сегодня осталось заданий: ${remaining}` : 'Цель на сегодня выполнена'),
       h('p', `Сегодня решено: ${today} · За последние 7 дней: ${weeks[0]} из ${weekly.value} · Серия: ${st.user.streak?.current || 0} дн.`),
-      h('progress', { value: Math.min(weeks[0], Number(weekly.value)), max: Number(weekly.value), 'aria-label': 'Недельная цель' }),
+      // Индикатор показывает дневную цель — то же условие, что и текст выше
+      h('progress', { value: Math.min(today, Number(daily.value)), max: Number(daily.value), 'aria-label': 'Дневная цель' }),
       examDays != null ? h('p', examDays === 0 ? 'Экзамен сегодня' : examDays > 0 ? `До экзамена: ${examDays} дн.` : 'Указанная дата экзамена прошла') : null,
       reminders.checked && !today && !dailyCounts[1] && dailyCounts.slice(2).some(Boolean) ? h('p', 'Вчера занятий не было. Можно начать с короткой тренировки.') : null,
       weakest ? h('a.link-btn', { href: '/trainer?n=' + weakest.n }, 'Повторить: ' + taskMeta(weakest.n)?.title) : null,

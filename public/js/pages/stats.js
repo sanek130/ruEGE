@@ -23,12 +23,16 @@ function activity(days) {
   return h('div.cal', cells);
 }
 
+// Смещение часового пояса пользователя в минутах к востоку от UTC —
+// сервер считает «дни» активности в этом поясе.
+const tzParam = () => -new Date().getTimezoneOffset();
+
 function statsView(st, { self }) {
   const t = st.totals;
   const s = subject();
   const byN = Object.fromEntries(st.byN.map((b) => [b.n, b]));
   const kindName = { exam: 'Пробник', training: 'Тренировка', mistakes: 'Ошибки' };
-  const weakest = st.byN.filter((row) => row.solved > 0).sort((a, b) => a.percent - b.percent || b.solved - a.solved).slice(0, 3);
+  const weakest = st.byN.filter((row) => row.solved > 0).sort((a, b) => a.accuracy - b.accuracy || b.solved - a.solved).slice(0, 3);
   const trainerSummary = (rows, label, href) => {
     const total = rows.reduce((acc, row) => acc + row.answered, 0);
     const correct = rows.reduce((acc, row) => acc + row.correct, 0);
@@ -37,8 +41,10 @@ function statsView(st, { self }) {
   };
   const root = h('div',
     h('div.kpis',
-      kpi('Решено заданий', t.solved, `верно ${t.right} · ${t.percent}%`),
-      kpi('Средний балл за пробник', t.avgSecondary, t.exams ? `${pluralN(t.exams, 'полный вариант', 'полных варианта', 'полных вариантов')}, лучший — ${t.bestSecondary}` : 'полных вариантов ещё нет'),
+      kpi('Решено заданий', t.solved, `верно ${t.right} · точность ${t.percent}%`),
+      kpi('Средний балл за пробник', t.avgSecondary, t.exams
+        ? `тестовых из 100 · первичных ${t.avgPrimary ?? '—'}/50 · ${pluralN(t.exams, 'вариант', 'варианта', 'вариантов')}, лучший — ${t.bestSecondary}`
+        : 'тестовых из 100 · полных вариантов ещё нет'),
       kpi('Стрик', st.user.streak?.current || 0, `дней подряд · рекорд ${st.user.streak?.best || 0}`),
       kpi('Ошибок на разбор', t.openMistakes, `подсказок открыто: ${t.hints}, правил: ${t.rules}`),
     ),
@@ -52,17 +58,17 @@ function statsView(st, { self }) {
         trainerSummary(st.drill || [], 'Тренинг теории', '/drill'), trainerSummary(st.practice || [], 'Нарешка теории', '/practice')),
       h('div.card.stack', h('h3', 'Темы для повторения'),
         weakest.length ? weakest.map((row) => h('div.row-between', h(self ? 'a' : 'span', { href: self ? '/train/' + row.n : undefined },
-          `№ ${row.n}. ${taskMeta(row.n)?.title || ''}`), h('span.muted', `${row.percent}% · ${row.solved} решено`))) : h('p.muted', 'Здесь появятся темы после первых решений.'))),
+          `№ ${row.n}. ${taskMeta(row.n)?.title || ''}`), h('span.muted', `точность ${row.accuracy}% · решено ${row.solved} · ошибок ${row.solved - row.correct}`))) : h('p.muted', 'Здесь появятся темы после первых решений.'))),
     h('div.section', h('h2.section-title', 'По номерам заданий'),
       h('div.heat', s.tasks.map((tm) => {
         const b = byN[tm.n];
-        const lv = !b ? 0 : b.percent < 50 ? 1 : b.percent < 80 ? 2 : 3;
-        return h(self ? 'a' : 'div', { class: 'heat-cell lv' + lv, href: self ? '/train/' + tm.n : undefined, title: `${tm.title}${b ? `: решено ${b.solved}, верно ${b.correct}` : ''}` },
-          h('div.n', tm.n), h('div.p', b ? b.percent + '%' : '—'), b?.mistakes?.open ? h('div.p', { style: { color: 'var(--bad)' } }, 'ошибок ' + b.mistakes.open) : null);
+        const lv = !b ? 0 : b.accuracy < 40 ? 1 : b.accuracy < 70 ? 2 : 3;
+        return h(self ? 'a' : 'div', { class: 'heat-cell lv' + lv, href: self ? '/train/' + tm.n : undefined, title: `${tm.title}${b ? `: точность ${b.accuracy}%, решено ${b.solved}, верно ${b.correct}` : ''}` },
+          h('div.n', tm.n), h('div.p', b ? b.accuracy + '%' : '—'), b?.mistakes?.open ? h('div.p', { style: { color: 'var(--bad)' } }, 'ошибок ' + b.mistakes.open) : null);
       }))),
     h('div.section', h('h2.section-title', 'История'),
       st.history.length ? h('div.table-wrap', h('table.table',
-        h('thead', h('tr', h('th', 'Работа'), h('th', 'Тип'), h('th.num', 'Баллы'), h('th.num', 'Подск./правила'), h('th', 'Дата'))),
+        h('thead', h('tr', h('th', 'Работа'), h('th', 'Тип'), h('th.num', 'Баллы'), h('th.num', 'Подсказки / правила'), h('th', 'Дата'))),
         h('tbody', st.history.map((a) => h('tr',
           h('td', h('a', { href: '/solve/' + a._id }, a.title || 'Без названия'), a.assignment ? h('span.tag.tag-accent', { style: { marginLeft: '6px' } }, 'от учителя') : null),
           h('td', kindName[a.kind] || a.kind, a.status === 'active' ? h('span.muted', ' · в процессе') : null),
@@ -86,10 +92,10 @@ export async function me() {
           h('a.btn.btn-ghost', { href: '/essay' }, 'Написать сочинение'))),
       h('div.notice', h('a.link-btn', { href: '/login?next=/me' }, 'Войти и перенести гостевые попытки')));
   }
-  const [st, guest] = await Promise.all([api('/stats/me'), api('/attempts/guest-progress')]);
+  const [st, guest] = await Promise.all([api('/stats/me?tz=' + tzParam()), api('/attempts/guest-progress')]);
   const u = store.user;
   const active = st.history.find((item) => item.status === 'active');
-  const weak = st.byN.filter((row) => row.solved > 0 && row.percent < 80).sort((a, b) => a.percent - b.percent)[0];
+  const weak = st.byN.filter((row) => row.solved > 0 && row.accuracy < 80).sort((a, b) => a.accuracy - b.accuracy)[0];
   const actions = [
     [active ? 'Продолжить тренировку' : 'Решить тренировку', active ? '/solve/' + active._id : weak ? '/trainer?n=' + weak.n : '/trainer'],
     st.totals.openMistakes ? ['Повторить ошибки', '/mistakes'] : ['Пройти короткую подборку', '/trainer'],
@@ -146,10 +152,10 @@ export async function me() {
 
 export async function student({ params }) {
   if (!requireLogin()) return h('div');
-  const [st, ms] = await Promise.all([api('/stats/user/' + params.id), api('/stats/mistakes/user/' + params.id + '?status=open')]);
+  const [st, ms] = await Promise.all([api('/stats/user/' + params.id + '?tz=' + tzParam()), api('/stats/mistakes/user/' + params.id + '?status=open')]);
   return h('div',
     h('button.link-btn.mb', { type: 'button', onclick: () => history.back() }, icon('chevronL', 15), 'Назад'),
-    pageHead(st.user.name || st.user.email, `${st.user.email} · последний визит ${fmtDateTime(st.user.lastSeen) || '—'}`),
+    pageHead(st.user.name || 'Ученик', `${['teacher', 'admin'].includes(store.user?.role) ? st.user.email + ' · ' : ''}последний визит ${fmtDateTime(st.user.lastSeen) || '—'}`),
     statsView(st, { self: false }),
     h('div.section', h('h2.section-title', 'Открытые ошибки ученика'), ms.items.length ? mistakesList(ms.items, { readonly: true }) : h('p.muted', 'Открытых ошибок нет.')),
   );

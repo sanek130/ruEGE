@@ -32,7 +32,7 @@ export async function achievements() {
   const stats = await api('/stats/me');
   const key = 'ruege:achievements:' + store.user._id;
   const closed = Object.values(stats.mistakesByN).reduce((sum, item) => sum + item.resolved, 0);
-  const completed = stats.byN.filter((row) => row.solved >= 5 && row.percent >= 80 && !row.mistakes.open).length;
+  const completed = stats.byN.filter((row) => row.solved >= 5 && (row.accuracy ?? row.percent) >= 80 && !row.mistakes.open).length;
   const milestones = [
     ['Первая сотня заданий', stats.totals.solved, 100],
     ['Неделя без пропусков', stats.user.streak?.best || 0, 7],
