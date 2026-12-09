@@ -266,7 +266,7 @@ export async function sampleTasksCombined(filter, count) {
   if (cat.length >= count) return cat.slice(0, count);
   const need = count - cat.length;
   const rows = await Task.aggregate([
-    { $match: { ...filter, seedKey: { $nin: catalogTaskSeeds } } }, { $sample: { size: need } }, { $project: { _id: 1, n: 1 } },
+    { $match: { ...filter, seedKey: { $nin: catalogTaskSeeds } } }, { $sample: { size: need } },
   ]);
   return [...cat, ...rows].slice(0, count);
 }
