@@ -222,7 +222,20 @@
   color: var(--sidebar-ink);
   background: var(--sidebar-active);
   border-color: transparent;
-  box-shadow: inset 3px 0 0 var(--sidebar-accent);
+  position: relative;
+}
+
+.ege-side-nav a.is-current::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: var(--glow-soft);
 }
 
 .ege-side-nav a.is-current svg {
