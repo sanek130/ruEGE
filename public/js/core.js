@@ -98,6 +98,7 @@ const ICONS = {
   access: '<circle cx="12" cy="4.5" r="2"/><path d="M12 8v5.5"/><path d="M12 13.5c-2.5 1.2-4.5 3.8-5.5 7.5M12 13.5c2.5 1.2 4.5 3.8 5.5 7.5M5.5 15.5 3 14M18.5 15.5 21 14"/>',
   grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>',
   branch: '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+  arrowU: '<path d="M12 19V5M5 12l7-7 7 7"/>',
 };
 
 // ---------- API ----------

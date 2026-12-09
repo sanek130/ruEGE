@@ -753,7 +753,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 
 /* 6.10 · Фокус-режим карточки: только задание, свайпы ←/→ */
 @media (min-width: 861px) {
-  .solve-stage.clean.side-hidden { grid-template-columns: minmax(0, 1fr) 0px 52px; }
+  .solve-stage.clean.side-hidden { grid-template-columns: minmax(0, 1fr) 0px var(--railw, 52px); }
   .solve-stage.clean.side-hidden .ege-aside { display: none; }
   /* карточка по центру, контент — только задание */
   .solve-stage.clean .ege-exercise-body { padding: 16px clamp(20px, 4vw, 52px) 20px; }
@@ -880,3 +880,24 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
   .home-v2 { padding: 12px 14px 48px; }
   .endless-card { flex-basis: 148px; }
 }
+
+/* ============================================================
+   6.13 · Карточный каркас для теории и банка (.card-stage)
+   Тот же «терминал», что и экран решения, но без интерактива.
+   ============================================================ */
+.card-stage .ege-aside { opacity: 1 !important; pointer-events: auto !important; }
+.card-stage.side-hidden .ege-aside { display: none; }
+.card-stage .term-foot-zone { flex-wrap: wrap; row-gap: 8px; }
+.card-stage .term-rail-r .rail-sep { width: 20px; }
+.card-stage .study-inline-solution, .card-stage .study-answer, .card-stage .study-rule-graph { margin-top: 14px; }
+.card-stage .task-view .task-tools { opacity: 1; }
+@media (max-width: 860px) {
+  .card-stage { height: auto; min-height: 0; }
+  .card-stage .ege-exercise-panel { height: auto; }
+  .card-stage .ege-exercise-body { flex: none; overflow: visible; min-height: 0; }
+  .card-stage .ege-aside { position: static; width: auto; opacity: 1 !important; pointer-events: auto !important;
+    padding: 0 16px 16px; border-left: 0; }
+  .card-stage .term-bot { position: static; }
+}
+.study-list.is-cards { gap: 22px; }
+.study-list.is-cards .card-stage { margin: 0; }

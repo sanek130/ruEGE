@@ -1,6 +1,7 @@
 import { h, icon, api, navigate, taskMeta, subject, store, select, pageHead, btnLoading, empty, debounce, pluralN, promptDialog, copyText, md, onCleanup } from '../core.js';
 import { previewBody } from '/shared/dsl.js';
-import { showRule } from '../engine/task.js';
+import { showRule, createTaskView } from '../engine/task.js';
+import { cardStage } from '../engine/cardstage.js';
 
 const statuses = [
   ['', 'Все'], ['new', 'Не решал'], ['wrong', 'Ошибался'], ['right', 'Решал верно'], ['saved', 'Отложил'],
@@ -97,7 +98,7 @@ export async function page({ query }) {
     inline.button.textContent = 'Решать';
     inline = null;
   }
-  onCleanup(() => { disposed = true; version++; closeSolution(); });
+  onCleanup(() => { disposed = true; version++; closeSolution(); mounted.forEach((v) => v.destroy()); mounted.clear(); });
 
   async function toggleSolution(task, panel, button, status) {
     if (inline?.button === button) { closeSolution(); return; }
@@ -148,10 +149,13 @@ export async function page({ query }) {
     }
   }
   let page = Math.max(0, Math.trunc(Number(query.page) || 0)), version = 0, report, localHidden = 0;
-  let compact = query.view === 'compact';
-  if (!query.view) {
-    try { compact = localStorage.getItem('ruege:bank-view') === 'compact'; } catch { /* local storage unavailable */ }
+  const VIEWS = ['comfortable', 'compact', 'cards'];
+  let viewMode = VIEWS.includes(query.view) ? query.view : '';
+  if (!viewMode) {
+    try { viewMode = localStorage.getItem('ruege:bank-view') || 'comfortable'; } catch { viewMode = 'comfortable'; }
+    if (!VIEWS.includes(viewMode)) viewMode = 'comfortable';
   }
+  const mounted = new Set();
   const main = h('div.study-main');
   const quantity = select([[3, '3 задания'], [5, '5 заданий'], [10, '10 заданий'], [15, '15 заданий']], 5, { 'aria-label': 'Длина подборки' });
   const start = h('button.btn.btn-primary.btn-sm', {
@@ -207,16 +211,18 @@ export async function page({ query }) {
     ['recent', 'Недавно добавленные'], ['fresh', 'Сначала нерешённые']], state.sort,
   { 'aria-label': 'Сортировка заданий', onchange: (event) => { state.sort = event.target.value; reload(); } });
   const viewButtons = h('div.study-view-controls', { 'aria-label': 'Вид списка' },
-    ...[[false, 'Просторно'], [true, 'Компактно']].map(([value, name]) =>
+    ...[['comfortable', 'Просторно'], ['compact', 'Компактно'], ['cards', 'Карточки']].map(([value, name]) =>
       h('button', { type: 'button', onclick: () => {
-        compact = value;
-        try { localStorage.setItem('ruege:bank-view', compact ? 'compact' : 'comfortable'); } catch { /* local storage unavailable */ }
+        viewMode = value;
+        try { localStorage.setItem('ruege:bank-view', value); } catch { /* local storage unavailable */ }
         drawView();
         updateURL();
+        if (report) renderItems(report.items);
       } }, name)));
   function drawView() {
-    list.classList.toggle('is-compact', compact);
-    [...viewButtons.children].forEach((button, i) => button.setAttribute('aria-pressed', String(compact === Boolean(i))));
+    list.classList.toggle('is-compact', viewMode === 'compact');
+    list.classList.toggle('is-cards', viewMode === 'cards');
+    [...viewButtons.children].forEach((button, i) => button.setAttribute('aria-pressed', String(VIEWS[i] === viewMode)));
   }
 
   function toggle(key, value) {
@@ -398,9 +404,92 @@ export async function page({ query }) {
       h('div.row.study-card-actions', solve, graphBtn, task.canReveal ? show : null), task.canReveal ? response : null, panel, graph);
   }
 
+  // вид «Карточки»: каждое задание — терминальная карточка, как на экране решения
+  function railBtn(ic, label, fn, pressed) {
+    return h('button.tool-btn.rail-btn' + (pressed ? ' on' : ''), { type: 'button', title: label, 'aria-label': label, 'aria-pressed': pressed ? 'true' : 'false', onclick: fn }, icon(ic, 15));
+  }
+  function stageCard(task) {
+    const view = createTaskView({ task, readonly: true, onChange() {}, openRule: (key) => showRule(key), onReport: () => {} });
+    mounted.add(view);
+    const status = h('span.study-chip');
+    paintStatus(status, task);
+    const panel = h('div.study-inline-solution', { id: 'bank-card-' + task._id, hidden: true });
+    const solve = h('button.btn.btn-primary.btn-sm', { type: 'button', 'aria-expanded': 'false',
+      'aria-controls': panel.id, 'data-bank-solve': '', onclick: () => toggleSolution(task, panel, solve, status) }, 'Решать');
+    const response = h('div.study-answer', { hidden: true });
+    const show = h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-expanded': 'false',
+      onclick: (event) => btnLoading(event.currentTarget, async () => {
+        if (!response.hidden) { response.hidden = true; show.textContent = 'Показать ответ'; show.setAttribute('aria-expanded', 'false'); return; }
+        if (!reveals.has(task._id)) reveals.set(task._id, await api('/tasks/' + task._id + '/bank-answer'));
+        const result = reveals.get(task._id);
+        response.replaceChildren(h('strong', 'Ответ — ' + String(result.answer).split('|').join(' / ')),
+          result.explanation ? h('div.prose', { html: md(result.explanation) }) : null);
+        response.hidden = false;
+        show.firstChild.textContent = 'Скрыть ответ';
+        show.setAttribute('aria-expanded', 'true');
+      }),
+    }, 'Показать ответ');
+    const graph = ruleGraph(task);
+    const graphRail = graph ? railBtn('branch', 'Связь с правилами', (event) => {
+      const wrap = event.currentTarget.closest('.card-stage').querySelector('.study-rule-graph');
+      const open = wrap.hidden;
+      wrap.hidden = !open;
+      event.currentTarget.setAttribute('aria-expanded', String(open));
+      event.currentTarget.classList.toggle('is-on', open);
+      if (open) bindGraph(wrap, task);
+    }) : null;
+    if (graph) { graph.hidden = true; bindGraph(graph, task); }
+    const p = task.progress;
+    const statusText = p.wrong ? 'Была ошибка' : p.right ? 'Решено верно' : p.tried ? 'Начато' : 'Не решалось';
+    const row = (k, v) => h('div.row-between', h('span.muted.small', k), h('span.small', v));
+    const stage = cardStage({
+      num: 'Задание №' + task.n,
+      sub: cardTitle(task),
+      indicators: [
+        h('span.term-ind', labels.difficulty[task.difficulty]),
+        h('span.term-ind' + (p.right ? ' ok' : p.wrong ? ' bad' : ''), statusText),
+        task.topic ? h('span.term-ind', task.topic) : null,
+      ],
+      body: [view.el, panel, task.canReveal ? response : null, graph].filter(Boolean),
+      aside: h('aside.ege-aside', null,
+        h('div', h('p.pop-sub', 'О задании'),
+          task.sourceId ? row('Код', task.sourceId) : null,
+          row('Сложность', labels.difficulty[task.difficulty]),
+          row('Формат', formats[task.format] || formats.short),
+          row('Материал', [task.hasPassage ? 'исходный текст' : '', task.hasAnswer ? 'готовый ответ' : ''].filter(Boolean).join(' + ') || '—'),
+          h('p.muted.small', statusText))),
+      rail: [
+        railBtn('bookmark', task.progress.saved ? 'Убрать из отложенных' : 'Отложить', (event) => btnLoading(event.currentTarget, async () => {
+          const result = await api('/tasks/' + task._id + '/saved', { method: 'PUT', body: { saved: !task.progress.saved } });
+          task.progress.saved = result.saved;
+          event.currentTarget.classList.toggle('on', result.saved);
+          if (selected(state.status).includes('saved')) { await load(); return; }
+          if (report?.facets?.status) {
+            const counts = report.facets.status;
+            counts.saved = Math.max(0, (counts.saved || 0) + (result.saved ? 1 : -1));
+            filters();
+          }
+        }), task.progress.saved),
+        graphRail,
+        railBtn('link', 'Скопировать ссылку', () => copyText(location.origin + url({ task: task._id }))),
+        railBtn('arrowU', 'Наверх', (event) => event.currentTarget.closest('.card-stage').querySelector('.ege-exercise-body')?.scrollTo({ top: 0, behavior: 'smooth' })),
+      ],
+      foot: [solve, task.canReveal ? show : null],
+      bot: 'Банк заданий · ' + cardTitle(task),
+    });
+    return stage;
+  }
+
+  function renderItems(items) {
+    mounted.forEach((v) => v.destroy());
+    mounted.clear();
+    list.replaceChildren(...(items.length ? items.map((task) => (viewMode === 'cards' ? stageCard(task) : card(task))) : [empty('Заданий нет', 'Попробуйте убрать один из фильтров.',
+      h('button.btn.btn-ghost', { type: 'button', onclick: () => reset.click() }, 'Сбросить фильтры'))]));
+  }
+
   function updateURL() {
     if (!input.isConnected) return;
-    history.replaceState({}, '', url({ ...state, page, view: compact ? 'compact' : '', hide: hideSolved ? '' : '0' }));
+    history.replaceState({}, '', url({ ...state, page, view: viewMode === 'comfortable' ? '' : viewMode, hide: hideSolved ? '' : '0' }));
   }
   function reload() { page = 0; updateURL(); filters(); load(); }
   function step(delta) {
@@ -423,8 +512,7 @@ export async function page({ query }) {
       filters();
       count.textContent = pluralN(data.total - localHidden, 'задание', 'задания', 'заданий');
       closeSolution();
-      list.replaceChildren(...(data.items.length ? data.items.map(card) : [empty('Заданий нет', 'Попробуйте убрать один из фильтров.',
-        h('button.btn.btn-ghost', { type: 'button', onclick: () => reset.click() }, 'Сбросить фильтры'))]));
+      renderItems(data.items);
       start.disabled = !data.items.length;
       random.disabled = !data.items.length;
       const pages = Math.ceil(data.total / data.limit);

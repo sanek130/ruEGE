@@ -1,5 +1,6 @@
-import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, md, isTeacher, toast, confirmDialog, fmtDate, select } from '../core.js';
+import { h, icon, api, store, navigate, pageHead, empty, tag, VIS, md, isTeacher, toast, confirmDialog, fmtDate, select, copyText } from '../core.js';
 import { reportDialog } from './solve.js';
+import { cardStage } from '../engine/cardstage.js';
 
 export async function index() {
   const { items } = await api('/theory');
@@ -60,28 +61,57 @@ export async function article({ params }) {
     }
   }, 60);
   const nums = t.n || [];
-  return h('div',
-    h('a.link-btn.mb', { href: '/theory' }, icon('chevronL', 15), 'Вся теория'),
-    h('div.theory-layout',
-      h('div', toc.children.length ? toc : null),
+  const railBtn = (ic, label, fn) => h('button.tool-btn.rail-btn', { type: 'button', title: label, 'aria-label': label, onclick: fn }, icon(ic, 15));
+  const stage = cardStage({
+    num: nums.length ? 'Задание ' + nums.join(', ') : 'КОНСПЕКТ',
+    sub: t.title,
+    indicators: [
+      t.official ? h('span.term-ind.ok', 'ruEGE') : h('span.term-ind', 'Автор: ' + (t.author?.name || 'учитель')),
+      !t.official ? h('span.term-ind', VIS[t.visibility] || t.visibility) : null,
+      t.forkedFrom ? h('span.term-ind', 'копия теории') : null,
+    ],
+    actions: [
+      t.canEdit ? h('a.btn.btn-ghost.btn-sm', { href: `/theory/${t.slug}/edit` }, icon('edit', 14), 'Редактировать') : null,
+      isTeacher() ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: fork }, icon('copy', 14), 'Своя версия') : null,
+      h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => reportDialog({ theory: t.slug }) }, icon('flag', 14), 'Ошибка'),
+    ],
+    body: [
       h('article.article',
-        h('div.tags', t.official ? tag('ruEGE', 'ok') : tag('Автор: ' + (t.author?.name || 'учитель')), t.official && /^zadanie-\d+$/.test(t.slug) ? h('a.tag', { href: 'https://rustutors.ru', target: '_blank', rel: 'noopener', title: 'Развёрнутая теория и разбор заданий' }, 'Развёрнутая теория — РУСТЬЮТОРС') : null, !t.official ? tag(VIS[t.visibility]) : null, t.forkedFrom ? h('a.tag', { href: '/theory/' + t.forkedFrom }, 'на основе общей теории') : null),
+        h('div.tags', t.official ? tag('ruEGE', 'ok') : tag('Автор: ' + (t.author?.name || 'учитель')),
+          t.official && /^zadanie-\d+$/.test(t.slug) ? h('a.tag', { href: 'https://rustutors.ru', target: '_blank', rel: 'noopener', title: 'Развёрнутая теория и разбор заданий' }, 'Развёрнутая теория — РУСТЬЮТОРС') : null,
+          !t.official ? tag(VIS[t.visibility]) : null,
+          t.forkedFrom ? h('a.tag', { href: '/theory/' + t.forkedFrom }, 'на основе общей теории') : null),
         h('h1.page-title.mt', t.title),
         t.summary ? h('p.page-sub', t.summary) : null,
-        h('div.row.mt.mb',
-          nums.map((n) => h('div.row',
-            h('a.btn.btn-primary.btn-sm', { href: '/drill/' + n }, 'Проверить правила'),
-            h('a.btn.btn-ghost.btn-sm', { href: '/practice/' + n }, 'Короткая практика'),
-            h('a.btn.btn-ghost.btn-sm', { href: '/train/' + n }, 'Задания из банка'))),
-          t.canEdit ? h('a.btn.btn-ghost.btn-sm', { href: `/theory/${t.slug}/edit` }, icon('edit', 14), 'Редактировать') : null,
-          isTeacher() ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: fork }, icon('copy', 14), 'Создать свою версию') : null,
-          h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => reportDialog({ theory: t.slug }) }, icon('flag', 14), 'Ошибка в теории')),
         body,
-        versions.length ? h('div.section', h('h3', 'Версии учителей'), h('div.list', versions.map((v) => h('a.list-item', { href: '/theory/' + v.slug }, v.title, h('span.muted.small', v.author?.name || ''))))) : null,
-        h('p.muted.small.mt-lg', 'Обновлено ' + fmtDate(t.updatedAt)),
-      ),
-    ),
-  );
+        h('p.muted.small.mt-lg', 'Обновлено ' + fmtDate(t.updatedAt))),
+    ],
+    aside: h('aside.ege-aside', null,
+      toc.children.length ? toc : null,
+      nums.length ? h('div', h('p.pop-sub', 'Практика'),
+        nums.map((n) => h('div', { class: 'mb' },
+          h('div.muted.small.mb', 'Задание ' + n),
+          h('div.row',
+            h('a.btn.btn-primary.btn-sm', { href: '/drill/' + n }, 'Правила'),
+            h('a.btn.btn-ghost.btn-sm', { href: '/practice/' + n }, 'Практика'),
+            h('a.btn.btn-ghost.btn-sm', { href: '/train/' + n }, 'Банк'))))) : null,
+      versions.length ? h('div', h('p.pop-sub', 'Версии учителей'),
+        h('div.list', versions.map((v) => h('a.list-item', { href: '/theory/' + v.slug }, v.title, h('span.muted.small', v.author?.name || ''))))) : null),
+    rail: [
+      railBtn('arrowU', 'Наверх', () => stage.querySelector('.ege-exercise-body')?.scrollTo({ top: 0, behavior: 'smooth' })),
+      railBtn('link', 'Скопировать ссылку', () => copyText(location.href)),
+      railBtn('flag', 'Ошибка в теории', () => reportDialog({ theory: t.slug })),
+    ],
+    foot: nums.flatMap((n) => [
+      h('a.btn.btn-primary.btn-sm', { href: '/drill/' + n }, 'Задание ' + n + ': правила'),
+      h('a.btn.btn-ghost.btn-sm', { href: '/practice/' + n }, 'Практика'),
+      h('a.btn.btn-ghost.btn-sm', { href: '/train/' + n }, 'Банк'),
+    ]),
+    bot: 'Конспект' + (nums.length ? ' · задание ' + nums.join(', ') : '') + ' · обновлено ' + fmtDate(t.updatedAt),
+  });
+  return h('div',
+    h('a.link-btn.mb', { href: '/theory' }, icon('chevronL', 15), 'Вся теория'),
+    stage);
 }
 
 export async function edit({ params }) {
