@@ -192,7 +192,7 @@ async function boot() {
   const app = document.getElementById('app');
   topbar = h('header.ege-topbar');
   rail = h('aside.ege-sidebar', { 'aria-label': 'Навигация' });
-  const outlet = h('main#outlet.outlet.ege-main', { tabindex: '-1' });
+  const outlet = h('main#main.outlet.ege-main', { tabindex: '-1' });
   document.querySelector('.skip-link')?.addEventListener('click', () => outlet.focus());
   app.replaceChildren(topbar, h('div.ege-body', rail, outlet));
 

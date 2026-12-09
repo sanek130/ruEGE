@@ -252,7 +252,7 @@ export async function render() {
   if (currentCleanup) { try { currentCleanup(); } catch { /* */ } currentCleanup = null; }
   const url = new URL(location.href);
   const path = url.pathname;
-  const outlet = document.getElementById('outlet');
+  const outlet = document.getElementById('main');
   for (const r of routes) {
     const m = path.match(r.re);
     if (m) {
