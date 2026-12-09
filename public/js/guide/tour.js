@@ -128,6 +128,8 @@ export function startGuide({ uid = store.user?._id || 'guest', startAt = 0, onDo
 
 // Автозапуск при первом визите
 export function maybeStartGuide() {
+  // На страницах входа/регистрации тур не запускаем — он бы перекрыл формы
+  if (/^\/(login|register)/.test(location.pathname)) return;
   const uid = store.user?._id || 'guest';
   let state = null;
   try { state = JSON.parse(localStorage.getItem('ruege:guide:' + uid) || 'null'); } catch { /* */ }
