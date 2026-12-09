@@ -430,7 +430,7 @@ export async function page({ params, query }) {
       renderCard(); return;
     }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      const button = body.querySelector('[data-check]');
+      const button = root.querySelector('[data-check]');
       if (button && !button.disabled) { e.preventDefault(); button.click(); }
       return;
     }
@@ -597,8 +597,7 @@ export async function page({ params, query }) {
       h('span.ohlc-item.ohlc-true', 'верный: ', h('b', review && t.revealed && t.answer ? String(t.answer).split('|').slice(0, 3).join('/') : '—')),
       h('span.ohlc-item.ohlc-score', 'баллы: ', h('b', { class: review && it.score != null ? (it.score >= it.max ? 'ok' : it.score > 0 ? 'part' : 'bad') : '' }, it.score != null ? `${it.score}/${it.max}` : '—')),
       h('span.ohlc-item.ohlc-time', 'время: ', h('b', '', '00:00')));
-    const card = h('details.solve-task-card', { open: true },
-      h('summary', 'Свернуть или развернуть задание'),
+    const card = h('div.solve-task-card',
       ...(t.sourceId ? [h('div.muted.small.mb', 'Код задания ', h('code', t.sourceId))] : []),
       ...(t.instruction ? [h('div.task-instr', { html: md(t.instruction) })] : []),
       view.el,
@@ -730,23 +729,23 @@ export async function page({ params, query }) {
         booking(true)));
     }
 
-    if (isOwner && active() && !review) {
-      body.append(h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: (event) =>
-        btnLoading(event.currentTarget, async () => {
-          if (await flush()) toast('Черновик сохранён', 'ok');
-        }) }, 'Сохранить черновик'));
-    }
-
-    // футер
-    const foot = h('div.task-foot',
-      h('div.row', h('button.btn.btn-ghost', { type: 'button', disabled: cur === 0, onclick: () => go(cur - 1) }, icon('chevronL', 16), 'Назад'),
-        h('button.link-btn.small', { type: 'button', onclick: () => reportDialog({ task: t._id }) }, icon('flag', 13), 'Ошибка в задании')),
-      h('div.row',
-        isOwner && active() && !isExam && !it.checked && t.answerType !== 'essay' ? h('button.btn.btn-primary', { type: 'button', 'data-check': '', title: 'Проверить · Ctrl+Enter', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, icon('check', 16), 'Проверить') : null,
-        isOwner && active() && !isExam && !it.checked && t.answerType === 'essay' ? h('button.btn.btn-primary', { type: 'button', 'data-check': '', title: 'Проверить · Ctrl+Enter', onclick: (e) => btnLoading(e.currentTarget, () => check()) }, 'Сохранить и оценить') : null,
-        cur < A.items.length - 1 ? h('button', { type: 'button', class: 'btn ' + (isExam || it.checked ? 'btn-primary' : 'btn-ghost'), onclick: () => go(cur + 1) }, !isExam && active() && !it.checked && !it.answer ? 'Пропустить' : 'Далее', icon('chevronR', 16)) :
-          (isOwner && active() ? h('button.btn.btn-ok', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, 'Завершить') : null),
-      ),
+    // футер: стабильный набор кнопок — всегда на месте, стеклянная панель
+    const canCheck = isOwner && active() && !isExam && !it.checked;
+    const isEssay = t.answerType === 'essay';
+    const foot = h('div.task-foot.task-foot-glass',
+      h('button.btn.btn-ghost', { type: 'button', disabled: cur === 0, onclick: () => go(cur - 1) }, icon('chevronL', 16), 'Назад'),
+      h('button.link-btn.small', { type: 'button', onclick: () => reportDialog({ task: t._id }) }, icon('flag', 13), 'Ошибка в задании'),
+      h('button.btn.btn-primary', {
+        type: 'button', 'data-check': '', disabled: !canCheck,
+        title: canCheck ? (isEssay ? 'Сохранить и оценить · Ctrl+Enter' : 'Проверить · Ctrl+Enter') : '',
+        onclick: (e) => btnLoading(e.currentTarget, () => check()),
+      }, icon('check', 16), it.checked ? 'Проверено' : isEssay ? 'Оценить' : 'Проверить'),
+      cur < A.items.length - 1
+        ? h('button.btn.btn-ghost', { type: 'button', onclick: () => go(cur + 1) },
+            !isExam && active() && !it.checked && !it.answer ? 'Пропустить' : 'Далее', icon('chevronR', 16))
+        : (isOwner && active()
+            ? h('button.btn.btn-ok', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => finish()) }, 'Завершить', icon('check', 16))
+            : h('button.btn.btn-ghost', { type: 'button', disabled: true }, 'Далее', icon('chevronR', 16))),
     );
     footZone.replaceChildren(foot);
     const timeB = ohlc.querySelector('.ohlc-time b');
@@ -848,7 +847,7 @@ export async function page({ params, query }) {
     if (it.task.answerType === 'essay') { renderNums(); renderCard(); renderSide(); return; }
     if (it.pending) { toast('Ответ сохранён. К этому заданию эталон ещё проверяется — оно не влияет на балл.', 'warn'); renderNums(); renderCard(); renderSide(); return; }
     if (it.correct) {
-      burst(document.querySelector('[data-check]'));
+      burst(root.querySelector('[data-check]'));
       updateStreak(r.streak);
     }
     if (it.task.answerType !== 'essay') forksPending.add(index);
