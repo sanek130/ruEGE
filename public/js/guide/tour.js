@@ -1,6 +1,5 @@
 import { h, icon, confirmDialog, store } from '../core.js';
 import { GUIDE_STEPS, guideStepKey, saveGuideState } from './steps.js';
-import { robot } from './robot.js';
 
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,7 +24,7 @@ export function startGuide({ uid = store.user?._id || 'guest', startAt = 0, onDo
   const skipStepBtn = h('button.btn.btn-ghost.btn-sm', { type: 'button' }, 'Пропустить шаг');
   const skipAllBtn = h('button.btn.btn-ghost.btn-sm', { type: 'button' }, 'Пропустить гайд');
   bubble.append(
-    h('div.guide-head', robot(), h('div.stack', h('b.guide-title'), counter)),
+    h('div.guide-head', h('div.stack', h('b.guide-title'), counter)),
     say,
     dots,
     h('div.guide-foot', backBtn, skipStepBtn, skipAllBtn, nextBtn));

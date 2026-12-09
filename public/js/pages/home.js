@@ -1,5 +1,5 @@
 import { event, homeVariation } from '../telemetry.js';
-import { h, icon, api, subject } from '../core.js';
+import { h, icon, api, store, subject, subjectKey, navigate } from '../core.js';
 import { topicCatalog } from '../topic-catalog.js';
 
 const links = [
@@ -51,10 +51,17 @@ export async function page() {
   const recent = items.find((a) => a.status === 'active');
   const experiment = Boolean(variation && !recent);
   event('home.view', experiment);
+  // Выбор предмета ЕГЭ — сейчас доступен русский, остальные появятся позже
+  const subjects = store.meta?.subjects || [];
+  const subjectPick = h('label.field.subject-pick', h('span.label', 'Предмет ЕГЭ'),
+    h('select.input', { onchange: (e) => {
+      try { localStorage.setItem(subjectKey, e.target.value); } catch { /* */ }
+      navigate('/', { replace: true });
+    } }, subjects.map((item) => h('option', { value: item.slug, selected: item.slug === s.slug }, item.title))));
   return h('div.workspace-home',
     h('section.workspace-hero',
-      h('div.workspace-intro', h('span.workspace-label', icon('book', 15), 'Подготовка к ЕГЭ'),
-        h('h1', 'Готовься к ЕГЭ по русскому без хаоса'),
+      h('div.workspace-intro', subjectPick, h('span.workspace-label', icon('book', 15), 'Подготовка к ЕГЭ'),
+        h('h1', 'Готовься к ЕГЭ по ' + (s?.title || 'предмету').toLowerCase() + ' без хаоса'),
         h('p', 'Персональный план, тренировки, разборы и прогресс.'),
         h('div.row', h('a.btn.btn-primary', { href: recent ? '/solve/' + recent._id : '/trainer', onclick: () => event('home.cta', experiment) }, icon('play', 16), recent ? 'Продолжить решение' : variation === 'b' ? 'Выбрать задания' : variation === 'a' ? 'Начать тренировку' : 'Начать бесплатно'),
           h('a.btn.btn-ghost', { href: '/diagnostic' }, 'Пройти диагностику')),

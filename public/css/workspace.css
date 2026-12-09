@@ -21,7 +21,7 @@
 .ege-root .btn { border-radius: 8px; }
 .ege-root .btn-primary { background: var(--btn1-bg); border-color: var(--btn1-bg); color: var(--btn1-ink); }
 .ege-root .card, .ege-root .task-card, .ege-root .drill, .ege-root .kpi, .ege-root .article, .ege-root .theory-card, .ege-root .variant-card { border-radius: 12px; box-shadow: none; }
-.workspace-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); gap: clamp(20px, 4vw, 64px); border: 1px solid var(--line-strong); border-radius: 16px; padding: clamp(23px, 3.4vw, 46px); background: var(--panel); align-items: center; }
+.workspace-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); gap: clamp(20px, 4vw, 64px); border: 1px solid var(--line-strong); border-radius: 12px; padding: clamp(23px, 3.4vw, 46px); background: var(--panel); align-items: center; }
 .workspace-label { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-size: 14px; font-weight: 600; }
 .workspace-intro h1 { font-size: clamp(45px, 5.3vw, 79px); line-height: 1.03; letter-spacing: -.071em; font-weight: 700; margin: 15px 0; }
 .workspace-intro p { font-size: 16px; color: var(--ink-soft); max-width: 44ch; margin: 0 0 24px; }
@@ -247,7 +247,7 @@
   margin-inline: auto;
   min-width: 0;
 }
-.study-flow .card { min-width: 0; border-radius: 16px; }
+.study-flow .card { min-width: 0; border-radius: 12px; }
 .study-flow :is(input, select, textarea) { min-width: 0; max-width: 100%; }
 .study-flow :is(.input, .btn) { min-height: 44px; }
 .study-flow :is(a, button, summary, input, select, textarea):focus-visible {
@@ -301,31 +301,29 @@
 }
 .study-inline-solution .task-view { min-width: 0; }
 
-/* Мягкие карточки главной: светлые тона, hover — scale + расходящаяся «сфера» вместо тени */
+/* Карточки главной: лёгкий наклон и блик при наведении */
 .home-step-list .card, .notebook, .workspace-topic, .workspace-modes a {
   position: relative;
   isolation: isolate;
-  transition: transform .25s cubic-bezier(.22, .61, .36, 1), border-color .2s;
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.22, .61, .36, 1), border-color .2s;
 }
-.home-step-list .card::after, .notebook::after, .workspace-topic::after, .workspace-modes a::after {
+.home-step-list .card::before, .notebook::before, .workspace-topic::before, .workspace-modes a::before {
   content: '';
   position: absolute;
-  left: 50%; bottom: -70%;
-  width: 130%; aspect-ratio: 1;
-  transform: translateX(-50%) scale(.4);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #4f7cff) 16%, transparent), transparent 72%);
-  opacity: 0;
-  transition: transform .45s cubic-bezier(.22, .61, .36, 1), opacity .3s;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--text, #fff) 14%, transparent) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .6s ease;
   pointer-events: none;
-  z-index: -1;
+  z-index: 1;
 }
 .home-step-list .card:hover, .notebook:hover, .workspace-topic:hover, .workspace-modes a:hover {
-  transform: scale(1.02);
-  border-color: color-mix(in srgb, var(--accent, #4f7cff) 45%, var(--line-strong));
+  transform: perspective(900px) rotateX(5deg) rotateY(-4deg) translateY(-4px) scale(1.02);
+  border-color: color-mix(in srgb, var(--accent, #4f7cff) 50%, var(--line-strong));
 }
-.home-step-list .card:hover::after, .notebook:hover::after, .workspace-topic:hover::after, .workspace-modes a:hover::after {
-  transform: translateX(-50%) scale(1);
-  opacity: 1;
+.home-step-list .card:hover::before, .notebook:hover::before, .workspace-topic:hover::before, .workspace-modes a:hover::before {
+  transform: translateX(120%);
 }
 .home-step-list .card { background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 92%, var(--accent, #4f7cff) 8%), var(--panel) 60%); }
 .notebook { background-color: color-mix(in srgb, var(--panel-sunk) 88%, var(--blue-soft, transparent) 12%);
@@ -333,4 +331,8 @@
 @media (prefers-reduced-motion: reduce) {
   .home-step-list .card, .notebook, .workspace-topic, .workspace-modes a { transition: none; }
   .home-step-list .card:hover, .notebook:hover, .workspace-topic:hover, .workspace-modes a:hover { transform: none; }
+  .home-step-list .card::before, .notebook::before, .workspace-topic::before, .workspace-modes a::before { display: none; }
 }
+.subject-pick { max-width: 300px; margin-bottom: 16px; }
+.subject-pick .label { display: block; margin-bottom: 6px; }
+.subject-pick .input { min-height: 42px; }

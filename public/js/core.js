@@ -123,8 +123,17 @@ export const store = { user: null, meta: null, ruleMap: {}, listeners: new Set()
 export function setUser(u) { store.user = u; store.listeners.forEach((f) => f()); }
 export const isTeacher = () => ['teacher', 'admin'].includes(store.user?.role);
 export const isAdmin = () => store.user?.role === 'admin';
-export const subject = (slug = 'russian') => store.meta?.subjects.find((s) => s.slug === slug);
-export const taskMeta = (n, slug = 'russian') => subject(slug)?.tasks.find((t) => t.n === Number(n));
+export const subjectKey = 'ruege-subject';
+// Текущий предмет — выбор пользователя, а не жёстко прошитый русский
+export const currentSubjectSlug = () => {
+  try {
+    const saved = localStorage.getItem(subjectKey);
+    if (saved && store.meta?.subjects.some((s) => s.slug === saved)) return saved;
+  } catch { /* local storage unavailable */ }
+  return store.meta?.subjects[0]?.slug || 'russian';
+};
+export const subject = (slug) => store.meta?.subjects.find((s) => s.slug === (slug || currentSubjectSlug()));
+export const taskMeta = (n, slug) => subject(slug)?.tasks.find((t) => t.n === Number(n));
 
 // ---------- markdown ----------
 marked.setOptions({ gfm: true, breaks: true });
