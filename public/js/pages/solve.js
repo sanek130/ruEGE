@@ -24,6 +24,71 @@ export function reportDialog({ task, theory, word } = {}) {
   });
 }
 
+// ---------- перетаскиваемые панели (ruege:layout) ----------
+const LAYOUT_KEY = 'ruege:layout';
+function loadLayout() {
+  try { return JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}') || {}; } catch { return {}; }
+}
+function saveLayout(layout) {
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch { /* storage unavailable */ }
+}
+function dockZone(x, y) {
+  const m = 72;
+  if (y < m + 66) return 'top';
+  if (y > innerHeight - m) return 'bottom';
+  if (x < m) return 'left';
+  if (x > innerWidth - m) return 'right';
+  return null;
+}
+function applyDock(el, layout, key, cfg) {
+  el.classList.remove('docked', 'dock-top', 'dock-bottom', 'dock-left', 'dock-right', 'dock-free');
+  el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.width = el.style.transform = '';
+  if (!cfg?.pos || cfg.pos === 'dock') return;
+  if (cfg.pos === 'free') {
+    el.classList.add('docked', 'dock-free');
+    el.style.left = cfg.x + 'px'; el.style.top = cfg.y + 'px'; el.style.width = (cfg.w || 320) + 'px';
+  } else {
+    el.classList.add('docked', 'dock-' + cfg.pos);
+  }
+  layout[key] = cfg;
+}
+function makeDockable(el, layout, key) {
+  if (!el || el.dataset.dockable || matchMedia('(max-width: 860px)').matches) return;
+  el.dataset.dockable = '1';
+  const saved = layout[key];
+  if (saved) applyDock(el, layout, key, saved);
+  const grip = h('button.dock-grip', { type: 'button', 'aria-label': 'Переместить панель', title: 'Перетащите, чтобы переместить панель' }, icon('grip', 12));
+  el.append(grip);
+  grip.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || matchMedia('(max-width: 860px)').matches) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = el.getBoundingClientRect();
+    const ox = e.clientX - r.left, oy = e.clientY - r.top;
+    el.classList.add('docked', 'dock-free');
+    el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.width = r.width + 'px';
+    el.style.right = el.style.bottom = el.style.transform = '';
+    const move = (ev) => { el.style.left = ev.clientX - ox + 'px'; el.style.top = ev.clientY - oy + 'px'; };
+    const up = (ev) => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      const zone = dockZone(ev.clientX, ev.clientY);
+      const cfg = zone ? { pos: zone } : { pos: 'free', x: ev.clientX - ox, y: ev.clientY - oy, w: r.width };
+      applyDock(el, layout, key, cfg);
+      saveLayout(layout);
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  });
+}
+function resetDocked(root) {
+  document.querySelectorAll('.docked').forEach((el) => {
+    el.classList.remove('docked', 'dock-top', 'dock-bottom', 'dock-left', 'dock-right', 'dock-free');
+    el.removeAttribute('style');
+  });
+  document.querySelectorAll('.dock-grip').forEach((g) => g.remove());
+  document.querySelectorAll('[data-dockable]').forEach((el) => { el.dataset.dockable = ''; });
+}
+
 function verdictOf(it) {
   if (it.score == null || it.max == null) return '';
   if (it.score >= it.max && it.max > 0) return 'ok';
@@ -51,14 +116,54 @@ export async function page({ params, query }) {
   const subj = subject(A.subject);
 
   const kindText = kindLabel();
-  const root = h('div.solve-page');
+  const stageOn = matchMedia('(min-width: 861px)').matches;
+  if (stageOn) document.documentElement.classList.add('solve-stage-on');
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('user-reduced-motion');
+  const focusModeOn = () => document.documentElement.classList.contains('user-focus-mode');
+  const ACC_COLORS = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
+  const root = h('div.solve-page.solve-stage');
+  const edgeL = h('div.solve-edge.solve-edge-l');
+  const edgeR = h('div.solve-edge.solve-edge-r');
+  const kbdHint = h('div.solve-kbd-hint', 'Alt — интерфейс · Alt+←/→ — навигация · Esc — назад');
+  let chromeOn = false, edgeHover = false, altHeld = false;
+  const setChrome = (v) => { chromeOn = v; root.classList.toggle('chrome-on', v); };
+  const onEdgeEnter = () => { edgeHover = true; setChrome(true); };
+  const onEdgeLeave = (e) => {
+    if (e.relatedTarget && (edgeL.contains(e.relatedTarget) || edgeR.contains(e.relatedTarget))) return;
+    edgeHover = false; setChrome(altHeld);
+  };
+  edgeL.addEventListener('mouseenter', onEdgeEnter);
+  edgeR.addEventListener('mouseenter', onEdgeEnter);
+  edgeL.addEventListener('mouseleave', onEdgeLeave);
+  edgeR.addEventListener('mouseleave', onEdgeLeave);
+  const onAltDown = (e) => { if (e.key === 'Alt' && !e.repeat) { altHeld = true; setChrome(true); } };
+  const onAltUp = (e) => { if (e.key === 'Alt') { altHeld = false; if (!edgeHover) setChrome(false); } };
+  const onWinBlur = () => { altHeld = false; edgeHover = false; setChrome(false); };
+  window.addEventListener('keydown', onAltDown);
+  window.addEventListener('keyup', onAltUp);
+  window.addEventListener('blur', onWinBlur);
+  const ringFg = h('circle.ring-fg', { cx: 23, cy: 23, r: 19, 'stroke-dasharray': 119.4, 'stroke-dashoffset': 119.4 });
+  const ringNum = h('span.ring-num', '0');
+  const ring = h('div.solve-ring',
+    h('svg', { viewBox: '0 0 46 46', width: 46, height: 46, 'aria-hidden': 'true' },
+      h('defs', h('linearGradient', { id: 'ring-grad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
+        h('stop', { offset: '0%', 'stop-color': '#a78bfa' }), h('stop', { offset: '100%', 'stop-color': '#22d3ee' }))),
+      h('circle.ring-bg', { cx: 23, cy: 23, r: 19 }), ringFg), ringNum);
+  const streakEl = h('span.solve-streak', icon('fire', 14), '0');
+  const forksPending = new Set(), forksDone = new Set();
+  let forkFor = -1, slideDir = 0;
+  const prevBest = store.user?.streak?.best || 0;
+  let lastBest = prevBest;
+  const layoutStore = loadLayout();
+  const ACC_FOR_RULE = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
+
   const numsNav = h('div.ege-question-steps', { role: 'tablist', 'aria-label': 'Задания' });
   const strip = h('div.ege-question-strip', h('span', 'ЗАДАНИЕ'), numsNav, h('span.ege-step-of', `из ${A.items.length}`));
   const topNum = h('span.ege-task-number');
   const topTitle = h('b');
   const topSub = h('small');
   const topMeta = h('div.ege-task-meta');
-  const topBar = h('div.ege-exercise-top', h('div.ege-task-id', topNum, h('span', topTitle, topSub)), topMeta);
+  const topBar = h('div.ege-exercise-top', h('div.ege-task-id', topNum, h('span', topTitle, topSub)), topMeta, streakEl, ring);
   const body = h('div.ege-exercise-body');
   const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, topBar, strip, body);
   if (panel.requestFullscreen && document.fullscreenEnabled) {
@@ -89,6 +194,7 @@ export async function page({ params, query }) {
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
     h('div.ege-columns', panel, side),
     h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
+    edgeL, edgeR, kbdHint,
   );
 
   function kindLabel() {
@@ -242,7 +348,11 @@ export async function page({ params, query }) {
   onCleanup(() => {
     queueTime(); saveClock(); clearInterval(timerId); view?.destroy();
     window.removeEventListener('pagehide', onUnload); window.removeEventListener('online', onOnline);
-    window.removeEventListener('beforeunload', beforeUnload); document.removeEventListener('keydown', navKeys); flush();
+    window.removeEventListener('beforeunload', beforeUnload); document.removeEventListener('keydown', navKeys);
+    window.removeEventListener('keydown', onAltDown); window.removeEventListener('keyup', onAltUp); window.removeEventListener('blur', onWinBlur);
+    window.removeEventListener('ruege:layout-reset', onLayoutReset);
+    if (stageOn) document.documentElement.classList.remove('solve-stage-on');
+    flush();
   });
 
   // ---------- навигация ----------
@@ -262,6 +372,7 @@ export async function page({ params, query }) {
   function go(i) {
     if (paused || i < 0 || i >= A.items.length) return;
     tick(); queueTime(); save.flush();
+    slideDir = i > cur ? 1 : i < cur ? -1 : 0;
     cur = i;
     itemSeconds = Math.max(A.items[cur].secondsSpent || 0, Number(itemsClock[cur]) || 0);
     if (from === '/trainer') {
@@ -269,11 +380,21 @@ export async function page({ params, query }) {
     }
     history.replaceState({}, '', `/solve/${A._id}?` + new URLSearchParams({ i, ...(from ? { from } : {}) }));
     renderNums(); renderCard(); renderSide();
-    body.classList.remove('clip-w'); void body.offsetWidth; body.classList.add('clip-w');
+    if (!reducedMotion() && slideDir) {
+      const cardEl = body.querySelector('.solve-task-card');
+      cardEl?.animate(
+        [{ opacity: 0, transform: `translateX(${slideDir * 28}px) scale(.985)` }, { opacity: 1, transform: 'none' }],
+        { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }
+    slideDir = 0;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const navKeys = (e) => {
     if (paused || document.querySelector('.modal-wrap')) return;
+    if (e.key === 'Escape' && forksPending.has(cur) && !forksDone.has(cur)) {
+      forksDone.add(cur); forksPending.delete(cur);
+      renderCard(); return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       const button = body.querySelector('[data-check]');
       if (button && !button.disabled) { e.preventDefault(); button.click(); }
@@ -380,6 +501,10 @@ export async function page({ params, query }) {
       view.el,
     );
     body.append(card);
+    const toolsEl = view.el.querySelector?.('.task-tools') || body.querySelector('.task-tools');
+    if (toolsEl) makeDockable(toolsEl, layoutStore, 'tools');
+    makeDockable(strip, layoutStore, 'strip');
+    makeDockable(side, layoutStore, 'aside');
 
     // подсказки
     const hintsCount = t.hintsCount || 0;
@@ -405,8 +530,31 @@ export async function page({ params, query }) {
     }
     if (t.answerType === 'essay' && review) body.append(essayGrading(it));
 
-    // решение
-    if (review && t.revealed) {
+    // развилка после проверки: вместо прокрутки к разбору — экран выбора ветки
+    const showFork = forksPending.has(cur) && !forksDone.has(cur) && review && t.revealed && isOwner && !it.pending && it.checked && t.answerType !== 'essay';
+    if (showFork) {
+      forkFor = cur;
+      const dismiss = () => { forksDone.add(cur); forksPending.delete(cur); forkFor = -1; renderCard(); };
+      const branch = (acc, ic, title, text, onclick, external) => h('button.fork-card.acc-' + acc,
+        { type: 'button', onclick },
+        h('span.ico', icon(ic, 18)), h('b', title), h('span', text),
+        external ? h('span.fork-hint', 'Откроется в новой вкладке') : null);
+      const similarBtn = !it.correct ? branch(2, 'repeat', 'Похожее задание', 'Сразу решать задание на ту же тему', () => {
+        forksDone.add(cur); forkFor = -1;
+        startStudy({ similar: t._id, exclude: A.items.map((x) => x.task._id) }, back);
+      }) : null;
+      body.append(h('div.fork-screen',
+        h('div.fork-title', 'Ответ проверен — куда дальше?'),
+        h('div.fork-grid',
+          branch(0, 'book', 'Разбор', 'Пошаговое объяснение с верным ответом', dismiss),
+          t.rules?.length ? branch(1, 'branch', 'Правило', ruleInfo(t.rules[0])?.title || 'Открыть правило', () => { forksDone.add(cur); forkFor = -1; openRule(t.rules[0]); }) : null,
+          similarBtn,
+          branch(3, 'chevronR', cur < A.items.length - 1 ? 'Следующее' : 'Завершить', cur < A.items.length - 1 ? `Задание ${A.items[cur + 1].n}` : 'Итоги и статистика', () => {
+            forksDone.add(cur); forkFor = -1;
+            if (cur < A.items.length - 1) go(cur + 1); else finish();
+          })),
+        h('div.fork-hint', 'Esc — вернуться к заданию')));
+    } else if (review && t.revealed) {
       const det = h('details.collapse', { open: !isExam || A.items.length < 6 },
         h('summary', 'Разбор ответа', icon('chevronD', 18)),
         t.answerType !== 'essay' && t.answer ? h('dl.solve-answer-summary',
@@ -444,6 +592,54 @@ export async function page({ params, query }) {
       ),
     );
     body.append(foot);
+    makeDockable(foot, layoutStore, 'foot');
+  }
+
+  // burst частиц + конфетти при рекорде стрика
+  function burst(el) {
+    if (reducedMotion() || focusModeOn() || !el) return;
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('i');
+      p.className = 'particle';
+      const ang = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+      p.style.left = (r.left + r.width / 2) + 'px';
+      p.style.top = (r.top + r.height / 2) + 'px';
+      p.style.background = ACC_COLORS[i % ACC_COLORS.length];
+      document.body.append(p);
+      p.animate(
+        [{ transform: 'translate(0,0) scale(1)', opacity: 1 },
+         { transform: `translate(${Math.cos(ang) * d}px, ${Math.sin(ang) * d - 34}px) scale(.15)`, opacity: 0 }],
+        { duration: 550 + Math.random() * 350, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => p.remove();
+    }
+  }
+  function confetti() {
+    if (reducedMotion() || focusModeOn()) return;
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement('i');
+      b.className = 'confetti-bit';
+      const left = Math.random() < .5;
+      b.style.left = (left ? -12 : innerWidth + 12) + 'px';
+      b.style.top = (innerHeight * .15 + Math.random() * innerHeight * .4) + 'px';
+      b.style.background = ACC_COLORS[i % ACC_COLORS.length];
+      document.body.append(b);
+      const dx = (left ? 1 : -1) * (140 + Math.random() * 280), dy = 90 + Math.random() * 170;
+      b.animate(
+        [{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+         { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 540 - 270}deg)`, opacity: 0 }],
+        { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => b.remove();
+    }
+  }
+  function updateStreak(streak) {
+    if (!streakEl || !streak) return;
+    streakEl.lastChild.textContent = streak.current || 0;
+    if ((streak.current || 0) > 0) streakEl.style.display = '';
+    streakEl.classList.remove('pop'); void streakEl.offsetWidth; streakEl.classList.add('pop');
+    if ((streak.current || 0) > lastBest && (streak.current || 0) > prevBest) {
+      lastBest = streak.current;
+      confetti();
+      toast(`Новый рекорд серии: ${streak.current}!`, 'ok');
+    } else if ((streak.current || 0) > lastBest) lastBest = streak.current;
   }
 
   function essayGrading(it) {
@@ -487,6 +683,11 @@ export async function page({ params, query }) {
     if (r.streak && store.user) setUser({ ...store.user, streak: r.streak });
     if (it.task.answerType === 'essay') { renderNums(); renderCard(); renderSide(); return; }
     if (it.pending) { toast('Ответ сохранён. К этому заданию эталон ещё проверяется — оно не влияет на балл.', 'warn'); renderNums(); renderCard(); renderSide(); return; }
+    if (it.correct) {
+      burst(document.querySelector('[data-check]'));
+      forksPending.add(index);
+      updateStreak(r.streak);
+    }
     toast(it.correct ? 'Верно' : it.score > 0 ? 'Частично верно' : 'Неверно — посмотрите разбор', it.correct ? 'ok' : 'error');
     renderNums(); renderCard(); renderSide();
   }
@@ -513,10 +714,29 @@ export async function page({ params, query }) {
   // ---------- правая панель ----------
   let progressEl = null, ruleOpen = true;
   function renderProgress() {
-    if (!progressEl) return;
     const n = A.items.filter((x) => x.answer || x.state?.essay).length;
-    progressEl.textContent = `${n} из ${A.items.length}`;
+    if (progressEl) progressEl.textContent = `${n} из ${A.items.length}`;
+    if (ringNum) ringNum.textContent = `${n}/${A.items.length}`;
+    if (ringFg) ringFg.style.strokeDashoffset = String(119.4 * (1 - (A.items.length ? n / A.items.length : 0)));
+    if (streakEl) {
+      const st = store.user?.streak?.current || 0;
+      streakEl.lastChild.textContent = st;
+      streakEl.style.display = st > 0 ? '' : 'none';
+    }
   }
+  function onLayoutReset() {
+    Object.keys(layoutStore).forEach((k) => delete layoutStore[k]);
+    try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage unavailable */ }
+    resetDocked(root);
+    makeDockable(strip, layoutStore, 'strip');
+    makeDockable(side, layoutStore, 'aside');
+    const toolsEl = body.querySelector('.task-tools');
+    if (toolsEl) makeDockable(toolsEl, layoutStore, 'tools');
+    const footEl = body.querySelector('.task-foot');
+    if (footEl) makeDockable(footEl, layoutStore, 'foot');
+    toast('Раскладка панелей сброшена', 'ok');
+  }
+  window.addEventListener('ruege:layout-reset', onLayoutReset);
   function renderSide() {
     clear(side);
     const it = A.items[cur] || {};

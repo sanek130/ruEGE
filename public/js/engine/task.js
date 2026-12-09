@@ -725,6 +725,7 @@ export function createTaskView(o) {
   let passageOpen = true;
   const expandedRanges = new Set();
   let wholePassage = false;
+  try { wholePassage = localStorage.getItem('ruege:passage-focus') === 'all'; } catch { /* storage unavailable */ }
   let focusedSentence = null;
   const passagesByNumber = new Map();
   if (PP) {
@@ -763,52 +764,69 @@ export function createTaskView(o) {
     target.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
   function relevantRanges() {
-    if (![24, 25, 26].includes(task.n)) return [];
+    if (!PP) return [];
     const direction = [task.instruction, task.body].join(' ');
     const result = [...direction.matchAll(/(?:предложени[а-яё]*|предл\.)\s*(\d{1,2})(?:\s*[–—-]\s*(\d{1,2}))?/gi)]
       .map(([, from, to]) => [Number(from), Number(to || from)]).filter(([from]) => passagesByNumber.has(String(from)));
     return [...new Map(result.map((pair) => [pair.join('-'), pair])).values()];
   }
-  function renderFocusedText(container) {
-    const ranges = relevantRanges();
-    const chunks = [];
-    let current = null;
-    let inRange = true;
+  function passageParagraphs() {
+    const paras = [];
+    let curP = null;
     for (const ln of PP.lines) {
-      let items = [];
-      const finish = () => {
-        if (!items.length && !ln.empty) return;
-        if (!current || current.visible !== inRange) { current = { visible: inRange, lines: [], nums: [] }; chunks.push(current); }
-        current.lines.push({ ...ln, items });
-        current.nums.push(...items.filter((it) => it.t === 'num').map((it) => it.v));
-        items = [];
-      };
-      for (const item of ln.items) {
-        if (item.t === 'num') {
-          const relevant = !ranges.length || ranges.some(([from, to]) => Number(item.v) >= (task.n === 26 ? from - 1 : from) && Number(item.v) <= to);
-          if (inRange !== relevant) { finish(); inRange = relevant; }
-        }
-        items.push(item);
+      const startsNum = ln.items?.[0]?.t === 'num';
+      if (ln.empty || (startsNum && curP && curP.nums.length)) { curP = null; if (ln.empty) continue; }
+      if (!curP) { curP = { lines: [], nums: [], interactive: false }; paras.push(curP); }
+      curP.lines.push(ln);
+      for (const it of ln.items) {
+        if (it.t === 'num') curP.nums.push(it.v);
+        if (it.t === 'slot' || (it.t === 'w' && it.segs?.some((sg) => sg.t === 'g'))) curP.interactive = true;
       }
-      finish();
     }
-    const focused = chunks.some((chunk) => chunk.visible && chunk.nums.length);
-    for (const [i, chunk] of chunks.entries()) {
-      if (wholePassage || !focused || chunk.visible || !chunk.nums.length) {
+    return paras.length ? paras : [{ lines: PP.lines.filter((l) => !l.empty), nums: [], interactive: true }];
+  }
+  function paragraphRelevant(p, ranges) {
+    if (p.interactive) return true;
+    if (!ranges.length) return false;
+    return p.nums.some((v) => ranges.some(([from, to]) =>
+      Number(v) >= (task.n === 26 ? from - 1 : from) && Number(v) <= to));
+  }
+  function passageVisibility() {
+    const paras = passageParagraphs();
+    const ranges = relevantRanges();
+    const vis = paras.map((p) => paragraphRelevant(p, ranges));
+    const focused = vis.some(Boolean);
+    return { paras, vis: focused ? vis : paras.map(() => true), hidden: focused ? vis.filter((v) => !v).length : 0 };
+  }
+  function renderFocusedText(container) {
+    const { paras, vis } = passageVisibility();
+    const foldedIdx = [];
+    paras.forEach((p, i) => {
+      if (vis[i] || wholePassage) {
         const part = h('div');
-        renderLines(PP, part, true, chunk.lines);
+        renderLines(PP, part, true, p.lines);
         container.append(part);
-        continue;
+      } else foldedIdx.push(i);
+    });
+    if (foldedIdx.length) {
+      const box = h('div');
+      for (const i of foldedIdx) {
+        const part = h('div');
+        renderLines(PP, part, true, paras[i].lines);
+        box.append(part);
       }
-      const label = chunk.nums.length === 1 ? 'предложение ' + chunk.nums[0] : 'предложения ' + chunk.nums[0] + '–' + chunk.nums.at(-1);
-      const content = h('div');
-      renderLines(PP, content, true, chunk.lines);
-      container.append(h('details.workspace-collapse', { open: expandedRanges.has(i), ontoggle: (event) => {
+      container.append(h('details.workspace-collapse.passage-more', { open: expandedRanges.has('fold'), ontoggle: (event) => {
         if (!event.currentTarget.isConnected) return;
-        if (event.currentTarget.open) expandedRanges.add(i);
-        else expandedRanges.delete(i);
-      } }, h('summary', h('span.open-label', 'Показать ' + label), h('span.close-label', 'Скрыть ' + label)), content));
+        if (event.currentTarget.open) expandedRanges.add('fold'); else expandedRanges.delete('fold');
+      } }, h('summary', h('span.open-label', `Показать ещё ${foldedIdx.length} ${pluralPara(foldedIdx.length)}`),
+        h('span.close-label', 'Свернуть')), box));
     }
+  }
+  function pluralPara(n) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return 'абзац';
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'абзаца';
+    return 'абзацев';
   }
   function renderPassage() {
     const previous = passageBox.querySelector('.passage-text');
@@ -824,9 +842,19 @@ export function createTaskView(o) {
         ...[Number(compareNum) - 1, Number(compareNum)].map((n) => h('p', h('button.link-btn', {
           type: 'button', onclick: () => jumpTo(n),
         }, '(' + n + ')'), ' ', sentenceText(n)))) : null;
-    const controls = ranges.length ? h('div.passage-links.row',
-      ...ranges.slice(0, 10).map(([from, to]) => h('button.chip', { type: 'button', onclick: () => jumpTo(from) }, 'К предложениям ' + (from === to ? from : from + '–' + to))),
-      h('button.link-btn', { type: 'button', onclick: () => { wholePassage = !wholePassage; renderPassage(); } }, wholePassage ? 'Свернуть контекст' : 'Показать весь текст')) : null;
+    const { hidden: hiddenFocus } = passageVisibility();
+    const hidden = wholePassage ? 0 : hiddenFocus;
+    const setFocus = (all) => {
+      wholePassage = all;
+      try { localStorage.setItem('ruege:passage-focus', all ? 'all' : 'focus'); } catch { /* storage unavailable */ }
+      renderPassage();
+    };
+    const controls = (hidden > 0 || passageParagraphs().length > 1) ? h('div.passage-focus-bar',
+      h('span.seg',
+        h('button', { type: 'button', class: wholePassage ? '' : 'on', onclick: () => setFocus(false) }, 'Только нужное'),
+        h('button', { type: 'button', class: wholePassage ? 'on' : '', onclick: () => setFocus(true) }, 'Весь текст')),
+      hidden ? h('span.passage-hidden-count', `скрыто ${hidden} ${pluralPara(hidden)}`) : null,
+      ...ranges.slice(0, 10).map(([from, to]) => h('button.chip', { type: 'button', onclick: () => jumpTo(from) }, 'К предложениям ' + (from === to ? from : from + '–' + to)))) : null;
     passageBox.append(h('details.passage', { open: passageOpen, ontoggle: (e) => { if (e.currentTarget.isConnected) passageOpen = e.currentTarget.open; } },
       h('summary', icon('text', 16), h('span', task.passage.title || 'Исходный текст')),
       controls, text, compare,

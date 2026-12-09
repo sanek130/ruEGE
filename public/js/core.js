@@ -96,6 +96,8 @@ const ICONS = {
   monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3.5 2.5 14.5 0 18-2.5-3.5-2.5-14.5 0-18z"/>',
   access: '<circle cx="12" cy="4.5" r="2"/><path d="M12 8v5.5"/><path d="M12 13.5c-2.5 1.2-4.5 3.8-5.5 7.5M12 13.5c2.5 1.2 4.5 3.8 5.5 7.5M5.5 15.5 3 14M18.5 15.5 21 14"/>',
+  grip: '<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>',
+  branch: '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
 };
 
 // ---------- API ----------

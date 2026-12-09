@@ -1,5 +1,6 @@
 import { h, icon, api, navigate, taskMeta, subject, store, select, pageHead, btnLoading, empty, debounce, pluralN, promptDialog, copyText, md, onCleanup } from '../core.js';
 import { previewBody } from '/shared/dsl.js';
+import { showRule } from '../engine/task.js';
 
 const statuses = [
   ['', 'Все'], ['new', 'Не решал'], ['wrong', 'Ошибался'], ['right', 'Решал верно'], ['saved', 'Отложил'],
@@ -60,6 +61,16 @@ export function quickStudy() {
 
 export async function page({ query }) {
   const state = Object.fromEntries(keys.map((key) => [key, String(query[key] || '')]));
+  let hideSolved = true;
+  try { const v = localStorage.getItem('ruege:bank-hide-solved'); if (v != null) hideSolved = v !== '0'; } catch { /* storage unavailable */ }
+  if (query.hide === '0') hideSolved = false;
+  else if (query.hide === '1') hideSolved = true;
+  const setHideSolved = (v) => {
+    hideSolved = v;
+    try { localStorage.setItem('ruege:bank-hide-solved', v ? '1' : '0'); } catch { /* storage unavailable */ }
+    updateURL();
+    if (!selected(state.status).length) load();
+  };
   const numbers = subject().tasks;
   const count = h('span.study-total', { role: 'status' });
   const list = h('div.study-list');
@@ -108,8 +119,23 @@ export async function page({ query }) {
           if (item.correct) task.progress.right = true;
           else task.progress.wrong = true;
         }
-        status.hidden = false;
-        status.textContent = item.pending ? 'Ответ сохранён' : item.correct ? 'Решено верно' : 'Была ошибка';
+        paintStatus(status, task, item.pending ? 'Ответ сохранён' : '');
+        if (item.pending) return;
+        if (report?.facets?.status) {
+          const counts = report.facets.status;
+          counts.right = Math.max(0, (counts.right || 0) + (item.correct ? 1 : 0));
+          filters();
+        }
+        if (hideSolved && !selected(state.status).length && item.correct) {
+          localHidden++;
+          count.textContent = pluralN((report?.total || 0) - localHidden, 'задание', 'задания', 'заданий');
+          const article = status.closest('article.study-item');
+          if (article) {
+            article.classList.add('collapsing', 'is-hiding');
+            setTimeout(() => article.remove(), 280);
+          }
+          if (inline?.button === button) closeSolution();
+        }
       });
     } catch (error) {
       if (inline !== opened) return;
@@ -117,7 +143,7 @@ export async function page({ query }) {
         h('button.btn.btn-ghost', { type: 'button', onclick: () => { closeSolution(); toggleSolution(task, panel, button, status); } }, 'Повторить'));
     }
   }
-  let page = Math.max(0, Math.trunc(Number(query.page) || 0)), version = 0, report;
+  let page = Math.max(0, Math.trunc(Number(query.page) || 0)), version = 0, report, localHidden = 0;
   let compact = query.view === 'compact';
   if (!query.view) {
     try { compact = localStorage.getItem('ruege:bank-view') === 'compact'; } catch { /* local storage unavailable */ }
@@ -158,6 +184,9 @@ export async function page({ query }) {
   const panel = h('details.study-filter-panel', { open: matchMedia('(min-width: 861px)').matches },
     h('summary', h('strong', 'Фильтры'), filterBadge, icon('chevronD', 15)),
     h('div.study-filter-body', h('div.row-between.study-filter-top', count, reset), railGroups, extra,
+      h('label.study-hide-solved', { for: 'bank-hide-solved' },
+        h('input', { id: 'bank-hide-solved', type: 'checkbox', checked: hideSolved, onchange: (e) => setHideSolved(e.target.checked) }),
+        'Скрывать решённые'),
       h('button.btn.btn-primary.btn-sm.study-apply', { type: 'button', onclick: () => {
         panel.open = false;
         main.scrollIntoView({ block: 'start' });
@@ -259,6 +288,43 @@ export async function page({ query }) {
       } }, icon('plus', 15), 'Сохранить фильтры'));
   }
 
+  function paintStatus(el, task, pendingText) {
+    const p = task.progress;
+    const stateName = pendingText || (p.wrong ? 'Была ошибка' : p.right ? 'Решено верно' : p.tried ? 'Начато' : '');
+    el.hidden = !stateName;
+    el.textContent = stateName;
+    el.className = 'study-chip' + (p.right ? ' is-right' : p.wrong ? ' is-wrong' : p.tried ? ' is-tried' : '');
+  }
+  const ACC_RULE = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
+  function ruleGraph(task) {
+    const rules = (task.rules || []).map((k) => store.ruleMap[k]).filter(Boolean).slice(0, 4);
+    if (!rules.length) return null;
+    const W = 540, rowH = 78, H = 30 + rules.length * rowH;
+    const y = (i) => 20 + i * rowH + rowH / 2;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Связь задания с правилами">`;
+    rules.forEach((r, i) => {
+      const ry = y(i), exY = ry + 22;
+      const d1 = `M158 ${H / 2} C 180 ${H / 2}, 175 ${ry}, 196 ${ry}`;
+      const d2 = `M340 ${ry} C 360 ${ry}, 355 ${exY}, 376 ${exY}`;
+      s += `<path class="rg-edge" pathLength="300" d="${d1}"/><path class="rg-edge" pathLength="300" style="animation-delay:.25s" d="${d2}"/>`;
+    });
+    s += `<g class="rg-node acc-0" data-act="task" style="--acc:#a78bfa"><rect x="8" y="${H / 2 - 17}" width="150" height="34" rx="10"/><text x="20" y="${H / 2 + 4}">Задание №${task.n}</text></g>`;
+    rules.forEach((r, i) => {
+      s += `<g class="rg-node acc-${i % 5}" data-act="rule" data-key="${r.key}" style="--acc:${ACC_RULE[i % 5]}"><rect x="196" y="${y(i) - 17}" width="144" height="34" rx="10"/><text x="208" y="${y(i) + 4}">${esc(r.title.length > 20 ? r.title.slice(0, 19) + '…' : r.title)}</text></g>`;
+      s += `<g class="rg-node acc-${(i + 2) % 5}" data-act="theory" data-theory="${r.theory}" data-anchor="${r.anchor}" style="--acc:${ACC_RULE[(i + 2) % 5]}"><rect x="376" y="${y(i) + 5}" width="156" height="34" rx="10"/><text x="388" y="${y(i) + 26}">Теория: ${esc(r.anchor)}</text></g>`;
+    });
+    return h('div.study-rule-graph', { html: s + '</svg>' });
+  }
+  function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function bindGraph(graph, task) {
+    graph.querySelectorAll('.rg-node').forEach((node) => {
+      node.addEventListener('click', () => {
+        const act = node.dataset.act;
+        if (act === 'rule') showRule(node.dataset.key);
+        else if (act === 'theory') window.open(`/theory/${node.dataset.theory}#${node.dataset.anchor}`, '_blank', 'noopener');
+      });
+    });
+  }
   function card(task) {
     const bookmark = h('button.icon-btn.study-bookmark', { type: 'button', onclick: (event) => btnLoading(event.currentTarget, async () => {
       const result = await api('/tasks/' + task._id + '/saved', { method: 'PUT', body: { saved: !task.progress.saved } });
@@ -292,11 +358,23 @@ export async function page({ query }) {
       }),
     }, 'Показать ответ');
     const response = h('div.study-answer', { hidden: true });
-    const newState = task.progress.wrong ? 'Была ошибка' : task.progress.right ? 'Решено верно' : task.progress.tried ? 'Начато' : '';
-    const status = h('span.study-chip', { hidden: !newState }, newState);
+    const status = h('span.study-chip');
+    paintStatus(status, task);
     const panel = h('div.study-inline-solution', { id: 'bank-solution-' + task._id, hidden: true });
     const solve = h('button.btn.btn-primary.btn-sm', { type: 'button', 'aria-expanded': 'false',
       'aria-controls': panel.id, 'data-bank-solve': '', onclick: () => toggleSolution(task, panel, solve, status) }, 'Решать');
+    const graph = ruleGraph(task);
+    const graphBtn = graph ? h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-expanded': 'false',
+      title: 'Показать связь задания с правилами', 'aria-label': 'Граф правил для задания',
+      onclick: (event) => {
+        const wrap = event.currentTarget.closest('article').querySelector('.study-rule-graph');
+        const open = wrap.hidden;
+        wrap.hidden = !open;
+        event.currentTarget.setAttribute('aria-expanded', String(open));
+        event.currentTarget.classList.toggle('is-on', open);
+        if (open) bindGraph(wrap, task);
+      } }, icon('branch', 15), 'Правило') : null;
+    if (graph) { graph.hidden = true; bindGraph(graph, task); }
     return h('article.card.study-item',
       h('div.row-between.study-card-head',
         h('div.study-item-meta', task.sourceId ? h('code', task.sourceId) : null,
@@ -311,12 +389,12 @@ export async function page({ query }) {
         task.hasPassage ? h('span', icon('book', 14), 'К общему тексту') : null,
         task.hasAnswer ? h('span.study-checked', icon('check', 14), 'Есть ответ') : task.answerStatus !== 'ok' ? h('span', 'Ключ проверяется') : null,
         h('span', formats[task.format] || formats.short)),
-      h('div.row.study-card-actions', solve, task.canReveal ? show : null), task.canReveal ? response : null, panel);
+      h('div.row.study-card-actions', solve, graphBtn, task.canReveal ? show : null), task.canReveal ? response : null, panel, graph);
   }
 
   function updateURL() {
     if (!input.isConnected) return;
-    history.replaceState({}, '', url({ ...state, page, view: compact ? 'compact' : '' }));
+    history.replaceState({}, '', url({ ...state, page, view: compact ? 'compact' : '', hide: hideSolved ? '' : '0' }));
   }
   function reload() { page = 0; updateURL(); filters(); load(); }
   function step(delta) {
@@ -330,12 +408,14 @@ export async function page({ query }) {
     list.setAttribute('aria-busy', 'true');
     try {
       const params = new URLSearchParams(Object.entries({ ...state, page }).filter(([, value]) => value));
+      if (hideSolved && !selected(state.status).length) params.set('status', 'new,wrong,saved');
       const data = await api('/tasks/study?' + params, { silent: true });
+      localHidden = 0;
       if (current !== version) return;
       if (!data.items.length && page > 0) { page = Math.max(0, Math.ceil(data.total / data.limit) - 1); updateURL(); await load(); return; }
       report = data;
       filters();
-      count.textContent = pluralN(data.total, 'задание', 'задания', 'заданий');
+      count.textContent = pluralN(data.total - localHidden, 'задание', 'задания', 'заданий');
       closeSolution();
       list.replaceChildren(...(data.items.length ? data.items.map(card) : [empty('Заданий нет', 'Попробуйте убрать один из фильтров.',
         h('button.btn.btn-ghost', { type: 'button', onclick: () => reset.click() }, 'Сбросить фильтры'))]));
