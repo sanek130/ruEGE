@@ -122,6 +122,7 @@ export async function page({ params, query }) {
   const focusModeOn = () => document.documentElement.classList.contains('user-focus-mode');
   const ACC_COLORS = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
   const root = h('div.solve-page.solve-stage');
+  if (stageOn) root.classList.add('clean', 'side-hidden');
   const edgeL = h('div.solve-edge.solve-edge-l');
   const edgeR = h('div.solve-edge.solve-edge-r');
   const kbdHint = h('div.solve-kbd-hint', 'Alt — интерфейс · Alt+←/→ — навигация · Esc — назад');
@@ -412,12 +413,18 @@ export async function page({ params, query }) {
       cardEl?.animate(
         [{ opacity: 0, transform: `translateX(${slideDir * 28}px) scale(.985)` }, { opacity: 1, transform: 'none' }],
         { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' });
+      if (stageOn) {
+        panel.classList.remove('card-in-l', 'card-in-r');
+        void panel.offsetWidth;
+        panel.classList.add(slideDir > 0 ? 'card-in-l' : 'card-in-r');
+      }
     }
     slideDir = 0;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const navKeys = (e) => {
     if (paused || document.querySelector('.modal-wrap')) return;
+    if (e.key === 'Escape' && document.querySelector('.branch-sheet')) { document.querySelector('.branch-sheet').remove(); return; }
     if (e.key === 'Escape' && forksPending.has(cur) && !forksDone.has(cur)) {
       forksDone.add(cur); forksPending.delete(cur);
       renderCard(); return;
@@ -432,6 +439,65 @@ export async function page({ params, query }) {
     if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   };
   document.addEventListener('keydown', navKeys);
+
+  // ---------- свайп по фону карточки + клик → ветвление ----------
+  const SWIPE_IGNORE = 'button,input,textarea,select,a,label,summary,[contenteditable],.task-tools,.gap,.slot,.w,.rowline,.rowbox,.pane,.verdict-axis,.branch-sheet';
+  let swipe = null, lastSwipeAt = 0;
+  body.addEventListener('pointerdown', (e) => {
+    if (paused || !stageOn || e.button !== 0 || e.target.closest(SWIPE_IGNORE)) return;
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0 };
+    try { body.setPointerCapture(e.pointerId); } catch { /* capture */ }
+  });
+  body.addEventListener('pointermove', (e) => {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    swipe.dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    if (Math.abs(swipe.dx) > 14 && Math.abs(swipe.dx) > Math.abs(dy) * 1.3 && !reducedMotion()) {
+      body.style.transform = `translateX(${swipe.dx * 0.3}px)`;
+      body.style.transition = 'none';
+    }
+  });
+  const endSwipe = (e) => {
+    if (!swipe || (e.pointerId !== undefined && e.pointerId !== swipe.id)) return;
+    const { dx, y } = swipe;
+    const dy = e.clientY - y;
+    swipe = null;
+    body.style.transform = ''; body.style.transition = '';
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      lastSwipeAt = Date.now();
+      go(cur + (dx < 0 ? 1 : -1));
+    }
+  };
+  body.addEventListener('pointerup', endSwipe);
+  body.addEventListener('pointercancel', endSwipe);
+  body.addEventListener('click', (e) => {
+    if (!stageOn || paused || e.target.closest(SWIPE_IGNORE)) return;
+    if (Date.now() - lastSwipeAt < 350) return;
+    if (String(window.getSelection?.() || '')) return;
+    openBranch();
+  });
+
+  function openBranch() {
+    if (document.querySelector('.branch-sheet')) return;
+    const close = () => sheet.remove();
+    const sheet = h('div.branch-sheet', { role: 'dialog', 'aria-label': 'Выбор карточки' },
+      h('div.branch-scrim', { onclick: close }),
+      h('div.branch-panel',
+        h('div.branch-head', h('b', 'Ветвление'), h('span.muted.small', 'клик по фону · свайп ←/→ · клик по карточке')),
+        h('div.branch-grid', A.items.map((x, i) => {
+          const m = taskMeta(x.n, A.subject) || {};
+          const answered = !!(x.answer || x.state?.essay);
+          const v = reviewMode(x) ? verdictOf(x) : '';
+          return h('button.branch-item' + (i === cur ? ' current' : '') + (v ? ' ' + v : ''), { type: 'button', onclick: () => { close(); go(i); } },
+            h('span.branch-num', String(x.n).padStart(2, '0')),
+            h('span.branch-title', m.title || m.short || `Задание ${x.n}` + (answered ? '' : ' · без ответа')),
+            h('span.branch-st', answered ? (v === 'ok' ? '✓' : v === 'part' ? '½' : v === 'bad' ? '✗' : '·') : ''));
+        })),
+        h('div.branch-foot',
+          h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => { close(); navigate(back); } }, 'К списку'),
+          cur < A.items.length - 1 ? h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: () => { close(); go(cur + 1); } }, 'Далее', icon('chevronR', 14)) : null)));
+    root.append(sheet);
+  }
 
   // ---------- правила и подсказки ----------
   async function openRule(key, word) {
