@@ -14,7 +14,7 @@ export function startGuide({ uid = store.user?._id || 'guest', startAt = 0, onDo
   const veil = h('div.guide-veil', { 'aria-hidden': 'true' });
   const bubble = h('div.guide-bubble card', { role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Интерактивный гайд' });
   const root = h('div', { id: 'guide-tour' }, veil, bubble);
-  document.body.append(root);
+  (document.fullscreenElement || document.body).append(root);
 
   const say = h('p.guide-text', { 'aria-live': 'polite' });
   const dots = h('div.guide-dots', { role: 'tablist', 'aria-label': 'Шаги гайда' });

@@ -147,7 +147,9 @@ export const mdEl = (text, cls = 'prose') => h('div', { class: cls, html: md(tex
 // ---------- toast ----------
 let toastBox;
 export function toast(text, kind = 'info') {
-  if (!toastBox) { toastBox = h('div.toasts', { role: 'status', 'aria-live': 'polite' }); document.body.append(toastBox); }
+  const host = document.fullscreenElement || document.body;
+  if (!toastBox) toastBox = h('div.toasts', { role: 'status', 'aria-live': 'polite' });
+  if (toastBox.parentElement !== host) host.append(toastBox);
   while (toastBox.children.length >= 3) toastBox.firstElementChild.remove();
   const t = h('div', { class: `toast toast-${kind}` }, text);
   toastBox.append(t);
@@ -184,7 +186,7 @@ export function modal({ title, body, actions = [], wide = false, onClose } = {})
     actions.length ? h('div.modal-actions', actions.map((a) => h('button', { class: 'btn ' + (a.primary ? 'btn-primary' : a.danger ? 'btn-danger' : 'btn-ghost'), onclick: (e) => btnLoading(e.currentTarget, async () => { const r = await a.onClick?.(); if (r !== false) close(); }) }, a.label))) : null,
   );
   const wrap = h('div.modal-wrap', { onmousedown: (e) => { if (e.target === wrap) close(); } }, card);
-  document.body.append(wrap);
+  (document.fullscreenElement || document.body).append(wrap);
   document.addEventListener('keydown', onKey);
   setTimeout(() => (card.querySelector('input,textarea,select') || card.querySelector('.modal-actions .btn-primary') || card).focus?.(), 30);
   return { close, card };
@@ -217,7 +219,7 @@ export function closePopover() { if (currentPop) { currentPop.remove(); currentP
 export function popover(anchor, content, { cls = '', at = null, onClose, keepOpenOn = null } = {}) {
   closePopover();
   const pop = h('div', { class: 'popover ' + cls, role: 'dialog' }, content);
-  document.body.append(pop);
+  (document.fullscreenElement || document.body).append(pop);
   const place = () => {
     const r = at || anchor.getBoundingClientRect();
     const pw = pop.offsetWidth, ph = pop.offsetHeight;
