@@ -12,8 +12,9 @@ export const skillGroups = [
 export function skillStatus(row) {
   if (!row?.solved) return 'new';
   if (row.solved < 3) return 'learning';
-  if (row.percent < 40) return 'gap';
-  if (row.percent < 80 || row.mistakes?.open) return 'review';
+  const acc = row.accuracy ?? row.percent;
+  if (acc < 40) return 'gap';
+  if (acc < 80 || row.mistakes?.open) return 'review';
   return row.solved < 5 ? 'learning' : 'confident';
 }
 
@@ -46,8 +47,9 @@ export function planTopics(rows, diagnosis, limit = 3) {
     .map((row) => ({ n: row.n, reason: 'Есть открытые ошибки' }));
   const gaps = (diagnosis?.byGroup || []).filter((row) => row.priority)
     .map((row) => ({ n: row.priority, reason: `Диагностика: ${row.label.toLowerCase()} · ${row.percent}%` }));
-  const low = rows.filter((row) => row.solved && row.percent < 80).sort((a, b) => a.percent - b.percent)
-    .map((row) => ({ n: row.n, reason: `Текущая точность: ${row.percent}%` }));
+  const low = rows.filter((row) => row.solved && (row.accuracy ?? row.percent) < 80)
+    .sort((a, b) => (a.accuracy ?? a.percent) - (b.accuracy ?? b.percent))
+    .map((row) => ({ n: row.n, reason: `Текущая точность: ${row.accuracy ?? row.percent}%` }));
   const unique = new Map();
   for (const row of [...open, ...low, ...gaps]) if (!unique.has(row.n)) unique.set(row.n, row);
   return [...unique.values()].slice(0, limit);
