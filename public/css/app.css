@@ -646,6 +646,34 @@ a.list-item:hover { background: var(--surface-2); color: var(--text); }
 .cal-cell.lv1 { background: color-mix(in srgb, var(--ok) 35%, var(--surface-3)); }
 .cal-cell.lv2 { background: color-mix(in srgb, var(--ok) 65%, var(--surface-3)); }
 .cal-cell.lv3 { background: var(--ok); }
+.cal-legend { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: var(--text-xs); color: var(--text-3); }
+.cal-legend i.cal-cell { width: 12px; height: 12px; }
+
+/* ---- stats hero / charts ---- */
+.hero-stat { border-left: 4px solid var(--accent); }
+.hero-num { font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.hero-of { font-size: var(--text-md); font-weight: 500; color: var(--text-3); margin-left: 6px; }
+.spark { display: block; margin-top: 8px; }
+.spark-line { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.kpi-delta { font-size: var(--text-xs); margin-top: 4px; color: var(--text-3); }
+.kpi-delta.ok { color: var(--ok); }
+.kpi-delta.bad { color: var(--bad); }
+.th-scale { position: relative; margin-top: 18px; padding-bottom: 22px; }
+.th-track { position: absolute; left: 0; right: 0; top: 10px; height: 8px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--bad-soft), var(--warn-soft) 45%, var(--ok-soft)); }
+.th-mark { position: absolute; top: 0; transform: translateX(-50%); text-align: center; }
+.th-pin { display: block; width: 4px; height: 22px; margin: 0 auto; border-radius: 2px; background: var(--text); }
+.th-mark.th-att .th-pin { background: var(--warn); }
+.th-mark.th-vuz .th-pin { background: var(--accent); }
+.th-mark.th-fc .th-pin { background: var(--ok); height: 28px; margin-top: -3px; }
+.th-label { display: block; margin-top: 4px; font-size: var(--text-xs); color: var(--text-2); white-space: nowrap; }
+.th-ends { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--text-3); }
+.exam-chart { width: 100%; height: auto; display: block; }
+.exam-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.exam-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.exam-th { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .8; }
+.heat-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.heat-legend .seg { margin-left: auto; }
 
 /* ---- theory drill ---- */
 .drill-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
