@@ -30,9 +30,9 @@
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "marked": "^14.1.2",
-    "mongoose": "^8.7.0"
+    "mongoose": "^9.13.3"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^10.1.2"
+    "mongodb-memory-server": "^10.4.3"
   }
 }
