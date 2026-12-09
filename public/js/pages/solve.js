@@ -163,8 +163,7 @@ export async function page({ params, query }) {
   const termRailR = h('div.term-rail-r');
   const footZone = h('div.term-foot-zone');
   const termClock = h('span.term-clock', '00:00:00');
-  const forksPending = new Set(), forksDone = new Set();
-  let forkFor = -1, slideDir = 0;
+  let slideDir = 0;
   const prevBest = store.user?.streak?.best || 0;
   let lastBest = prevBest;
   const layoutStore = loadLayout();
@@ -424,11 +423,6 @@ export async function page({ params, query }) {
   }
   const navKeys = (e) => {
     if (paused || document.querySelector('.modal-wrap')) return;
-    if (e.key === 'Escape' && document.querySelector('.branch-sheet')) { document.querySelector('.branch-sheet').remove(); return; }
-    if (e.key === 'Escape' && forksPending.has(cur) && !forksDone.has(cur)) {
-      forksDone.add(cur); forksPending.delete(cur);
-      renderCard(); return;
-    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       const button = root.querySelector('[data-check]');
       if (button && !button.disabled) { e.preventDefault(); button.click(); }
@@ -441,7 +435,7 @@ export async function page({ params, query }) {
   document.addEventListener('keydown', navKeys);
 
   // ---------- свайп по фону карточки + клик → ветвление ----------
-  const SWIPE_IGNORE = 'button,input,textarea,select,a,label,summary,[contenteditable],.task-tools,.gap,.slot,.w,.rowline,.rowbox,.pane,.verdict-axis,.branch-sheet';
+  const SWIPE_IGNORE = 'button,input,textarea,select,a,label,summary,[contenteditable],.task-tools,.gap,.slot,.w,.rowline,.rowbox,.pane,.verdict-axis';
   let swipe = null, lastSwipeAt = 0;
   body.addEventListener('pointerdown', (e) => {
     if (paused || !stageOn || e.button !== 0 || e.target.closest(SWIPE_IGNORE)) return;
@@ -470,34 +464,6 @@ export async function page({ params, query }) {
   };
   body.addEventListener('pointerup', endSwipe);
   body.addEventListener('pointercancel', endSwipe);
-  body.addEventListener('click', (e) => {
-    if (!stageOn || paused || e.target.closest(SWIPE_IGNORE)) return;
-    if (Date.now() - lastSwipeAt < 350) return;
-    if (String(window.getSelection?.() || '')) return;
-    openBranch();
-  });
-
-  function openBranch() {
-    if (document.querySelector('.branch-sheet')) return;
-    const close = () => sheet.remove();
-    const sheet = h('div.branch-sheet', { role: 'dialog', 'aria-label': 'Выбор карточки' },
-      h('div.branch-scrim', { onclick: close }),
-      h('div.branch-panel',
-        h('div.branch-head', h('b', 'Ветвление'), h('span.muted.small', 'клик по фону · свайп ←/→ · клик по карточке')),
-        h('div.branch-grid', A.items.map((x, i) => {
-          const m = taskMeta(x.n, A.subject) || {};
-          const answered = !!(x.answer || x.state?.essay);
-          const v = reviewMode(x) ? verdictOf(x) : '';
-          return h('button.branch-item' + (i === cur ? ' current' : '') + (v ? ' ' + v : ''), { type: 'button', onclick: () => { close(); go(i); } },
-            h('span.branch-num', String(x.n).padStart(2, '0')),
-            h('span.branch-title', m.title || m.short || `Задание ${x.n}` + (answered ? '' : ' · без ответа')),
-            h('span.branch-st', answered ? (v === 'ok' ? '✓' : v === 'part' ? '½' : v === 'bad' ? '✗' : '·') : ''));
-        })),
-        h('div.branch-foot',
-          h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => { close(); navigate(back); } }, 'К списку'),
-          cur < A.items.length - 1 ? h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: () => { close(); go(cur + 1); } }, 'Далее', icon('chevronR', 14)) : null)));
-    root.append(sheet);
-  }
 
   // ---------- правила и подсказки ----------
   async function openRule(key, word) {
@@ -670,47 +636,8 @@ export async function page({ params, query }) {
     }
     if (t.answerType === 'essay' && review) body.append(essayGrading(it));
 
-    // multi-pane после проверки: полотно C делится на 4 pane
-    const showFork = forksPending.has(cur) && !forksDone.has(cur) && review && t.revealed && isOwner && !it.pending && it.checked && t.answerType !== 'essay';
-    if (showFork) {
-      forkFor = cur;
-      const dismiss = () => { forksDone.add(cur); forksPending.delete(cur); forkFor = -1; renderCard(); };
-      const pane = (dotCls, title, val, bodyContent, idx) => {
-        const p = h('section.pane.pane-enter', { style: `animation-delay:${idx * 40}ms` },
-          h('header.pane-head', h('i.dot.' + dotCls), title, h('span.pane-val', val),
-            h('span.pane-ctl',
-              h('button', { type: 'button', title: 'Развернуть', 'aria-label': 'Развернуть панель', onclick: (e) => { const g = e.currentTarget.closest('.pane-grid'); p.classList.toggle('expanded'); g?.querySelectorAll('.pane.expanded').forEach((x) => { if (x !== p) x.classList.remove('expanded'); }); } }, icon('monitor', 12)),
-              h('button', { type: 'button', title: 'Закрыть', 'aria-label': 'Закрыть панель', onclick: () => { p.remove(); if (!body.querySelector('.pane')) dismiss(); } }, icon('x', 12)))),
-          h('div.pane-body', bodyContent));
-        p.querySelector('.pane-head').addEventListener('dblclick', () => {
-          const g = p.closest('.pane-grid');
-          p.classList.toggle('expanded');
-          g?.querySelectorAll('.pane.expanded').forEach((x) => { if (x !== p) x.classList.remove('expanded'); });
-        });
-        return p;
-      };
-      const v = verdictOf(it);
-      const scoreTxt = `${it.score}/${it.max}`;
-      const p1 = pane(v === 'ok' ? 'ok' : v === 'part' ? 'ok' : 'bad', 'Задание', scoreTxt,
-        h('dl.solve-answer-summary',
-          h('dt', 'Ваш ответ'), h('dd', it.answer || 'Пропущено'),
-          h('dt', 'Правильный ответ'), h('dd', String(t.answer || '—').split('|').join(' / '))), 0);
-      const rule = t.rules?.length ? ruleInfo(t.rules[0]) : null;
-      const p3 = pane('violet', 'Правило', rule ? 'открыто' : 'нет', rule ? h('div',
-        h('p.small', rule.text),
-        h('a.ege-rule-link', { href: `/theory/${rule.theory}#${rule.anchor}`, target: '_blank', rel: 'noopener' }, 'Открыть теорию ', icon('chevronR', 13))) : h('p.muted.small', 'К этому заданию правило не привязано.'), 2);
-      const nextBtn = cur < A.items.length - 1
-        ? h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: () => { forksDone.add(cur); forkFor = -1; go(cur + 1); } }, 'Далее · задание ' + A.items[cur + 1].n, icon('chevronR', 14))
-        : h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: () => { forksDone.add(cur); forkFor = -1; finish(); } }, 'Завершить', icon('check', 14));
-      const p4 = pane('amber', 'Следующий шаг', '', h('div.pane-next',
-        nextBtn,
-        !it.correct ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => { forksDone.add(cur); forkFor = -1; startStudy({ similar: t._id, exclude: A.items.map((x) => x.task._id) }, back); } }, icon('repeat', 14), 'Похожее задание') : null,
-        h('a.btn.btn-ghost.btn-sm', { href: `/theory` }, icon('book', 14), 'Теория')) , 3);
-      body.append(h('div.pane-grid',
-        p1,
-        pane('info', 'Разбор по пропускам', '', buildExplanation(t, view, { onReport: () => reportDialog({ task: t._id }) }), 1),
-        p3, p4));
-    } else if (review && t.revealed) {
+    // multi-pane после проверки убрано — обычный разбор без ветвления
+    if (review && t.revealed) {
       const det = h('details.collapse', { open: !isExam || A.items.length < 6 },
         h('summary', 'Разбор ответа', icon('chevronD', 18)),
         t.answerType !== 'essay' && t.answer ? h('dl.solve-answer-summary',
@@ -850,7 +777,6 @@ export async function page({ params, query }) {
       burst(root.querySelector('[data-check]'));
       updateStreak(r.streak);
     }
-    if (it.task.answerType !== 'essay') forksPending.add(index);
     toast(it.correct ? 'Верно' : it.score > 0 ? 'Частично верно' : 'Неверно — посмотрите разбор', it.correct ? 'ok' : 'error');
     renderNums(); renderCard(); renderSide();
   }

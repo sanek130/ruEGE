@@ -680,33 +680,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 .term-bot .task-foot .row { display: contents; }
 .term-clock { font: 600 13px/1 var(--font-mono); color: var(--text-3); flex: none; min-width: 64px; text-align: right; }
 .term-clock.low { color: var(--bad); } .term-clock.hot { color: var(--warn); }
-/* multi-pane после проверки (2×2) */
-.pane-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); gap: 10px; padding: 6px 0 10px; }
-.pane { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border-2); border-radius: 12px;
-  background: color-mix(in srgb, var(--surface) 75%, transparent); backdrop-filter: blur(12px); overflow: hidden; }
-.pane-head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; flex: none;
-  border-bottom: 1px solid var(--border); font: 600 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
-.pane-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.pane-head .dot.ok { background: var(--ok); } .pane-head .dot.info { background: var(--acc-cyan); } .pane-head .dot.violet { background: var(--acc-violet); } .pane-head .dot.amber { background: var(--acc-amber); }
-.pane-head .pane-val { margin-left: auto; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--text-4); }
-.pane-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; font-size: 13px; }
-.pane.expanded { grid-column: 1 / -1; grid-row: 1 / -1; }
-.pane.expanded .pane-body { font-size: 14px; }
-.pane-ctl { display: none; gap: 2px; }
-.pane:hover .pane-ctl, .pane:focus-within .pane-ctl { display: inline-flex; }
-.pane-ctl button { width: 22px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--text-4); cursor: pointer; display: grid; place-items: center; }
-.pane-ctl button:hover { background: var(--border-2); color: var(--text); }
-.pane-log { font: 500 12px/1.7 var(--font-mono); }
-.pane-log .pl-gap { color: var(--text-4); }
-.pane-log .pl-your { color: var(--bad); } .pane-log .pl-true { color: var(--ok); } .pane-log .pl-rule { color: var(--acc-cyan); }
-.pane-next { display: flex; flex-direction: column; gap: 8px; }
-.pane-next .preview-line { font: 500 12px/1.5 var(--font-mono); color: var(--text-4); }
-.pane-enter { animation: pane-in .4s cubic-bezier(.16,1,.3,1) both; }
-@keyframes pane-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
-@media (max-width: 1099px) { .pane-grid { grid-template-columns: 1fr; grid-template-rows: none; } }
 @media (max-width: 860px) {
-  .pane-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 8px; }
-  .pane { min-width: 82vw; scroll-snap-align: center; }
   .verdict-axis { display: none; }
 }
 @media (max-width: 860px) {
@@ -780,29 +754,6 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 @keyframes card-in-r { from { transform: translateX(-52px); opacity: .35; } to { transform: none; opacity: 1; } }
 .solve-stage .ege-exercise-panel.card-in-l { animation: card-in-l .26s cubic-bezier(.16,1,.3,1); }
 .solve-stage .ege-exercise-panel.card-in-r { animation: card-in-r .26s cubic-bezier(.16,1,.3,1); }
-/* лист ветвления по клику на фон */
-.branch-sheet { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; }
-.branch-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(6px); }
-.branch-panel { position: relative; width: min(560px, 100%); max-height: min(70dvh, 560px); display: flex; flex-direction: column;
-  border: 1px solid var(--border-2); border-radius: 16px; background: var(--surface); backdrop-filter: blur(20px);
-  box-shadow: 0 40px 120px -40px rgba(0,0,0,.9); animation: pane-in .3s cubic-bezier(.16,1,.3,1) both; overflow: hidden; }
-.branch-head { display: flex; align-items: baseline; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
-.branch-head b { font-size: 15px; }
-.branch-head .muted { margin-left: auto; }
-.branch-grid { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-content: start; }
-.branch-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 10px;
-  background: none; color: var(--text-2); font: 500 13px/1.3 var(--font-sans); text-align: left; cursor: pointer; }
-.branch-item:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); }
-.branch-item.current { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 2px 0 0 var(--accent); color: var(--text); }
-.branch-item.ok .branch-st { color: var(--ok); } .branch-item.bad .branch-st { color: var(--bad); } .branch-item.part .branch-st { color: var(--warn); }
-.branch-num { font: 600 12px/1 var(--font-mono); color: var(--accent); flex: none; min-width: 2.2em; }
-.branch-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.branch-st { font: 700 13px/1 var(--font-mono); flex: none; }
-.branch-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); }
-@media (max-width: 860px) {
-  .branch-grid { grid-template-columns: 1fr; }
-}
-
 /* 6.11 · Карточка целиком в экран: убираем лишние отступы outlet, высота = вьюпорт минус шапка */
 html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 @media (min-width: 861px) {
