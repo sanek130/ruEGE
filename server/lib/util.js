@@ -12,7 +12,7 @@ export function makeCode(len = 6) {
   return Array.from(b, (x) => ALPH[x % ALPH.length]).join('');
 }
 
-// Текущая дата по Москве: 2026-11-23
+// Текущая дата по Москве (MSK = UTC+3, без перехода на летнее время)
 export function dayKey(d = new Date()) {
   return new Date(d.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10);
 }

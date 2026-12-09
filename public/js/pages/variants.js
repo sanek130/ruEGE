@@ -147,7 +147,7 @@ export async function landing({ params }) {
 
 export function cellClass(c) {
   if (c?.pending) return 'cell cell-none';   // эталон ещё проверяется — клетка нейтральна
-  if (!c || c.score == null) return c?.answered ? 'cell cell-none' : 'cell cell-none';
+  if (!c || c.score == null) return 'cell cell-none';
   if (c.score >= c.max) return 'cell cell-ok';
   if (c.score > 0) return 'cell cell-part';
   return 'cell cell-bad';

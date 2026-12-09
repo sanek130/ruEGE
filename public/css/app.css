@@ -822,6 +822,8 @@ html.user-focus-mode .ege-sidebar { display: none; }
 html.user-focus-mode .ege-body { grid-template-columns: minmax(0, 1fr); }
 html.user-focus-mode .ege-main { margin-left: 0; }
 html.user-focus-mode .workspace-subject { display: none; }
+.focus-exit { position: fixed; right: 18px; bottom: 18px; z-index: 130; box-shadow: var(--shadow); }
+@media (max-width: 620px) { .focus-exit { right: 12px; bottom: 12px; } }
 .workspace-side-footer button { appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 @media (max-width: 620px) {
   .comfort-list { min-width: 0; }

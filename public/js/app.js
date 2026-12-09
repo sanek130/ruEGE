@@ -96,6 +96,22 @@ function comfortSettings() {
   try { return { ...comfortDefaults, ...JSON.parse(localStorage.getItem(comfortKey) || '{}') }; }
   catch { return { ...comfortDefaults }; }
 }
+// Плавающая кнопка выхода из режима фокуса: в этом режиме сайдбар скрыт,
+// поэтому без неё выключить режим можно было только клавишей Ctrl+Shift+F.
+let focusExitBtn = null;
+function syncFocusExit(on) {
+  if (!on) { focusExitBtn?.remove(); focusExitBtn = null; return; }
+  if (focusExitBtn?.isConnected) return;
+  focusExitBtn = h('button', { type: 'button', class: 'btn btn-primary focus-exit', 'aria-label': 'Выйти из режима фокуса', onclick: () => {
+    const next = { ...comfortSettings(), focus: false };
+    try { localStorage.setItem(comfortKey, JSON.stringify(next)); } catch { /* local storage unavailable */ }
+    applyComfort(next);
+    renderChrome();
+    toast('Режим фокуса выключен');
+  } }, icon('x', 16), 'Выйти из режима фокуса');
+  document.body.append(focusExitBtn);
+}
+
 function applyComfort(value = comfortSettings()) {
   const root = document.documentElement;
   root.dataset.textScale = value.scale;
@@ -103,6 +119,7 @@ function applyComfort(value = comfortSettings()) {
   root.classList.toggle('user-high-contrast', Boolean(value.contrast));
   root.classList.toggle('user-reduced-motion', Boolean(value.motion));
   root.classList.toggle('user-focus-mode', Boolean(value.focus));
+  syncFocusExit(Boolean(value.focus));
 }
 function openComfort() {
   const value = comfortSettings();
@@ -118,7 +135,7 @@ function openComfort() {
     choice('Ширина чтения', 'Можно сделать строки короче или вместить больше текста.', width),
     choice('Повышенный контраст', 'Усиливает границы, текст и состояния элементов.', contrast),
     choice('Минимум движения', 'Отключает анимации и плавные перемещения.', motion),
-    choice('Режим фокуса', 'Скрывает боковое меню во время самостоятельной работы.', focus));
+    choice('Режим фокуса', 'Скрывает боковое меню; на экране появится кнопка выхода.', focus));
   modal({ title: 'Удобство и доступность', body });
   const save = () => {
     const next = { scale: scale.value, width: width.value, contrast: contrast.checked, motion: motion.checked, focus: focus.checked };
