@@ -17,6 +17,8 @@ const UserSchema = new Schema({
   inviteCode: { type: String, unique: true, sparse: true },
   invitedBy: { ...ref('User'), index: true },
   inviteQualifiedAt: Date,
+  // Цель в тестовых баллах ЕГЭ (0–100), показывается на шкале порогов
+  targetScore: { type: Number, min: 0, max: 100, default: null },
 }, opts);
 
 const TaskSchema = new Schema({

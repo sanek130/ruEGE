@@ -24,11 +24,13 @@ function sparkline(values, { w = 120, h = 32, label = '' } = {}) {
   const step = values.length > 1 ? w / (values.length - 1) : w;
   const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - 3 - (v / max) * (h - 6)).toFixed(1)}`).join(' ');
   return h('svg.spark', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': label, preserveAspectRatio: 'none' },
+    h('title', label || 'Активность'),
+    h('desc', `Заданий в день за последние ${values.length} дней: от ${Math.min(...values)} до ${Math.max(...values)}`),
     h('polyline', { points: pts, fill: 'none', class: 'spark-line' }));
 }
 
 // Шкала порогов ЕГЭ 0–100 с отметками
-function thresholdScale({ attestat, vuz, forecast }) {
+function thresholdScale({ attestat, vuz, forecast, goal }) {
   const mark = (value, label, cls) => value == null ? null :
     h('div.th-mark ' + cls, { style: { left: Math.max(0, Math.min(100, value)) + '%' }, title: label },
       h('span.th-pin'), h('span.th-label', label));
@@ -37,6 +39,7 @@ function thresholdScale({ attestat, vuz, forecast }) {
     mark(attestat, 'Аттестат ' + attestat, 'th-att'),
     mark(vuz, 'Вуз ' + vuz, 'th-vuz'),
     mark(forecast, 'Прогноз ' + forecast, 'th-fc'),
+    mark(goal, 'Цель ' + goal, 'th-goal'),
     h('div.th-ends', h('span', '0'), h('span', '100')));
 }
 
@@ -60,7 +63,15 @@ function heatGrid(tasks, byN, self) {
       draw(mode);
     } }, label)));
   draw('num');
-  return h('div', seg, wrap);
+  // Дублёр для скринридеров: тепловая сетка — это картинки-ссылки без текста таблицы
+  const srTable = h('table.sr-only', { 'aria-label': 'Точность по номерам заданий' },
+    h('thead', h('tr', h('th', '№'), h('th', 'Тема'), h('th.num', 'Точность'), h('th.num', 'Решено'))),
+    h('tbody', tasks.map((tm) => {
+      const b = byN[tm.n];
+      return h('tr', h('td.num', tm.n), h('td', tm.title),
+        h('td.num', b ? b.accuracy + '%' : 'нет данных'), h('td.num', b ? b.solved : 0));
+    })));
+  return h('div', seg, wrap, srTable);
 }
 
 // Динамика тестовых баллов по завершённым пробникам
@@ -76,6 +87,8 @@ function examTrend(history, attestat) {
   const pts = vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
   return h('svg.exam-chart', { viewBox: `0 0 ${w} ${h}`, role: 'img',
     'aria-label': 'Динамика тестовых баллов по пробникам: ' + series.map((a) => a.secondary).join(', ') },
+    h('title', 'Динамика тестовых баллов по пробникам'),
+    h('desc', `Результаты от ${Math.min(...vals)} до ${Math.max(...vals)} баллов из 100 по ${series.length} вариантам`),
     h('line', { x1: pad, x2: w - pad, y1: Y(attestat ?? 24), y2: Y(attestat ?? 24), class: 'exam-th' }),
     h('polyline', { points: pts, class: 'exam-line' }),
     series.map((a, i) => h('circle', { cx: X(i), cy: Y(a.secondary), r: 4, class: 'exam-dot' })));
@@ -132,7 +145,8 @@ function statsView(st, { self }) {
         (forecastRange ? ` · диапазон ${forecastRange[0]}–${forecastRange[1]}` : '') +
         ` · всего завершено пробников: ${exams.length}`
       : `Для прогноза решите ещё ${Math.max(1, 30 - t.solved)} ${plural(Math.max(1, 30 - t.solved), 'задание', 'задания', 'заданий')} или пройдите пробный вариант`),
-    forecast != null ? thresholdScale({ attestat: s.thresholds.attestat, vuz: s.thresholds.vuz, forecast }) : null);
+    forecast != null || st.user.targetScore != null
+      ? thresholdScale({ attestat: s.thresholds.attestat, vuz: s.thresholds.vuz, forecast, goal: st.user.targetScore ?? null }) : null);
   const root = h('div',
     hero,
     h('div.kpis',
@@ -153,7 +167,7 @@ function statsView(st, { self }) {
         h('p.small.muted', `Тестовый балл — по шкале 0–100. Средний: ${t.avgSecondary ?? '—'}${t.avgPrimary != null ? ` · первичных ${t.avgPrimary}/50` : ''}.`)) :
         h('div.card.stack', h('h3', 'Пороги ЕГЭ'),
           h('p.small.muted', `Аттестат — ${s.thresholds.attestat} тестовых баллов, поступление в вуз — ${s.thresholds.vuz}. Максимум ${s.maxPrimary} первичных = 100 тестовых.`),
-          thresholdScale({ attestat: s.thresholds.attestat, vuz: s.thresholds.vuz, forecast: null }),
+          thresholdScale({ attestat: s.thresholds.attestat, vuz: s.thresholds.vuz, forecast: null, goal: st.user.targetScore ?? null }),
           h('p.muted.small', `Решите ещё ${Math.max(1, 30 - t.solved)} ${plural(Math.max(1, 30 - t.solved), 'задание', 'задания', 'заданий')} для прогноза`)),
     ),
     h('div.section', h('h2.section-title', 'По номерам заданий'),
@@ -198,13 +212,16 @@ export async function me() {
     ['Написать сочинение', '/essay'],
   ];
   const name = h('input.input', { value: u.name || '', placeholder: 'ФИО' });
+  const target = h('input.input', { type: 'number', min: 0, max: 100, value: u.targetScore ?? '', placeholder: 'Например, 75' });
   const oldP = h('input.input', { type: 'password', placeholder: 'Текущий пароль', autocomplete: 'current-password' });
   const newP = h('input.input', { type: 'password', placeholder: 'Новый пароль', autocomplete: 'new-password' });
   const roleNames = { student: 'Ученик', teacher: 'Учитель', admin: 'Администратор' };
   const settings = h('div.card.stack',
     h('h3', 'Профиль'),
     h('label.field', h('span.label', 'ФИО (видно учителю)'), name),
+    h('label.field', h('span.label', 'Цель в тестовых баллах (0–100)'), target),
     h('div.row', h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: async () => { const r = await api('/auth/me', { method: 'PATCH', body: { name: name.value } }); setUser(r.user); toast('Сохранено', 'ok'); } }, 'Сохранить имя'),
+      h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { const r = await api('/auth/me', { method: 'PATCH', body: { targetScore: target.value === '' ? null : Number(target.value) } }); setUser(r.user); toast('Цель сохранена', 'ok'); navigate('/me', { replace: true }); } }, 'Сохранить цель'),
       u.role === 'student' ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { if (!(await confirmDialog('Переключить аккаунт в режим учителя? Появится кабинет для создания заданий, вариантов и классов.', { ok: 'Стать учителем' }))) return; const r = await api('/auth/me', { method: 'PATCH', body: { role: 'teacher' } }); setUser(r.user); toast('Теперь вам доступен кабинет учителя', 'ok'); navigate('/teacher'); } }, 'Я учитель') : null),
     h('details', h('summary.small', { style: { cursor: 'pointer' } }, 'Сменить пароль'), h('div.stack.mt', oldP, newP, h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { await api('/auth/me', { method: 'PATCH', body: { password: oldP.value, newPassword: newP.value } }); oldP.value = newP.value = ''; toast('Пароль изменён', 'ok'); } }, 'Сменить пароль'))),
     h('button.btn.btn-danger.btn-sm', { type: 'button', onclick: logout }, icon('logout', 14), 'Выйти'),

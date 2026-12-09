@@ -24,7 +24,7 @@ const tzParam = (q) => {
 
 async function statsFor(uid, tz = 180) {
   const id = new mongoose.Types.ObjectId(String(uid));
-  const user = await User.findById(id).select('name email streak createdAt lastSeen role');
+  const user = await User.findById(id).select('name email streak createdAt lastSeen role targetScore');
   if (!user) fail(404, 'Пользователь не найден');
   const attempts = await Attempt.find({ user: id }).sort({ updatedAt: -1 }).select('title kind status primary secondary maxPrimary fullExam startedAt finishedAt items.n items.correct items.checked items.checkedAt items.secondsSpent items.answer items.score items.max items.pending items.hints items.rules assignment variant');
   const byN = {};
@@ -62,7 +62,7 @@ async function statsFor(uid, tz = 180) {
     }
   }
   return {
-    user: { _id: user._id, name: user.name, email: user.email, streak: user.streak, createdAt: user.createdAt, lastSeen: user.lastSeen },
+    user: { _id: user._id, name: user.name, email: user.email, streak: user.streak, targetScore: user.targetScore ?? null, createdAt: user.createdAt, lastSeen: user.lastSeen },
     totals: {
       attempts: attempts.length, finished: attempts.filter((a) => a.status === 'finished').length,
       solved, right, percent: solved ? Math.round((right / solved) * 100) : 0, hints, rules,

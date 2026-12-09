@@ -8,7 +8,7 @@ import { wrap, fail, clampStr } from '../lib/util.js';
 const r = Router();
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 40, standardHeaders: true, legacyHeaders: false, message: { error: 'Слишком много попыток, подождите немного' } });
 
-export const meJson = (u) => u && ({ _id: u._id, email: u.email, name: u.name, role: u.role, streak: u.streak, createdAt: u.createdAt });
+export const meJson = (u) => u && ({ _id: u._id, email: u.email, name: u.name, role: u.role, streak: u.streak, targetScore: u.targetScore ?? null, createdAt: u.createdAt });
 
 r.post('/register', limiter, wrap(async (req, res) => {
   const email = clampStr(req.body.email, 200).trim().toLowerCase();
@@ -40,6 +40,10 @@ r.get('/me', (req, res) => res.json({ user: meJson(req.user) || null }));
 r.patch('/me', requireAuth, limiter, wrap(async (req, res) => {
   const u = await User.findById(req.user._id);
   if (req.body.name != null) u.name = clampStr(req.body.name, 120).trim();
+  if (req.body.targetScore != null) {
+    const v = Number(req.body.targetScore);
+    u.targetScore = Number.isFinite(v) && v >= 0 && v <= 100 ? Math.round(v) : null;
+  }
   const changePassword = Boolean(req.body.newPassword);
   if (changePassword) {
     if (!(await bcrypt.compare(String(req.body.password || ''), u.passwordHash))) fail(400, 'Текущий пароль неверный');
