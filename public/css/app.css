@@ -411,7 +411,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .task-num { font-family: var(--font-mono); font-size: var(--text-lg); font-weight: 500; color: var(--accent); margin: 0; }
 .task-kim { color: var(--text-3); font-size: var(--text-xs); }
-.task-instr { font-size: var(--text-base); color: var(--text); margin-bottom: 16px; line-height: 1.6; }
+.task-instr { margin-bottom: 16px; }
 .task-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
 .result-line { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r); font-weight: 500; margin-top: 16px; animation: arrive .22s ease both; }
 .result-line.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
@@ -842,8 +842,14 @@ html[data-theme="dark"] .grain { mix-blend-mode: screen; opacity: .05; }
   .comfort-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .comfort-row .input { width: 100%; min-width: 0; }
 }
-html[data-text-scale="large"] { font-size: 17px; }
-html[data-text-scale="xlarge"] { font-size: 19px; }
+/* Масштаб текста реально меняет токены — все компоненты заданы через var(--text-*) */
+html[data-text-scale="large"] {
+  --text-xs: 13px; --text-sm: 14px; --text-base: 17px; --text-md: 19px; --text-lg: 21px; --text-xl: 28px; --text-2xl: 34px;
+}
+html[data-text-scale="xlarge"] {
+  --text-xs: 15px; --text-sm: 16px; --text-base: 19px; --text-md: 21px; --text-lg: 24px; --text-xl: 30px; --text-2xl: 38px;
+}
+.task-instr { font-size: var(--text-md); color: var(--text); margin-bottom: 16px; line-height: 1.65; max-width: 72ch; }
 html[data-reading-width="narrow"] .ege-main { max-width: 1180px; margin-inline: auto; }
 html[data-reading-width="narrow"] .prose { max-width: 68ch; }
 html[data-reading-width="wide"] .ege-main { max-width: none; }
