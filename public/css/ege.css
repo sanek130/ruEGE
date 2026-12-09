@@ -201,7 +201,7 @@
 }
 
 .ege-side-nav a {
-  min-height: 43px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -222,6 +222,7 @@
   color: var(--sidebar-ink);
   background: var(--sidebar-active);
   border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--sidebar-accent);
 }
 
 .ege-side-nav a.is-current svg {

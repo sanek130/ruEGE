@@ -4,7 +4,7 @@ import { avatar } from './avatar.js';
 const NAV = [
   { href: '/', icon: 'home', label: 'Обзор', exact: true },
   { href: '/trainer', icon: 'target', label: 'Тренажёр' },
-  { href: '/bank', icon: 'grid', label: 'Банк заданий' },
+  { href: '/bank', icon: 'layers', label: 'Банк заданий' },
   { href: '/variants', icon: 'file', label: 'Варианты' },
   { href: '/theory', icon: 'book', label: 'Конспекты' },
   { href: '/drill', icon: 'bulb', label: 'Тренинг теории' },
@@ -12,7 +12,7 @@ const NAV = [
   { href: '/me', icon: 'chart', label: 'Статистика' },
   { href: '/mistakes', icon: 'repeat', label: 'Ошибки' },
   { href: '/classes', icon: 'users', label: 'Классы', auth: true },
-  { href: '/teacher', icon: 'grid', label: 'Кабинет учителя', teacher: true },
+  { href: '/teacher', icon: 'monitor', label: 'Кабинет учителя', teacher: true },
   { href: '/admin', icon: 'shield', label: 'Админка', admin: true },
 ];
 
@@ -162,16 +162,16 @@ function renderChrome() {
       h('a.btn.btn-primary.btn-sm.workspace-login', { href: '/login?next=' + encodeURIComponent(path + location.search) }, avatar(null), 'Войти'),
   );
   rail.classList.toggle('is-open', menuOpen);
-  const navItem = (it) => h('a', { href: it.href, class: isActive(it, path) ? 'is-current' : '', 'aria-current': isActive(it, path) ? 'page' : undefined, onclick: closeMenu }, icon(it.icon, 18), it.label);
+  const navItem = (it) => h('a', { href: it.href, class: isActive(it, path) ? 'is-current' : '', 'aria-current': isActive(it, path) ? 'page' : undefined, onclick: closeMenu }, icon(it.icon, 20), h('span.nav-label', it.label));
   clear(rail).append(
     h('div.ege-side-caption', 'Подготовка'),
     h('nav.ege-side-nav', { 'aria-label': 'Подготовка' }, NAV.slice(0, 7).map(navItem)),
     h('div.ege-side-rule'),
     h('div.ege-side-caption', 'Личный кабинет'),
     h('nav.ege-side-nav', { 'aria-label': 'Личный кабинет' }, NAV.slice(7).filter(visible).map(navItem)),
-    h('div.workspace-side-footer', h('a', { href: '/subjects', onclick: closeMenu }, icon('grid', 17), 'Предметы ЕГЭ'), h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 17), 'Горячие клавиши и разметка'),
-      h('button', { type: 'button', onclick: () => { closeMenu(); openComfort(); } }, icon('edit', 17), 'Удобство и доступность'),
-      h('a', { href: '/support', onclick: closeMenu }, icon('heart', 17), 'Поддержка')),
+    h('div.workspace-side-footer', h('a', { href: '/subjects', onclick: closeMenu }, icon('globe', 20), h('span.nav-label', 'Предметы ЕГЭ')), h('a', { href: '/theory/kak-reshat', onclick: closeMenu }, icon('help', 20), h('span.nav-label', 'Горячие клавиши и разметка')),
+      h('button', { type: 'button', onclick: () => { closeMenu(); openComfort(); } }, icon('access', 20), h('span.nav-label', 'Удобство и доступность')),
+      h('a', { href: '/support', onclick: closeMenu }, icon('heart', 20), h('span.nav-label', 'Поддержка'))),
   );
 }
 function toggleMenu() { menuOpen = !menuOpen; renderChrome(); }
