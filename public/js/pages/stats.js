@@ -18,12 +18,12 @@ const localDay = (offset = 0) => {
 };
 
 // Лёгкий SVG-спарклайн без внешних библиотек
-function sparkline(values, { w = 120, h = 32, label = '' } = {}) {
+function sparkline(values, { w = 120, height = 32, label = '' } = {}) {
   if (!values.length) return h('span.muted.small', 'нет данных');
   const max = Math.max(1, ...values);
   const step = values.length > 1 ? w / (values.length - 1) : w;
-  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - 3 - (v / max) * (h - 6)).toFixed(1)}`).join(' ');
-  return h('svg.spark', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': label, preserveAspectRatio: 'none' },
+  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(height - 3 - (v / max) * (height - 6)).toFixed(1)}`).join(' ');
+  return h('svg.spark', { viewBox: `0 0 ${w} ${height}`, width: w, height, role: 'img', 'aria-label': label, preserveAspectRatio: 'none' },
     h('title', label || 'Активность'),
     h('desc', `Заданий в день за последние ${values.length} дней: от ${Math.min(...values)} до ${Math.max(...values)}`),
     h('polyline', { points: pts, fill: 'none', class: 'spark-line' }));
@@ -79,13 +79,13 @@ function examTrend(history, attestat) {
   const series = history.filter((a) => a.fullExam && a.status === 'finished' && a.secondary != null)
     .sort((a, b) => new Date(a.finishedAt) - new Date(b.finishedAt));
   if (series.length < 2) return null;
-  const w = 560, h = 120, pad = 8;
+  const w = 560, height = 120, pad = 8;
   const vals = series.map((a) => a.secondary);
   const min = Math.max(0, Math.min(...vals) - 5), max = Math.min(100, Math.max(...vals) + 5);
   const X = (i) => pad + (i * (w - 2 * pad)) / (series.length - 1);
-  const Y = (v) => h - pad - ((v - min) / Math.max(1, max - min)) * (h - 2 * pad);
+  const Y = (v) => height - pad - ((v - min) / Math.max(1, max - min)) * (height - 2 * pad);
   const pts = vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
-  return h('svg.exam-chart', { viewBox: `0 0 ${w} ${h}`, role: 'img',
+  return h('svg.exam-chart', { viewBox: `0 0 ${w} ${height}`, role: 'img',
     'aria-label': 'Динамика тестовых баллов по пробникам: ' + series.map((a) => a.secondary).join(', ') },
     h('title', 'Динамика тестовых баллов по пробникам'),
     h('desc', `Результаты от ${Math.min(...vals)} до ${Math.max(...vals)} баллов из 100 по ${series.length} вариантам`),
