@@ -12,13 +12,14 @@ export async function cabinet({ query }) {
   let tab = query.tab || 'tasks';
   const body = h('div');
   const tabs = h('div.tabs');
-  const T = [['tasks', 'Мои задания'], ['bank', 'Банк заданий'], ['variants', 'Мои варианты'], ['theory', 'Моя теория'], ['reports', 'Сообщения об ошибках']];
+  const T = [['tasks', 'Мои задания'], ['bank', 'Банк заданий'], ['variants', 'Мои варианты'], ['works', 'Работы'], ['theory', 'Моя теория'], ['reports', 'Сообщения об ошибках']];
   const drawTabs = () => tabs.replaceChildren(...T.map(([k, l]) => h('button', { type: 'button', class: tab === k ? 'on' : '', onclick: () => { tab = k; history.replaceState({}, '', '/teacher?tab=' + k); drawTabs(); load(); } }, l)));
   drawTabs();
   async function load() {
     body.replaceChildren(pageLoading());
     if (tab === 'tasks' || tab === 'bank') body.replaceChildren(await tasksTab(tab === 'tasks'));
     if (tab === 'variants') body.replaceChildren(await variantsTab());
+    if (tab === 'works') body.replaceChildren(await worksTab());
     if (tab === 'theory') body.replaceChildren(await theoryTab());
     if (tab === 'reports') body.replaceChildren(await reportsTab());
     animateIn(body);
@@ -71,6 +72,56 @@ async function variantsTab() {
       h('a.btn.btn-ghost.btn-sm', { href: '/results/variant/' + v._id }, icon('chart', 14), 'Результаты'),
       h('a.btn.btn-ghost.btn-sm', { href: '/teacher/variants/' + v._id }, icon('edit', 14), 'Изменить'),
       h('a.btn.btn-primary.btn-sm', { href: '/classes' }, 'Выдать классу')))));
+}
+
+async function worksTab() {
+  const { teaching } = await api('/classes/assignments/mine');
+  const mk = async () => {
+    const [mine, pub] = await Promise.all([api('/variants/mine'), api('/variants?limit=48')]);
+    const all = [...mine.items, ...pub.items.filter((v) => !mine.items.some((m) => m._id === v._id))];
+    if (!all.length) { toast('Сначала создайте вариант или выберите готовый из каталога'); return; }
+    const vSel = select(all.map((v) => [v._id, `${v.title} · ${v.tasksCount} зад.`]), all[0]._id);
+    const title = h('input.input', { placeholder: 'По умолчанию — название варианта' });
+    const deadline = h('input.input', { type: 'datetime-local' });
+    const hints = h('input', { type: 'checkbox', checked: true });
+    const rules = h('input', { type: 'checkbox', checked: true });
+    const anon = h('input', { type: 'checkbox' });
+    const table = select([['scores', 'Ученики видят баллы'], ['full', 'Видят полную таблицу по заданиям'], ['none', 'Таблица скрыта']], 'scores');
+    const answers = select([['after_finish', 'После завершения'], ['after_deadline', 'После дедлайна'], ['never', 'Не показывать']], 'after_finish');
+    modal({
+      title: 'Новая работа по ссылке', wide: true,
+      body: h('div.stack',
+        h('label.field', h('span.label', 'Вариант или тренировка'), vSel, h('span.hint-text', 'Отправьте ученикам ссылку — класс не нужен, достаточно регистрации.')),
+        h('div.grid.grid-2', h('label.field', h('span.label', 'Название работы'), title), h('label.field', h('span.label', 'Срок сдачи'), deadline)),
+        h('div.grid.grid-2', h('label.field', h('span.label', 'Таблица результатов'), table), h('label.field', h('span.label', 'Ответы и разбор'), answers)),
+        h('label.check', hints, 'Разрешить подсказки'),
+        h('label.check', rules, 'Разрешить открывать правила'),
+        h('label.check', anon, 'Скрыть имена в таблице для учеников')),
+      actions: [{ label: 'Отмена' }, {
+        label: 'Создать и скопировать ссылку', primary: true, onClick: async (e) => {
+          const r = await api('/classes/assignments', { method: 'POST', body: { variant: vSel.value, title: title.value, deadline: deadline.value || undefined, settings: { allowHints: hints.checked, allowRules: rules.checked, anonymize: anon.checked, showTable: table.value, showAnswers: answers.value } } });
+          const link = location.origin + '/work/' + r.assignment.link;
+          await copyText(link);
+          toast('Работа создана, ссылка скопирована', 'ok');
+          history.replaceState({}, '', '/teacher?tab=works');
+          location.reload();
+        },
+      }],
+    });
+  };
+  return h('div',
+    h('div.row-between.mb', h('p.muted.small', { style: { margin: 0 } }, 'Работы по ссылке не требуют класса: отправьте ссылку, ученики выполнят, а вы увидите таблицу результатов здесь и в «Результаты».'), h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: mk }, icon('plus', 14), 'Создать работу')),
+    teaching.length ? h('div.card', { style: { padding: '4px 16px' } }, h('div.list', teaching.map((a) => {
+      const late = a.deadline && new Date(a.deadline) < new Date();
+      return h('div.list-item',
+        h('div', h('b', a.title), h('div.muted.small', [a.class || 'по ссылке', pluralN(a.tasks || 0, 'задание', 'задания', 'заданий'), a.deadline ? 'до ' + fmtDateTime(a.deadline) : 'без срока'].filter(Boolean).join(' · ')),
+          h('div.tags.mt', a.settings?.allowHints === false ? tag('без подсказок', 'warn') : null, a.settings?.allowRules === false ? tag('без правил', 'warn') : null, late ? tag('срок прошёл', 'bad') : null)),
+        h('div.row',
+          h('a.btn.btn-ghost.btn-sm', { href: '/results/assignment/' + a._id }, icon('chart', 14), 'Результаты'),
+          a.link ? h('button.btn.btn-ghost.btn-sm', { type: 'button', title: 'Скопировать ссылку для учеников', onclick: () => copyText(location.origin + '/work/' + a.link) }, icon('link', 14), 'Ссылка') : null,
+          h('button.icon-btn', { type: 'button', 'aria-label': 'Удалить работу', title: 'Удалить работу', onclick: async () => { if (await confirmDialog(`Удалить работу «${a.title}»?`, { ok: 'Удалить', danger: true })) { await api('/classes/assignments/' + a._id, { method: 'DELETE' }); location.reload(); } } }, icon('trash', 16))));
+    }))) : empty('Работ пока нет', 'Создайте работу по ссылке или выдайте вариант классу на странице «Классы».'),
+  );
 }
 
 async function theoryTab() {

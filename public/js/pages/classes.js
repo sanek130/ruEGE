@@ -33,6 +33,7 @@ function assignmentsList(items, { teacher = false, onDelete } = {}) {
       h('div.row',
         a.my?.status === 'finished' ? h('span.score-badge', a.my.fullExam ? a.my.secondary : `${a.my.primary}/${a.my.maxPrimary}`) : null,
         teacher || a.settings?.showTable !== 'none' ? h('a.btn.btn-ghost.btn-sm', { href: '/results/assignment/' + a._id }, icon('chart', 14), 'Таблица') : null,
+        teacher && a.link ? h('button.btn.btn-ghost.btn-sm', { type: 'button', title: 'Скопировать ссылку для учеников', onclick: () => copyText(location.origin + '/work/' + a.link) }, icon('link', 14), 'Ссылка') : null,
         !teacher ? h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: async () => { const r = await api('/attempts', { method: 'POST', body: { assignment: a._id } }); navigate('/solve/' + r.attempt._id); } }, a.my?.status === 'active' ? 'Продолжить' : a.my?.status === 'finished' ? 'Ещё раз' : 'Выполнить') : null,
         teacher ? h('button.icon-btn', { type: 'button', 'aria-label': 'Удалить работу', title: 'Удалить работу', onclick: () => onDelete?.(a) }, icon('trash', 16)) : null),
     );
@@ -117,12 +118,12 @@ export async function join({ params }) {
   return h('div');
 }
 
-export async function assignmentResults({ params }) {
+export async function assignmentResults({ params, query }) {
   if (!requireLogin()) return h('div');
-  const data = await api(`/classes/assignments/${params.id}/results`);
+  const data = await api(`/classes/assignments/${params.id}/results` + (query.link ? '?link=' + encodeURIComponent(query.link) : ''));
   const done = data.rows.filter((r) => r.status === 'finished').length;
   return h('div',
-    pageHead(data.title, `${data.className} · сдали ${done} из ${data.rows.length}` + (data.deadline ? ' · срок ' + fmtDateTime(data.deadline) : '')),
+    pageHead(data.title, `${data.className || 'Работа по ссылке'} · сдали ${done} из ${data.rows.length}` + (data.deadline ? ' · срок ' + fmtDateTime(data.deadline) : '')),
     data.canManage ? h('p.small.muted.mb', 'Нажмите на имя, чтобы открыть статистику ученика. Оранжевая точка — ученик открывал подсказку или правило к заданию.') : null,
     data.rows.length ? resultsTable(data, { teacher: data.canManage }) : empty('В классе пока нет учеников'),
     data.canManage ? h('div.section', h('h3', 'Попытки'), h('div.list', data.rows.filter((r) => r.attempt).map((r) => h('a.list-item', { href: '/solve/' + r.attempt }, r.name, h('span.muted.small', r.status === 'finished' ? 'открыть работу с пометками ученика' : 'в процессе'))))) : null,

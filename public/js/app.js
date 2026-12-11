@@ -272,6 +272,7 @@ async function boot() {
   route('/classes', lazy(() => import('./pages/classes.js'), 'list'));
   route('/classes/:id', lazy(() => import('./pages/classes.js'), 'detail'));
   route('/join/:code', lazy(() => import('./pages/classes.js'), 'join'));
+  route('/work/:token', lazy(() => import('./pages/work.js'), 'link'));
   route('/teacher', lazy(() => import('./pages/teacher.js'), 'cabinet'));
   route('/teacher/tasks/new', lazy(() => import('./pages/editor.js'), 'task'));
   route('/teacher/tasks/:id', lazy(() => import('./pages/editor.js'), 'task'));

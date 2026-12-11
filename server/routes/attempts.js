@@ -131,9 +131,10 @@ r.post('/', wrap(async (req, res) => {
     const as = await Assignment.findById(b.assignment);
     const v = as?.variant ? await findVariantAny(as.variant) : null;
     if (!as || !v) fail(404, 'Работа не найдена');
-    const k = await Klass.findById(as.class).select('students teacher');
+    const k = as.class ? await Klass.findById(as.class).select('students teacher') : null;
     const member = k && (k.students.some((s) => String(s) === String(req.user._id)) || String(k.teacher) === String(req.user._id));
-    if (!member) fail(403, 'Вы не состоите в этом классе');
+    const viaLink = as.link && b.assignmentLink === as.link;
+    if (!member && !viaLink) fail(403, 'Вы не состоите в этом классе');
     const existing = await Attempt.findOne({ user: req.user._id, assignment: as._id, status: 'active' });
     if (existing) return res.json(await present(req, existing, 'owner'));
     Object.assign(doc, { variant: v._id, assignment: as._id, kind: v.kind, title: as.title || v.title, subject: v.subject });

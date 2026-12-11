@@ -1,6 +1,6 @@
 import { bookmarkButton } from '../bookmarks.js';
-import { h, icon, api, store, subject, taskMeta, navigate, pageHead, DIFF, pluralN, empty } from '../core.js';
-import { quickStudy } from './bank.js';
+import { h, icon, api, store, subject, taskMeta, navigate, pageHead, btnLoading, DIFF, pluralN, empty } from '../core.js';
+import { quickStudy, startStudy } from './bank.js';
 import { variantCard } from './variants.js';
 
 import { topicCatalog } from '../topic-catalog.js';
@@ -67,6 +67,7 @@ export async function byNumber({ params }) {
         h('div.field', h('span.label', 'Уровень'), diffSeg),
         h('div.field', h('span.label', 'Количество'), h('div.row', countSel, avail)),
         h('div.row.mt', startButton,
+          h('button.btn.btn-ghost.btn-lg', { type: 'button', title: 'Задания идут партиями без остановки, пока вы не выйдете', onclick: (e) => btnLoading(e.currentTarget, () => startStudy({ endless: n })) }, icon('repeat', 16), 'Без конца'),
           mistakes.items.length ? h('button.btn.btn-ghost.btn-lg', { type: 'button', onclick: async () => { const r = await api('/attempts', { method: 'POST', body: { mistakes: { n } } }); navigate('/solve/' + r.attempt._id); } }, icon('repeat', 16), `Мои ошибки (${mistakes.items.length})`) : null),
         h('p.small.muted', 'В тренировке каждое задание проверяется сразу, а после проверки открывается разбор по каждому пропуску и правила.'),
       ),

@@ -141,6 +141,7 @@ const AssignmentSchema = new Schema({
   variant: ref('Variant'),
   teacher: ref('User'),
   title: String,
+  link: { type: String, unique: true, sparse: true },
   deadline: Date,
   settings: {
     allowHints: { type: Boolean, default: true },

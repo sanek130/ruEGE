@@ -61,7 +61,7 @@ r.get('/assignments/mine', wrap(async (req, res) => {
     ? await Assignment.find({ teacher: req.user._id }).sort({ createdAt: -1 }).limit(50).populate('class', 'name').lean()
     : [];
   await attachVariants(teaching);
-  const fmt = (as) => ({ _id: as._id, title: as.title || as.variant?.title, kind: as.variant?.kind, tasks: as.variant?.tasks?.length || 0, class: as.class?.name, classId: as.class?._id, teacher: as.teacher?.name, deadline: as.deadline, settings: as.settings, createdAt: as.createdAt });
+  const fmt = (as) => ({ _id: as._id, title: as.title || as.variant?.title, kind: as.variant?.kind, tasks: as.variant?.tasks?.length || 0, class: as.class?.name, classId: as.class?._id, teacher: as.teacher?.name, deadline: as.deadline, settings: as.settings, link: as.link, createdAt: as.createdAt });
   res.json({
     assigned: list.map((as) => ({ ...fmt(as), my: st[String(as._id)] ? { status: st[String(as._id)].status, primary: st[String(as._id)].primary, maxPrimary: st[String(as._id)].maxPrimary, secondary: st[String(as._id)].secondary, fullExam: st[String(as._id)].fullExam } : null })),
     teaching: teaching.map(fmt),
@@ -73,29 +73,52 @@ r.get('/assignments/:id', wrap(async (req, res) => {
   const as = await Assignment.findById(req.params.id).populate('class').populate('teacher', 'name').lean();
   if (!as) fail(404, 'Работа не найдена');
   await attachVariants([as]);
-  const teacher = isClassTeacher(req.user, as.class);
-  if (!teacher && !isMember(req.user, as.class)) fail(403, 'Вы не состоите в этом классе');
+  const teacher = as.class ? isClassTeacher(req.user, as.class) : (isAdmin(req.user) || String(as.teacher?._id || as.teacher) === String(req.user._id));
+  if (!teacher && !(as.class && isMember(req.user, as.class))) fail(403, 'Вы не состоите в этом классе');
   const mine = await Attempt.find({ user: req.user._id, assignment: as._id }).sort({ createdAt: -1 }).select('status primary maxPrimary secondary fullExam startedAt finishedAt');
-  res.json({ assignment: { _id: as._id, title: as.title || as.variant?.title, variant: as.variant, class: { _id: as.class._id, name: as.class.name }, teacher: as.teacher?.name, deadline: as.deadline, settings: as.settings }, attempts: mine, isTeacher: teacher });
+  res.json({ assignment: { _id: as._id, title: as.title || as.variant?.title, variant: as.variant, class: as.class ? { _id: as.class._id, name: as.class.name } : null, teacher: as.teacher?.name, deadline: as.deadline, settings: as.settings, link: teacher ? as.link : undefined }, attempts: mine, isTeacher: teacher });
+}));
+
+// Работа по прямой ссылке: класс не нужен, достаточно токена
+r.get('/assignments/link/:token', wrap(async (req, res) => {
+  const as = await Assignment.findOne({ link: clampStr(req.params.token, 40) }).populate('class', 'name teacher').populate('teacher', 'name').lean();
+  if (!as) fail(404, 'Работа не найдена или ссылка отозвана');
+  await attachVariants([as]);
+  const teacher = isAdmin(req.user) || String(as.teacher?._id || as.teacher) === String(req.user._id) || (as.class ? isClassTeacher(req.user, as.class) : false);
+  const mine = await Attempt.find({ user: req.user._id, assignment: as._id }).sort({ createdAt: -1 }).select('status primary maxPrimary secondary fullExam startedAt finishedAt');
+  res.json({ assignment: { _id: as._id, title: as.title || as.variant?.title, variant: as.variant, class: as.class ? { _id: as.class._id, name: as.class.name } : null, teacher: as.teacher?.name, deadline: as.deadline, settings: as.settings, link: as.link }, attempts: mine, isTeacher: teacher });
 }));
 
 r.get('/assignments/:id/results', wrap(async (req, res) => {
-  const as = await Assignment.findById(req.params.id).populate({ path: 'class', populate: { path: 'students', select: 'name email' } }).lean();
+  const as = await Assignment.findById(req.params.id).populate({ path: 'class', populate: { path: 'students', select: 'name email' } }).populate('teacher', 'name').lean();
   if (!as) fail(404, 'Работа не найдена');
   const v = as.variant ? await findVariantAny(as.variant) : null;
   if (!v) fail(404, 'Вариант не найден');
-  const teacher = isClassTeacher(req.user, as.class);
+  const teacher = !!(isAdmin(req.user) || String(as.teacher?._id || as.teacher) === String(req.user._id) || (as.class && isClassTeacher(req.user, as.class)));
+  const viaLink = as.link && req.query.link === as.link;
   if (!teacher) {
-    if (!isMember(req.user, as.class)) fail(403, 'Нет доступа');
+    const member = as.class && isMember(req.user, as.class);
+    if (!member && !viaLink) fail(403, 'Нет доступа');
     if (as.settings.showTable === 'none') fail(403, 'Учитель скрыл таблицу результатов');
   }
   const mode = teacher || as.settings.showTable === 'full' ? 'full' : 'scores';
   let vTasks;
   if (v.seedKey) vTasks = await variantTaskRefs(v);
   else vTasks = (await Variant.findById(v._id).populate('tasks', 'n').lean())?.tasks || [];
-  const data = await buildResults({ filter: { assignment: as._id }, variant: { ...v, tasks: vTasks }, students: as.class.students, viewer: req.user, anonymize: !teacher && as.settings.anonymize, mode });
+  // Строки таблицы: roster класса + все, кто решал по ссылке, но не в классе
+  let students = null;
+  if (as.class?.students?.length) {
+    const rosterIds = new Set(as.class.students.map((s) => String(s._id || s)));
+    const extra = await Attempt.distinct('user', { assignment: as._id, user: { $ne: null, $nin: [...rosterIds] } });
+    students = [...as.class.students];
+    if (extra.length) {
+      const users = await User.find({ _id: { $in: extra } }).select('name email').lean();
+      students.push(...users);
+    }
+  }
+  const data = await buildResults({ filter: { assignment: as._id }, variant: { ...v, tasks: vTasks }, students, viewer: req.user, anonymize: !teacher && as.settings.anonymize, mode });
   if (!teacher) data.rows.forEach((row) => { if (!row.self) delete row.attempt; });
-  res.json({ title: as.title || v.title, className: as.class.name, deadline: as.deadline, canManage: teacher, mode, ...data });
+  res.json({ title: as.title || v.title, className: as.class?.name || null, deadline: as.deadline, canManage: teacher, mode, ...data });
 }));
 
 r.delete('/assignments/:id', requireTeacher, wrap(async (req, res) => {
@@ -130,7 +153,7 @@ r.get('/:id', wrap(async (req, res) => {
   res.json({
     class: { _id: k._id, name: k.name, code: teacher ? k.code : undefined, teacher: k.teacher?.name, studentsCount: k.students.length },
     isTeacher: teacher, students,
-    assignments: assignments.map((a) => ({ _id: a._id, title: a.title || a.variant?.title, kind: a.variant?.kind, tasks: a.variant?.tasks?.length || 0, deadline: a.deadline, settings: a.settings, createdAt: a.createdAt })),
+    assignments: assignments.map((a) => ({ _id: a._id, title: a.title || a.variant?.title, kind: a.variant?.kind, tasks: a.variant?.tasks?.length || 0, deadline: a.deadline, settings: a.settings, link: a.link, createdAt: a.createdAt })),
   });
 }));
 
@@ -164,6 +187,27 @@ r.delete('/:id/students/:uid', requireTeacher, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// Работа без класса — только по прямой ссылке
+r.post('/assignments', requireTeacher, wrap(async (req, res) => {
+  const v = await findVariantAny(req.body.variant);
+  if (!v) fail(404, 'Вариант не найден');
+  const vAuthor = v.author?._id || v.author;
+  if (v.visibility === 'private' && String(vAuthor) !== String(req.user._id) && !isAdmin(req.user)) fail(403, 'Нельзя выдать чужой приватный вариант');
+  const s = req.body.settings || {};
+  const as = await Assignment.create({
+    class: null, variant: v._id, teacher: req.user._id, link: makeCode(12),
+    title: clampStr(req.body.title, 200) || v.title,
+    deadline: req.body.deadline ? new Date(req.body.deadline) : undefined,
+    settings: {
+      allowHints: s.allowHints !== false, allowRules: s.allowRules !== false,
+      showTable: ['none', 'scores', 'full'].includes(s.showTable) ? s.showTable : 'scores',
+      anonymize: !!s.anonymize,
+      showAnswers: ['after_finish', 'after_deadline', 'never'].includes(s.showAnswers) ? s.showAnswers : 'after_finish',
+    },
+  });
+  res.json({ assignment: as });
+}));
+
 r.post('/:id/assignments', requireTeacher, wrap(async (req, res) => {
   const k = await Klass.findById(req.params.id);
   if (!k || !isClassTeacher(req.user, k)) fail(404, 'Класс не найден');
@@ -173,7 +217,7 @@ r.post('/:id/assignments', requireTeacher, wrap(async (req, res) => {
   if (v.visibility === 'private' && String(vAuthor) !== String(req.user._id) && !isAdmin(req.user)) fail(403, 'Нельзя выдать чужой приватный вариант');
   const s = req.body.settings || {};
   const as = await Assignment.create({
-    class: k._id, variant: v._id, teacher: req.user._id, title: clampStr(req.body.title, 200) || v.title,
+    class: k._id, variant: v._id, teacher: req.user._id, link: makeCode(12), title: clampStr(req.body.title, 200) || v.title,
     deadline: req.body.deadline ? new Date(req.body.deadline) : undefined,
     settings: {
       allowHints: s.allowHints !== false, allowRules: s.allowRules !== false,
