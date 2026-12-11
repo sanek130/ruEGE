@@ -552,7 +552,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 861px) {
   .solve-stage {
     display: grid;
-    grid-template: "top top top" 48px "canvas side rail2" minmax(0, 1fr) "foot foot foot" 58px "bot bot bot" 48px / minmax(0, 1fr) minmax(0, 272px) var(--railw, 52px);
+    grid-template: "top top top" 48px "canvas side rail2" minmax(0, 1fr) "foot foot foot" 58px "bot bot bot" minmax(48px, auto) / minmax(0, 1fr) minmax(0, 272px) var(--railw, 52px);
     gap: 0; height: calc(100dvh - 66px); border-radius: 14px;
     border: 1px solid var(--border-2);
     background: color-mix(in srgb, var(--surface) 88%, transparent);
@@ -682,7 +682,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
   background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(16px); min-width: 0; }
 .term-bot .ege-question-strip { flex: 1; min-width: 0; border: 0; padding: 4px 0; background: none; backdrop-filter: none; position: static; top: auto; }
 .term-bot .ege-question-strip > span:first-child, .term-bot .ege-step-of { display: none; }
-.term-bot .ege-question-steps { background: none; gap: 6px; }
+.term-bot .ege-question-steps { background: none; gap: 6px; flex-wrap: wrap; row-gap: 4px; align-content: center; }
 .term-bot .nbtn { width: 30px; height: 30px; border-radius: 8px; font-size: 11px; }
 .term-foot-zone { display: flex; align-items: center; gap: 8px; flex: none; }
 .term-bot-main { display: contents; }

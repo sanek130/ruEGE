@@ -3,7 +3,7 @@ import { resultsTable } from './variants.js';
 
 export async function list() {
   if (!requireLogin('Классы доступны после входа')) return h('div');
-  const [data, as] = await Promise.all([api('/classes'), api('/classes/assignments/mine')]);
+  const [data, as, ann] = await Promise.all([api('/classes'), api('/classes/assignments/mine'), api('/classes/announcements/mine', { silent: true }).catch(() => ({ items: [] }))]);
   const code = h('input.input', { placeholder: 'Код класса, например DEMO11', style: { textTransform: 'uppercase', maxWidth: '260px' } });
   const join = async () => { if (!code.value.trim()) return; const r = await api('/classes/join', { method: 'POST', body: { code: code.value } }); toast('Вы в классе «' + r.class.name + '»', 'ok'); navigate('/classes/' + r.class._id); };
   const create = async () => {
@@ -16,6 +16,7 @@ export async function list() {
   return h('div',
     pageHead('Классы', 'Учитель выдаёт работы, ученики выполняют их и видят таблицу класса.', isTeacher() ? h('button.btn.btn-primary', { type: 'button', onclick: create }, icon('plus', 16), 'Создать класс') : null),
     h('div.card.mb', h('b', 'Вступить в класс'), h('p.small.muted', 'Код выдаёт учитель.'), h('form.row', { onsubmit: (e) => { e.preventDefault(); join(); } }, code, h('button.btn.btn-primary', { type: 'submit' }, 'Вступить'))),
+    ann.items.length ? h('div.section', h('h2.section-title', 'От классного руководителя'), announcementsList(ann.items)) : null,
     pending.length ? h('div.section', h('h2.section-title', 'Нужно выполнить'), assignmentsList(pending)) : null,
     data.teaching.length ? h('div.section', h('h2.section-title', 'Мои классы'), h('div.grid.grid-auto', data.teaching.map((k) => h('a.card.card-sm', { href: '/classes/' + k._id, style: { color: 'var(--text)' } }, h('div.card-title', k.name), h('div.muted.small', pluralN(k.students, 'ученик', 'ученика', 'учеников') + ' · код ' + k.code))))) : null,
     data.joined.length ? h('div.section', h('h2.section-title', 'Я учусь'), h('div.grid.grid-auto', data.joined.map((k) => h('a.card.card-sm', { href: '/classes/' + k._id, style: { color: 'var(--text)' } }, h('div.card-title', k.name), h('div.muted.small', 'Учитель: ' + k.teacher))))) : null,
@@ -24,12 +25,28 @@ export async function list() {
   );
 }
 
+function announcementsList(items) {
+  return h('div.card', { style: { padding: '4px 16px' } }, h('div.list', items.map((a) => h('div.list-item',
+    h('div', h('b', a.title || 'Объявление'), h('p.small.muted', { style: { margin: '2px 0 0', whiteSpace: 'pre-wrap' } }, a.text),
+      h('div.muted.small.mt', [a.teacher ? 'Учитель: ' + a.teacher : null, a.className ? 'Класс: ' + a.className : null, fmtDateTime(a.createdAt)].filter(Boolean).join(' · '))),
+    null))));
+}
+
+function daysLeft(deadline) {
+  if (!deadline) return null;
+  const ms = new Date(deadline) - Date.now();
+  const d = Math.ceil(ms / 86400000);
+  return d;
+}
+
 function assignmentsList(items, { teacher = false, onDelete } = {}) {
   return h('div.card', { style: { padding: '4px 16px' } }, h('div.list', items.map((a) => {
     const late = a.deadline && new Date(a.deadline) < new Date();
+    const dl = daysLeft(a.deadline);
+    const soon = !late && dl != null && dl <= 3;
     return h('div.list-item',
       h('div', h('b', a.title), h('div.muted.small', [a.class, pluralN(a.tasks || 0, 'задание', 'задания', 'заданий'), a.deadline ? 'до ' + fmtDateTime(a.deadline) : 'без срока'].filter(Boolean).join(' · ')),
-        h('div.tags.mt', a.settings?.allowHints === false ? tag('без подсказок', 'warn') : null, a.settings?.allowRules === false ? tag('без правил', 'warn') : null, late ? tag('срок прошёл', 'bad') : null)),
+        h('div.tags.mt', a.settings?.allowHints === false ? tag('без подсказок', 'warn') : null, a.settings?.allowRules === false ? tag('без правил', 'warn') : null, late ? tag('срок прошёл', 'bad') : soon ? tag(dl <= 0 ? 'сдать сегодня' : `осталось ${pluralN(dl, 'день', 'дня', 'дней')}`, 'warn') : null)),
       h('div.row',
         a.my?.status === 'finished' ? h('span.score-badge', a.my.fullExam ? a.my.secondary : `${a.my.primary}/${a.my.maxPrimary}`) : null,
         teacher || a.settings?.showTable !== 'none' ? h('a.btn.btn-ghost.btn-sm', { href: '/results/assignment/' + a._id }, icon('chart', 14), 'Таблица') : null,
@@ -40,21 +57,44 @@ function assignmentsList(items, { teacher = false, onDelete } = {}) {
   })));
 }
 
+async function announcementsSection(k, reload) {
+  const { items } = await api(`/classes/${k._id}/announcements`);
+  const title = h('input.input', { placeholder: 'Заголовок (необязательно)', maxlength: 140 });
+  const text = h('textarea.input', { rows: 3, placeholder: 'Например: завтра контрольная по заданию 15, принести тетради', maxlength: 2000 });
+  const publish = async (e) => {
+    if (!text.value.trim()) { toast('Напишите текст объявления'); return; }
+    await api(`/classes/${k._id}/announcements`, { method: 'POST', body: { title: title.value, text: text.value } });
+    toast('Объявление опубликовано', 'ok'); reload();
+  };
+  return h('div',
+    items.length ? h('div.card.mb', { style: { padding: '4px 16px' } }, h('div.list', items.map((a) => h('div.list-item',
+      h('div', h('b', a.title || 'Объявление'), h('p.small.muted', { style: { margin: '2px 0 0', whiteSpace: 'pre-wrap' } }, a.text),
+        h('div.muted.small.mt', [a.teacher, fmtDateTime(a.createdAt)].filter(Boolean).join(' · '))),
+      h('button.icon-btn', { type: 'button', 'aria-label': 'Удалить объявление', title: 'Удалить', onclick: async () => { if (await confirmDialog('Удалить объявление?', { ok: 'Удалить', danger: true })) { await api(`/classes/${k._id}/announcements/${a._id}`, { method: 'DELETE' }); reload(); } } }, icon('trash', 16)))))) : null,
+    h('div.card.card-sm', h('div.stack',
+      h('label.field', h('span.label', 'Заголовок (необязательно)'), title),
+      h('label.field', h('span.label', 'Текст объявления — увидят все ученики класса'), text),
+      h('div.row', h('button.btn.btn-primary.btn-sm', { type: 'button', onclick: publish }, icon('send', 14), 'Опубликовать')))),
+  );
+}
+
 export async function detail({ params }) {
   if (!requireLogin()) return h('div');
   const data = await api('/classes/' + params.id);
   const k = data.class;
   if (!data.isTeacher) {
-    const mine = await api('/classes/assignments/mine');
+    const [mine, ann] = await Promise.all([api('/classes/assignments/mine'), api(`/classes/${k._id}/announcements`)]);
     const items = mine.assigned.filter((a) => String(a.classId) === String(k._id));
     return h('div',
       pageHead(k.name, `Учитель: ${k.teacher} · ${pluralN(k.studentsCount, 'ученик', 'ученика', 'учеников')}`,
         h('button.btn.btn-ghost', { type: 'button', onclick: async () => { if (await confirmDialog('Выйти из класса?', { ok: 'Выйти', danger: true })) { await api(`/classes/${k._id}/leave`, { method: 'POST' }); navigate('/classes'); } } }, 'Выйти из класса')),
+      ann.items.length ? announcementsList(ann.items) : null,
       items.length ? assignmentsList(items) : empty('Работ пока нет', 'Когда учитель выдаст вариант, он появится здесь.'),
     );
   }
   const link = location.origin + '/join/' + k.code;
   const reload = () => navigate('/classes/' + k._id, { replace: true });
+  const annSection = await announcementsSection(k, reload);
   return h('div',
     h('a.link-btn.mb', { href: '/classes' }, icon('chevronL', 15), 'Все классы'),
     pageHead(k.name, pluralN(k.studentsCount, 'ученик', 'ученика', 'учеников'),
@@ -66,6 +106,7 @@ export async function detail({ params }) {
       h('div', h('b', 'Пригласить учеников'), h('div.muted.small', 'Ученик вводит код в разделе «Классы» или открывает ссылку. Нужна регистрация.')),
       h('div.row', h('span.code-box', k.code), h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => copyText(link) }, icon('link', 14), 'Ссылка'),
         h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => { if (await confirmDialog('Создать новый код? Старый перестанет работать.')) { await api('/classes/' + k._id, { method: 'PATCH', body: { newCode: true } }); reload(); } } }, 'Новый код')))),
+    h('div.section', h('h2.section-title', 'Объявления'), annSection),
     h('div.section', h('h2.section-title', 'Работы'), data.assignments.length ? assignmentsList(data.assignments, { teacher: true, onDelete: async (a) => { if (await confirmDialog(`Удалить работу «${a.title}»?`, { ok: 'Удалить', danger: true })) { await api('/classes/assignments/' + a._id, { method: 'DELETE' }); reload(); } } }) : empty('Работ пока нет', 'Выдайте вариант или тренировку классу.')),
     h('div.section', h('h2.section-title', 'Ученики'), data.students.length ? h('div.table-wrap', h('table.table',
       h('thead', h('tr', h('th', 'Ученик'), h('th.num', 'Попыток'), h('th.num', 'Завершено'), h('th.num', 'Средний %'), h('th.num', 'Стрик'), h('th', 'Активность'), h('th'))),

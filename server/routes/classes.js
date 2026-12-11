@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { Klass, Assignment, Attempt, User, Variant, isId } from '../models/index.js';
+import { Klass, Assignment, Attempt, User, Variant, Announcement, isId } from '../models/index.js';
 import { requireAuth, requireTeacher, isAdmin } from '../lib/auth.js';
 import { buildResults } from '../lib/results.js';
 import { wrap, fail, clampStr, makeCode } from '../lib/util.js';
@@ -66,6 +66,47 @@ r.get('/assignments/mine', wrap(async (req, res) => {
     assigned: list.map((as) => ({ ...fmt(as), my: st[String(as._id)] ? { status: st[String(as._id)].status, primary: st[String(as._id)].primary, maxPrimary: st[String(as._id)].maxPrimary, secondary: st[String(as._id)].secondary, fullExam: st[String(as._id)].fullExam } : null })),
     teaching: teaching.map(fmt),
   });
+}));
+
+// Объявления классного руководителя: ученик видит ленту по своим классам
+r.get('/announcements/mine', wrap(async (req, res) => {
+  const [joined, teaching] = await Promise.all([
+    Klass.find({ students: req.user._id }).select('_id name'),
+    Klass.find({ teacher: req.user._id }).select('_id name'),
+  ]);
+  const ids = [...joined, ...teaching].map((k) => k._id);
+  if (!ids.length) return res.json({ items: [] });
+  const items = await Announcement.find({ klass: { $in: ids } }).sort({ createdAt: -1 }).limit(20)
+    .populate('teacher', 'name').populate('klass', 'name').lean();
+  res.json({ items: items.map((a) => ({ _id: a._id, title: a.title, text: a.text, createdAt: a.createdAt, teacher: a.teacher?.name, className: a.klass?.name })) });
+}));
+
+r.get('/:id/announcements', wrap(async (req, res) => {
+  if (!isId(req.params.id)) fail(404, 'Класс не найден');
+  const k = await Klass.findById(req.params.id);
+  if (!k || (!isClassTeacher(req.user, k) && !isMember(req.user, k))) fail(404, 'Класс не найден');
+  const items = await Announcement.find({ klass: k._id }).sort({ createdAt: -1 }).limit(30).populate('teacher', 'name').lean();
+  res.json({ items: items.map((a) => ({ _id: a._id, title: a.title, text: a.text, createdAt: a.createdAt, teacher: a.teacher?.name })) });
+}));
+
+r.post('/:id/announcements', requireTeacher, wrap(async (req, res) => {
+  if (!isId(req.params.id)) fail(404, 'Класс не найден');
+  const k = await Klass.findById(req.params.id);
+  if (!k || !isClassTeacher(req.user, k)) fail(404, 'Класс не найден');
+  const title = clampStr(req.body.title, 140).trim();
+  const text = clampStr(req.body.text, 2000).trim();
+  if (!text) fail(400, 'Напишите текст объявления');
+  const a = await Announcement.create({ klass: k._id, teacher: req.user._id, title, text });
+  res.json({ announcement: { _id: a._id, title: a.title, text: a.text, createdAt: a.createdAt } });
+}));
+
+r.delete('/:id/announcements/:aid', requireTeacher, wrap(async (req, res) => {
+  if (!isId(req.params.id) || !isId(req.params.aid)) fail(404, 'Не найдено');
+  const k = await Klass.findById(req.params.id);
+  if (!k || !isClassTeacher(req.user, k)) fail(404, 'Класс не найден');
+  const a = await Announcement.findOneAndDelete({ _id: req.params.aid, klass: k._id });
+  if (!a) fail(404, 'Объявление не найдено');
+  res.json({ ok: true });
 }));
 
 r.get('/assignments/:id', wrap(async (req, res) => {

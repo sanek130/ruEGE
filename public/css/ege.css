@@ -1564,7 +1564,7 @@
 .ege-top-actions { display: flex; align-items: center; gap: 8px; margin-left: 10px; }
 .ege-top-actions .streak-pill, .ege-top-actions .user-chip { margin: 0; }
 .ege-question-strip > span:first-child { margin-right: 0; }
-.ege-question-strip .ege-question-steps { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; padding: 3px 0; }
+.ege-question-strip .ege-question-steps { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; padding: 3px 0; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; align-content: center; }
 .ege-question-strip .nbtn { width: 30px; height: 30px; border-width: 1px; border-radius: 5px; font-size: 11px; }
 .ege-question-strip .nbtn.current { background: var(--blue); color: var(--accent-ink); border-color: var(--blue); box-shadow: none; }
 .ege-question-strip .nbtn.answered { background: var(--panel-sunk); color: var(--ink-soft); border-color: var(--line-strong); }

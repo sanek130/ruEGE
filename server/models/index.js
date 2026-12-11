@@ -152,6 +152,14 @@ const AssignmentSchema = new Schema({
   },
 }, opts);
 
+const AnnouncementSchema = new Schema({
+  klass: ref('Class'),
+  teacher: ref('User'),
+  title: { type: String, maxlength: 140 },
+  text: { type: String, required: true, maxlength: 2000 },
+}, opts);
+AnnouncementSchema.index({ klass: 1, createdAt: -1 });
+
 const MistakeSchema = new Schema({
   user: ref('User'),
   task: ref('Task'),
@@ -239,6 +247,7 @@ export const SavedTask = model('SavedTask', SavedTaskSchema);
 export const Attempt = model('Attempt', AttemptSchema);
 export const Klass = model('Class', ClassSchema);
 export const Assignment = model('Assignment', AssignmentSchema);
+export const Announcement = model('Announcement', AnnouncementSchema);
 export const Mistake = model('Mistake', MistakeSchema);
 export const Theory = model('Theory', TheorySchema);
 export const Report = model('Report', ReportSchema);
