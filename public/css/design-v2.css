@@ -910,3 +910,8 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
   .term-bot .term-foot-zone .task-foot .btn,
   .term-bot .term-foot-zone .task-foot .link-btn { flex: 1 1 auto; justify-content: center; padding: 0 12px; }
 }
+
+/* 6.15 · Карточки банка: текст условия не раздувает карточку —
+   общий текст скроллится внутри, как на экране решения. */
+.card-stage .passage-text { max-height: 46vh; }
+.card-stage .task-instr { margin-bottom: 12px; }
