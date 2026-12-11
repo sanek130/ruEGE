@@ -775,7 +775,8 @@ export async function page({ params, query }) {
         type: 'button', onclick: (e) => btnLoading(e.currentTarget, async () => {
           const r = await api(`/attempts/${A._id}/items/${A.items.indexOf(it)}/essay`, { method: 'PUT', body: { scores } });
           it.essay = r.item.essay; it.score = r.item.score; it.checked = true; A.primary = r.primary; A.secondary = r.secondary;
-          toast('Оценка сохранена', 'ok'); renderNums(); renderCard(); renderSide();
+          if (r.status) { A.status = r.status; A.finishedAt = r.finishedAt; }
+          toast('Оценка сохранена', 'ok'); renderNums(); renderCard(); renderSide(); subEl.textContent = kindLabel();
         }),
       }, 'Сохранить оценку') : null),
     );

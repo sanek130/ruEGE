@@ -157,7 +157,8 @@ async function applyTask(t, b, user) {
   if (b.matching && Array.isArray(b.matching.left) && b.matching.left.length) {
     t.matching = {
       leftTitle: clampStr(b.matching.leftTitle, 200), rightTitle: clampStr(b.matching.rightTitle, 200),
-      left: b.matching.left.map((x) => clampStr(x, 1000)).slice(0, 10), right: b.matching.right.map((x) => clampStr(x, 1000)).slice(0, 12),
+      left: b.matching.left.map((x) => clampStr(x, 1000)).slice(0, 10),
+      right: (Array.isArray(b.matching.right) ? b.matching.right : []).map((x) => clampStr(x, 1000)).slice(0, 12),
     };
   } else t.matching = undefined;
   // Текст: выбрать существующий (БД или каталог) или создать новый
