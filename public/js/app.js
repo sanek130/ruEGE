@@ -169,7 +169,7 @@ function renderChrome() {
   const light = document.documentElement.dataset.theme === 'light';
   clear(topbar).append(
     h('button.ege-mobile-menu', { type: 'button', 'aria-label': menuOpen ? 'Закрыть меню' : 'Открыть меню', 'aria-expanded': String(menuOpen), onclick: toggleMenu }, icon(menuOpen ? 'x' : 'menu', 19)),
-    h('a.workspace-brand', { href: '/' }, h('span', { 'aria-hidden': 'true' }, 'Р'), h('strong', 'ruEGE')),
+    h('a.workspace-brand', { href: '/', 'aria-label': 'ruEGE — на главную' }, h('span.brand-mark', { 'aria-hidden': 'true' }, h('i', 'ru'), h('i', 'EGE'))),
     h('a.workspace-subject', { href: '/subjects' }, 'Предметы', icon('chevronD', 14)),
     h('div.ege-top-spacer'),
     h('button.workspace-search', { type: 'button', onclick: searchTopics, 'aria-label': 'Найти тему' }, icon('search', 16), h('span', 'Найти тему'), h('kbd', 'Ctrl K')),
