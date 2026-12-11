@@ -147,8 +147,6 @@ export async function page({ params, query }) {
   const ringNum = h('span.ring-num', '0');
   const ring = h('div.solve-ring',
     h('svg', { viewBox: '0 0 46 46', width: 46, height: 46, 'aria-hidden': 'true' },
-      h('defs', h('linearGradient', { id: 'ring-grad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-        h('stop', { offset: '0%', 'stop-color': '#a78bfa' }), h('stop', { offset: '100%', 'stop-color': '#22d3ee' }))),
       h('circle.ring-bg', { cx: 23, cy: 23, r: 19 }), ringFg), ringNum);
   const streakEl = h('span.solve-streak', icon('fire', 14), '0');
   const indAnswered = h('span.term-ind', h('b', '0/0'));
@@ -196,7 +194,6 @@ export async function page({ params, query }) {
   const prevBest = store.user?.streak?.best || 0;
   let lastBest = prevBest;
   const layoutStore = loadLayout();
-  const ACC_FOR_RULE = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
 
   const numsNav = h('div.ege-question-steps', { role: 'tablist', 'aria-label': 'Задания' });
   const strip = h('div.ege-question-strip', numsNav);

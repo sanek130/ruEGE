@@ -71,9 +71,9 @@ export async function article({ params }) {
       t.forkedFrom ? h('span.term-ind', 'копия теории') : null,
     ],
     actions: [
-      t.canEdit ? h('a.btn.btn-ghost.btn-sm', { href: `/theory/${t.slug}/edit` }, icon('edit', 14), 'Редактировать') : null,
-      isTeacher() ? h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: fork }, icon('copy', 14), 'Своя версия') : null,
-      h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => reportDialog({ theory: t.slug }) }, icon('flag', 14), 'Ошибка'),
+      t.canEdit ? h('a.btn.btn-ghost.btn-sm', { href: `/theory/${t.slug}/edit`, title: 'Редактировать' }, icon('edit', 14), 'Редактировать') : null,
+      isTeacher() ? h('button.btn.btn-ghost.btn-sm', { type: 'button', title: 'Своя версия', onclick: fork }, icon('copy', 14), 'Своя версия') : null,
+      h('button.btn.btn-ghost.btn-sm', { type: 'button', title: 'Ошибка в теории', onclick: () => reportDialog({ theory: t.slug }) }, icon('flag', 14), 'Ошибка'),
     ],
     body: [
       h('article.article',

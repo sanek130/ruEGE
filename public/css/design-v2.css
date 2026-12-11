@@ -49,8 +49,7 @@ body {
   background: radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
 .hero-kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-3); }
 .hero-title { font-family: var(--font-disp); font-weight: 700; font-size: clamp(44px, 8vw, 96px); line-height: 1.02;
-  letter-spacing: -.04em; margin: 18px auto 22px; max-width: 16ch; text-wrap: balance;
-  background: linear-gradient(180deg, var(--text) 40%, var(--text-3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  letter-spacing: -.04em; margin: 18px auto 22px; max-width: 16ch; text-wrap: balance; color: var(--text); }
 .hero-subtitle { font-size: clamp(16px, 1.6vw, 19px); color: var(--text-2); max-width: 52ch; margin: 0 auto 36px; line-height: 1.6; }
 .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .hero-meta { margin-top: 22px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--text-4); }
@@ -186,21 +185,7 @@ html.user-reduced-motion .hero-title { animation: none !important; }
    ЧАСТЬ 4 · SOLVE: фокус, пункты, цвет, стекло, туманность
    ============================================================ */
 
-/* 4.0 · Туманность за страницей решения */
-.solve-page { position: relative; }
-.solve-page::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; filter: blur(12px);
-  background:
-    radial-gradient(52% 38% at 78% 6%,  rgba(124, 58, 237, .16), transparent 70%),
-    radial-gradient(46% 34% at 10% 32%, rgba(34, 211, 238, .10), transparent 70%),
-    radial-gradient(60% 46% at 50% 98%, rgba(244, 114, 182, .08), transparent 72%);
-}
-:root[data-theme="light"] .solve-page::before {
-  background:
-    radial-gradient(52% 38% at 78% 6%,  rgba(109, 40, 217, .10), transparent 70%),
-    radial-gradient(46% 34% at 10% 32%, rgba(8, 145, 178, .08), transparent 70%),
-    radial-gradient(60% 46% at 50% 98%, rgba(190, 24, 93, .06), transparent 72%);
-}
+/* 4.0 · Фон страницы решения — спокойный, без цветных пятен */
 
 /* 4.1 · Панель-стекло. overflow: clip (не hidden!) — иначе sticky не работает */
 .ege-exercise-panel {
@@ -393,21 +378,8 @@ html.user-reduced-motion .gap, html.user-reduced-motion .slot { animation: none 
 .btn-ghost { border-color: var(--border-2); }
 .btn:hover { border-color: var(--border-2); box-shadow: var(--glow-soft); }
 
-/* Туманность и на /bank */
+/* Карточный вид /bank — без цветной «туманности» */
 .study-bank { position: relative; }
-.study-bank::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; filter: blur(12px);
-  background:
-    radial-gradient(52% 38% at 78% 6%,  rgba(124, 58, 237, .14), transparent 70%),
-    radial-gradient(46% 34% at 10% 32%, rgba(34, 211, 238, .09), transparent 70%),
-    radial-gradient(60% 46% at 50% 98%, rgba(244, 114, 182, .07), transparent 72%);
-}
-:root[data-theme="light"] .study-bank::before {
-  background:
-    radial-gradient(52% 38% at 78% 6%,  rgba(109, 40, 217, .09), transparent 70%),
-    radial-gradient(46% 34% at 10% 32%, rgba(8, 145, 178, .07), transparent 70%),
-    radial-gradient(60% 46% at 50% 98%, rgba(190, 24, 93, .05), transparent 72%);
-}
 
 /* ============================================================
    3 · FULLSCREEN SOLVE STAGE
@@ -482,7 +454,7 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 .solve-ring svg { display: block; transform: rotate(-90deg); }
 .solve-ring circle { fill: none; stroke-width: 4; }
 .solve-ring .ring-bg { stroke: var(--border-2); }
-.solve-ring .ring-fg { stroke: url(#ring-grad); stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
+.solve-ring .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
 .solve-ring .ring-num { position: absolute; inset: 0; display: grid; place-items: center;
   font: 600 12px/1 var(--font-mono); color: var(--text); }
 
@@ -533,9 +505,9 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 /* ============================================================
    5 · BANK: скрытие решённых, бейджи, rule-graph
    ============================================================ */
-.study-chip.is-right { background: color-mix(in srgb, var(--acc-cyan) 14%, transparent); color: var(--acc-cyan); border-color: color-mix(in srgb, var(--acc-cyan) 40%, transparent); }
-.study-chip.is-wrong { background: color-mix(in srgb, var(--acc-pink) 14%, transparent); color: var(--acc-pink); border-color: color-mix(in srgb, var(--acc-pink) 40%, transparent); }
-.study-chip.is-tried { background: color-mix(in srgb, var(--acc-amber) 14%, transparent); color: var(--acc-amber); border-color: color-mix(in srgb, var(--acc-amber) 40%, transparent); }
+.study-chip.is-right { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.study-chip.is-wrong { background: var(--bad-soft); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.study-chip.is-tried { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .study-hide-solved { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); cursor: pointer; }
 .study-hide-solved input { accent-color: var(--accent); }
 .study-item.is-hiding { animation: card-collapse .25s ease forwards; overflow: hidden; }
@@ -615,13 +587,13 @@ html.solve-stage-on .ege-body { grid-template-columns: minmax(0, 1fr); }
 .term-grip:active { cursor: grabbing; }
 .term-ticker { display: flex; align-items: center; gap: 8px; min-width: 0; flex: none; }
 .term-ticker .tk-num { font: 600 13px/1 var(--font-mono); letter-spacing: .04em; padding: 5px 12px; border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--acc-violet) 55%, transparent); color: var(--text); white-space: nowrap; }
+  border: 1px solid var(--border-2); color: var(--text); white-space: nowrap; }
 .term-ticker .tk-sub { font: 500 11px/1 var(--font-mono); color: var(--text-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .term-indicators { display: flex; align-items: center; gap: 14px; margin-left: 8px; min-width: 0; overflow: hidden; }
 .term-ind { font: 500 12px/1 var(--font-mono); letter-spacing: .02em; color: var(--text-3); white-space: nowrap; }
 .term-ind b { font-weight: 600; }
 .term-ind b.ok, .term-ind.ok b { color: var(--ok); } .term-ind b.part { color: var(--warn); } .term-ind b.bad, .term-ind.bad b { color: var(--bad); } .term-ind.warn b { color: var(--warn); }
-.term-ind .fire { color: var(--acc-amber); }
+.term-ind .fire { color: var(--warn); }
 .term-top .ege-task-meta, .term-top .solve-save { display: none; }
 .term-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
 .term-actions .btn, .term-actions .ege-help-button { min-width: 30px; height: 30px; padding: 0 8px; }
@@ -814,19 +786,17 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
   pointer-events: none;
   background: linear-gradient(180deg, color-mix(in srgb, #fff 42%, transparent), color-mix(in srgb, #fff 15%, transparent) 26%, color-mix(in srgb, #fff 8%, transparent));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.cx-ring b { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; margin: -220px;
-  background: conic-gradient(transparent 0 6%, rgba(255,170,110,.34) 8%, rgba(255,255,255,.85) 10.5%, rgba(150,185,255,.5) 13%, transparent 16% 56%, rgba(255,170,110,.2) 58%, rgba(255,255,255,.7) 60%, rgba(150,185,255,.3) 62%, transparent 65%);
-  transform: scale(5.4); animation: cx-ring-turn 24s linear infinite; opacity: .45; }
-@keyframes cx-ring-turn { to { transform: rotate(360deg) scale(5.4); } }
-@media (prefers-reduced-motion: reduce) { .cx-ring b { animation: none; } }
+.cx-ring b { display: none; }
 .cx-eb { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px;
   border: 1px solid var(--border-2); background: color-mix(in srgb, var(--surface) 72%, transparent);
   font: 600 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
 .cx-tabs { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 3px; border-radius: 999px;
-  border: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 62%, transparent); }
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 62%, transparent);
+  overflow-x: auto; scrollbar-width: none; }
+.cx-tabs::-webkit-scrollbar { display: none; }
 .cx-tabs button { height: 30px; padding: 0 14px; border-radius: 999px; font-size: 13px; color: var(--text-2); white-space: nowrap; transition: .15s; }
 .cx-tabs button:hover { color: var(--text); }
-.cx-tabs button.on { background: linear-gradient(120deg, var(--acc-violet), var(--acc-cyan)); color: #0b0d14; font-weight: 600; }
+.cx-tabs button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .metal-text { background-image: linear-gradient(100deg, #8b909b 0%, #fafbfc 16%, #b4b8c1 30%, #565a63 44%, #dfe1e6 58%, #fff 68%, #8f949f 86%, #d4d6dc 100%);
   background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: cx-chrome 9s ease-in-out infinite alternate; }
@@ -839,7 +809,7 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
   background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--text-4);
   cursor: ns-resize; opacity: 0; transition: opacity .18s, color .18s; touch-action: none; }
 .bento-card:hover .bento-grip, .bento-grip:focus-visible { opacity: 1; }
-.bento-grip:hover { color: var(--text); border-color: var(--acc-cyan); }
+.bento-grip:hover { color: var(--text); border-color: var(--accent); }
 .bento-grip svg { width: 13px; height: 13px; }
 .bento-card.is-scaled .bento-grip { opacity: .8; }
 .cx-card { position: relative; }
@@ -874,7 +844,7 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .endless-title { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text); }
 .endless-go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--font-mono);
   letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
-.endless-go svg { color: var(--acc-cyan); }
+.endless-go svg { color: var(--accent); }
 .endless-card:hover .endless-go { color: var(--accent); }
 @media (max-width: 640px) {
   .home-v2 { padding: 12px 14px 48px; }
@@ -908,3 +878,35 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 }
 .study-list.is-cards { gap: 22px; }
 .study-list.is-cards .card-stage { margin: 0; }
+
+/* ============================================================
+   6.14 · Мобильная гигиена «терминала»: топбар и нижняя зона
+   не должны распирать вьюпорт — переносим и ужимаем.
+   ============================================================ */
+@media (max-width: 860px) {
+  .term-top {
+    flex-wrap: wrap; row-gap: 6px;
+    padding: 8px 12px; min-height: 0;
+  }
+  .term-top .term-grip { display: none; }
+  .term-ticker { min-width: 0; flex: 0 1 auto; }
+  .term-ticker .tk-sub { display: none; }
+  .term-indicators { margin-left: 0; gap: 10px; flex: 0 1 auto; }
+  .term-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+  .term-actions .btn, .term-actions .ege-help-button { min-width: 34px; height: 34px; padding: 0 9px; }
+  .term-bot { flex-wrap: wrap; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .term-bot .ege-question-strip { flex: 1 1 60%; min-width: 0; }
+  .term-clock { flex: none; }
+  .term-foot-zone { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+}
+@media (max-width: 420px) {
+  .term-indicators .term-ind:nth-child(n+3) { display: none; }
+  .term-actions .btn span, .term-actions .btn { font-size: 0; gap: 0; }
+  .term-actions .btn svg { width: 16px; height: 16px; }
+}
+@media (max-width: 860px) {
+  /* футер задания внутри нижней зоны — на всю ширину, кнопки переносятся */
+  .term-bot .term-foot-zone .task-foot { flex: 1 1 100%; width: 100%; min-width: 0; margin: 0; }
+  .term-bot .term-foot-zone .task-foot .btn,
+  .term-bot .term-foot-zone .task-foot .link-btn { flex: 1 1 auto; justify-content: center; padding: 0 12px; }
+}
