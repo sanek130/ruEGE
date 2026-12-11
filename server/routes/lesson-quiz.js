@@ -128,7 +128,7 @@ export function quizRouter(mode) {
         await DrillStat.findOneAndUpdate({ user: req.user._id, cat: String(n) }, [
           { $set: { answered: { $add: [{ $ifNull: ['$answered', 0] }, 1] }, correct: { $add: [{ $ifNull: ['$correct', 0] }, Number(ok)] }, streak: ok ? { $add: [{ $ifNull: ['$streak', 0] }, 1] } : 0 } },
           { $set: { bestStreak: { $max: [{ $ifNull: ['$bestStreak', 0] }, '$streak'] } } },
-        ], { upsert: true });
+        ], { upsert: true, updatePipeline: true });
       } else if (req.user) {
         await PracticeStat.findOneAndUpdate({ user: req.user._id, n }, { $inc: { answered: 1, correct: Number(ok) } }, { upsert: true });
       }
