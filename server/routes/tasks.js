@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { Task, Passage, isId } from '../models/index.js';
 import { requireTeacher, ownerOrAdmin, isAdmin } from '../lib/auth.js';
 import { publicTask } from '../lib/present.js';
+import { explainTask } from '../lib/task-explain.js';
 import { wrap, fail, clampStr } from '../lib/util.js';
 import { previewBody } from '../../shared/dsl.js';
 import { taskMeta } from '../../shared/subjects/index.js';
@@ -123,7 +124,7 @@ r.get('/:id/bank-answer', wrap(async (req, res) => {
   if (!isId(req.params.id)) fail(404, 'Задание не найдено');
   const task = await findTaskAny(req.params.id);
   if (!task || !task.official || task.visibility !== 'public' || task.archived || !studyHasAnswer(task)) fail(404, 'Ответ недоступен');
-  res.json({ answer: task.answer, explanation: task.explanation });
+  res.json({ answer: task.answer, explanation: explainTask(task), task: publicTask(task, { reveal: true }) });
 }));
 
 r.get('/:id', wrap(async (req, res) => {
