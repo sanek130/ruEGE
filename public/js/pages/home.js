@@ -37,7 +37,7 @@ export async function page() {
     } catch (e) { btn.disabled = false; throw e; }
   };
 
-  // Бесконечное решение по типу задания: карточки в ряд, тянем мышью/пальцем
+  // Бесконечное решение по типу задания: сетка карточек, всё видно без прокрутки
   const endlessRow = h('div.endless-row', { role: 'list' });
   const taskTypes = s?.tasks || [];
   if (taskTypes.length) {
@@ -48,28 +48,6 @@ export async function page() {
         h('span.endless-title', t.title || 'Задание ' + t.n),
         h('span.endless-go', icon('play', 14), 'Решать')));
     });
-    let drag = null, justDragged = false;
-    const stopDrag = () => {
-      justDragged = Boolean(drag?.moved);
-      drag = null;
-      window.removeEventListener('pointermove', onDragMove);
-    };
-    endlessRow.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      drag = { x: e.clientX, left: endlessRow.scrollLeft, moved: false };
-      window.addEventListener('pointermove', onDragMove);
-      window.addEventListener('pointerup', stopDrag, { once: true });
-      window.addEventListener('pointercancel', stopDrag, { once: true });
-    });
-    const onDragMove = (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 6) drag.moved = true;
-      if (drag.moved) endlessRow.scrollLeft = drag.left - dx;
-    };
-    endlessRow.addEventListener('click', (e) => {
-      if (justDragged) { e.preventDefault(); e.stopPropagation(); justDragged = false; }
-    }, true);
   }
 
   const root = h('div.home-v2',
@@ -110,7 +88,7 @@ export async function page() {
         h('a.btn.btn-ghost.btn-lg', { href: '/mistakes' }, icon('repeat', 16), 'Ошибки'))),
 
     taskTypes.length ? h('section.home-block',
-      h('h2.home-h', icon('layers', 18), 'Бесконечное решение', h('span.home-hint', 'по типу задания · тяните ряд вбок')),
+      h('h2.home-h', icon('layers', 18), 'Бесконечное решение', h('span.home-hint', 'по типу задания · партии по 30 без остановки')),
       endlessRow) : null);
 
   return root;

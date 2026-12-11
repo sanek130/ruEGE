@@ -842,16 +842,13 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .home-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .home-block > .list { border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--surface) 70%, transparent); overflow: hidden; }
 .home-block > .list .list-item { padding: 12px 16px; }
-/* бесконечное решение: карточки в перетаскиваемом ряду */
-.endless-row { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 12px;
-  scroll-snap-type: x proximity; scrollbar-width: thin; cursor: grab; }
-.endless-row:active { cursor: grabbing; }
-.endless-card { position: relative; flex: 0 0 168px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+/* бесконечное решение: сетка карточек, всё видно без прокрутки */
+.endless-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; padding: 4px 2px 12px; }
+.endless-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
   min-height: 108px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
   background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(14px);
   color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .18s, transform .18s; }
 .endless-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); transform: translateY(-2px); }
-.endless-card:active { cursor: grabbing; }
 .endless-num { font: 600 12px/1 var(--font-mono); letter-spacing: .1em; color: var(--accent); }
 .endless-title { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text); }
 .endless-go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--font-mono);
@@ -860,7 +857,8 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .endless-card:hover .endless-go { color: var(--accent); }
 @media (max-width: 640px) {
   .home-v2 { padding: 12px 14px 48px; }
-  .endless-card { flex-basis: 148px; }
+  .endless-row { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .endless-card { min-height: 96px; padding: 12px; }
 }
 
 /* ============================================================
