@@ -47,7 +47,7 @@ export function mountSolution(container, session, onChecked) {
       btnLoading(event.currentTarget, async () => {
         if (busy) return;
         if (essay) { await save(); return; }
-        const answer = view.getAnswer().trim();
+        const answer = task.answerType === 'word' ? (item.answer || '').trim() : view.getAnswer().trim();
         if (!answer) { notice.textContent = 'Введите ответ.'; return; }
         busy = true;
         const payload = { answer, state: structuredClone(view.getState()) };

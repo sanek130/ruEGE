@@ -1,6 +1,7 @@
 import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isTeacher, isAdmin, clear, toast, modal, subject } from './core.js';
 import { avatar } from './avatar.js';
 import { maybeStartGuide } from './guide/tour.js';
+import { loadLearningPrefs } from './learning-prefs-sync.js';
 
 const NAV = [
   { href: '/', icon: 'home', label: 'Обзор', exact: true },
@@ -300,6 +301,7 @@ async function boot() {
     }
   });
   renderChrome();
+  await loadLearningPrefs();
   render();
   // Интерактивный гайд — только при первом визите (флаг в localStorage)
   setTimeout(maybeStartGuide, 600);

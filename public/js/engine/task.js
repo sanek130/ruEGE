@@ -1042,7 +1042,9 @@ export function createTaskView(o) {
       h('div.answer-row', Object.assign(input, { id: 'ans-' + task._id }),
         autoButton),
       autoNote,
-      reveal && task.answer != null ? h('div', { class: 'answer-correct' + (verdict ? ' v-' + verdict : '') }, 'Правильный ответ: ', h('b', task.answer.split('|')[0])) : null,
+      reveal && task.answer != null ? h('div', { class: 'answer-correct' + (verdict ? ' v-' + verdict : ''), 'data-answer-correct': '' },
+        'Правильный ответ: ', h('b', task.answer.split('|')[0]),
+        verdict ? h('span.muted.small', verdict === 'ok' ? ' · Ваш ответ верный' : verdict === 'part' ? ' · Часть ответа верна' : ' · Ответ неверный') : null) : null,
     );
   }
 

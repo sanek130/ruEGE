@@ -216,6 +216,13 @@ const ProjectSchema = new Schema({
 
 const SettingSchema = new Schema({ key: { type: String, unique: true }, value: Schema.Types.Mixed }, opts);
 
+const LearningPrefsSchema = new Schema({
+  user: { type: Schema.Types.ObjectId, required: true, unique: true },
+  onboarding: { grade: String, target: Number, date: String, weekly: Number, weak: Number },
+  guide: { done: Boolean, completed: Boolean, step: Number, at: Date },
+  plan: { time: Number, goal: Number, term: Number },
+}, { ...opts });
+
 export const User = model('User', UserSchema);
 export const Task = model('Task', TaskSchema);
 export const TaskStat = model('TaskStat', TaskStatSchema);
@@ -238,6 +245,7 @@ export const Ticket = model('Ticket', TicketSchema);
 export const News = model('News', NewsSchema);
 export const Project = model('Project', ProjectSchema);
 export const Setting = model('Setting', SettingSchema);
+export const LearningPrefs = model('LearningPrefs', LearningPrefsSchema);
 
 const QuizReviewSchema = new Schema({
   owner: { type: String, required: true },

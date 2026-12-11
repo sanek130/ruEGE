@@ -1,5 +1,6 @@
 import { h, icon, confirmDialog, store } from '../core.js';
-import { GUIDE_STEPS, guideStepKey, saveGuideState } from './steps.js';
+import { GUIDE_STEPS, guideStepKey, guideState, saveGuideState } from './steps.js';
+import { saveLearningPrefs } from '../learning-prefs-sync.js';
 
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -29,12 +30,16 @@ export function startGuide({ uid = store.user?._id || 'guest', startAt = 0, onDo
     dots,
     h('div.guide-foot', backBtn, skipStepBtn, skipAllBtn, nextBtn));
 
-  const saveStep = () => { try { localStorage.setItem(stepKey, String(idx)); } catch { /* */ } };
+  const saveStep = () => {
+    try { localStorage.setItem(stepKey, String(idx)); } catch { /* */ }
+    if (store.user) saveLearningPrefs({ guide: { ...guideState(uid), step: idx } });
+  };
   const finish = (completed) => {
     if (finished) return;
     finished = true;
     document.querySelector('.guide-spot')?.classList.remove('guide-spot');
     saveGuideState(uid, { done: true, completed, at: Date.now() });
+    if (store.user) saveLearningPrefs({ guide: { done: true, completed, step: idx, at: new Date().toISOString() } });
     root.remove();
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('routechange', onNav);

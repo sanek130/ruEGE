@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { lessons } from '../seed/lessons.js';
 import { DrillStat, PracticeStat, QuizReview } from '../models/index.js';
 import { taskMeta } from '../../shared/subjects/index.js';
-import { DRILL_CATEGORY_BY_ID, stressPool } from '../lib/drillbank.js';
+import { DRILL_CATEGORY_BY_ID, stressPool, stressDrillPool, ruleDrillPool, practicePool } from '../lib/drillbank.js';
 import { wrap } from '../lib/util.js';
 
 const issued = new Map();
@@ -56,14 +56,31 @@ export function quizRouter(mode) {
   function questionPool(n) {
     if (!Object.hasOwn(lessons, n)) return [];
     const [notes, statements, ...practice] = lessons[n];
+    const lessonDrill = lessonPrompts(n, statements, practice).map(({ context, content: [q, correct, ...wrong] }, i) => ({
+      context, q, correct, options: [correct, ...wrong], explain: i ? correct : notes,
+    }));
+    const lessonPractice = (n === 4 ? [...practice, ...stress()] : practice).map(([context, q, correct, first, second, explain]) => ({
+      context, q, correct, options: [correct, first, second].filter(Boolean), explain,
+    }));
     const questions = rules
-      ? lessonPrompts(n, statements, practice).map(({ context, content: [q, correct, ...wrong] }, i) => ({
-          context, q, correct, options: [correct, ...wrong], explain: i ? correct : notes,
-        }))
-      : (n === 4 ? [...practice, ...stress()] : practice).map(([context, q, correct, first, second, explain]) => ({
-          context, q, correct, options: [correct, first, second].filter(Boolean), explain,
-        }));
-    return [...new Map(questions.map((q) => [identity(q), q])).entries()].map(([key, q], variant) => ({ ...q, key, variant }));
+      ? [...(n === 4 ? stressDrillPool() : []), ...ruleDrillPool(n), ...lessonDrill]
+      : [...practicePool(n), ...lessonPractice];
+    // Дедупликация: по содержимому вопроса и — для бесконтекстных — по формулировке,
+    // чтобы два правила не давали одинаковый вопрос с разными ответами.
+    const seen = new Set();
+    const seenQ = new Set();
+    const unique = questions.filter((q) => {
+      if (!q.options.includes(q.correct)) return false;
+      const k = identity(q);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      if (!q.context) {
+        if (seenQ.has(q.q)) return false;
+        seenQ.add(q.q);
+      }
+      return true;
+    });
+    return unique.map((q, variant) => ({ ...q, key: identity(q), variant }));
   }
 
   router.get('/:item/next', wrap(async (req, res) => {
@@ -78,10 +95,13 @@ export function quizRouter(mode) {
     res.set('Cache-Control', 'no-store');
     if (!source.length) return res.json({ reviewCount: 0 });
     const candidates = source.length > 1 ? source.filter((q) => q.variant !== Number(req.query.previous)) : source;
-    const { key, correct, explain, options, ...pub } = candidates[randomInt(candidates.length)];
+    const picked = candidates[randomInt(candidates.length)];
+    const { key, correct, explain, options, notes, details, ...pub } = picked;
     const id = randomUUID();
-    const mixed = sh(options);
-    issued.set(id, { n, mode, owner, key, answer: mixed.indexOf(correct), answerText: correct, explain, count: mixed.length });
+    const order = sh(options.map((_, i) => i));
+    const mixed = order.map((i) => options[i]);
+    const mixedNotes = notes ? order.map((i) => notes[i]) : null;
+    issued.set(id, { n, mode, owner, key, answer: mixed.indexOf(correct), answerText: correct, explain, count: mixed.length, notes: mixedNotes, details: details || null });
     if (issued.size > 5000) issued.delete(issued.keys().next().value);
     res.json({
       [rules ? 'question' : 'exercise']: { id, kind: 'choice', ...pub, options: mixed },
@@ -116,7 +136,7 @@ export function quizRouter(mode) {
       issued.set(id, item);
       throw error;
     }
-    res.json({ ok, answer: item.answer, answerText: item.answerText, explain: item.explain, reviewCount });
+    res.json({ ok, answer: item.answer, answerText: item.answerText, explain: item.explain, reviewCount, optionNotes: item.notes, details: item.details });
   }));
   return router;
 }

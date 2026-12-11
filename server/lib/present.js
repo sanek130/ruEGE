@@ -1,5 +1,6 @@
 import { stripBody } from '../../shared/dsl.js';
 import { taskMeta } from '../../shared/subjects/index.js';
+import { explainTask } from './task-explain.js';
 
 export const userBrief = (u) => (u && u._id ? { _id: u._id, name: u.name || 'Без имени', role: u.role } : null);
 
@@ -37,7 +38,7 @@ export function publicTask(t, { reveal = false, full = false } = {}) {
   };
   if (reveal || full) {
     o.answer = t.answer;
-    o.explanation = t.explanation;
+    o.explanation = explainTask(t);
     o.hints = t.hints;
   }
   return o;

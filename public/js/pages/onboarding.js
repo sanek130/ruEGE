@@ -1,6 +1,8 @@
 import { h, navigate, pageHead, store, subject, taskMeta } from '../core.js';
-import { readLocal, writeLocal } from '../bookmarks.js';
+import { readLocal as readBookmarkLocal, writeLocal as writeBookmarkLocal } from '../bookmarks.js';
 import { event } from '../telemetry.js';
+import { saveLearningPrefs } from '../learning-prefs-sync.js';
+import { guideKey, guideStepKey, readLocal } from '../learning-prefs.js';
 
 export const onboardingKey = () => 'ruege:onboarding:' + (store.user?._id || 'guest');
 
@@ -49,12 +51,19 @@ export function page() {
     const identity = store.user?._id || 'guest';
     const preferences = { grade: grade.value, target: Number(target.value) || 80, date: date.value,
       weekly: Number(weekly.value) || 90, weak: Number(weak.value) || null };
-    writeLocal(onboardingKey(), preferences);
-    writeLocal('ruege:study-plan:' + identity, { time: preferences.weekly, goal: preferences.target, term: 4 });
+    writeBookmarkLocal(onboardingKey(), preferences);
+    writeBookmarkLocal('ruege:study-plan:' + identity, { time: preferences.weekly, goal: preferences.target, term: 4 });
     if (store.user && date.value) {
       const key = 'ruege:preparation:' + identity;
-      writeLocal(key, { ...readLocal(key, {}), exam: date.value });
+      writeBookmarkLocal(key, { ...readBookmarkLocal(key, {}), exam: date.value });
     }
+    const guide = readLocal(guideKey(identity), null);
+    const guideStep = Number(readLocal(guideStepKey(identity), 0)) || 0;
+    saveLearningPrefs({
+      onboarding: preferences,
+      plan: { time: preferences.weekly, goal: preferences.target, term: 4 },
+      guide: guide ? { ...guide, step: guideStep } : null,
+    });
     event('onboarding.finish');
     navigate('/study-plan');
   });
