@@ -125,7 +125,7 @@ export async function page({ params, query }) {
   if (stageOn) root.classList.add('clean', 'side-hidden');
   const edgeL = h('div.solve-edge.solve-edge-l');
   const edgeR = h('div.solve-edge.solve-edge-r');
-  const kbdHint = h('div.solve-kbd-hint', 'Alt — интерфейс · Alt+←/→ — навигация · Esc — назад');
+  const kbdHint = h('div.solve-kbd-hint', 'Ctrl+Enter — проверить · Alt+←/→ — задания · Alt+R — правило · Alt — интерфейс · Esc — к списку');
   let chromeOn = false, edgeHover = false, altHeld = false;
   const setChrome = (v) => { chromeOn = v; root.classList.toggle('chrome-on', v); };
   const onEdgeEnter = () => { edgeHover = true; setChrome(true); };
@@ -223,6 +223,25 @@ export async function page({ params, query }) {
     termActions.append(expand);
   }
   const side = h('aside.ege-aside');
+  // Быстрые кнопки важных действий в верхней панели + строка сочетаний клавиш
+  const toggleFlag = () => {
+    flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur);
+    try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ }
+    renderNums(); renderCard();
+  };
+  const topPrev = h('button.btn.btn-ghost.btn-sm.term-act', { type: 'button', title: 'Предыдущее задание · Alt+←', 'aria-label': 'Предыдущее задание', onclick: () => go(cur - 1) }, icon('chevronL', 15), h('span', 'Назад'));
+  const topCheckLabel = h('span', 'Проверить');
+  const topCheck = h('button.btn.btn-primary.btn-sm.term-act', { type: 'button', 'data-top-check': '', title: 'Проверить · Ctrl+Enter', onclick: () => { const b = root.querySelector('[data-check]'); if (b && !b.disabled) b.click(); } }, icon('check', 15), topCheckLabel);
+  const topNext = h('button.btn.btn-ghost.btn-sm.term-act', { type: 'button', title: 'Следующее задание · Alt+→', 'aria-label': 'Следующее задание', onclick: () => go(cur + 1) }, icon('chevronR', 15), h('span', 'Далее'));
+  const topFlag = h('button.btn.btn-ghost.btn-sm.term-act', { type: 'button', title: 'Отметить задание', 'aria-label': 'Отметить задание', onclick: toggleFlag }, icon('flag', 15));
+  const termKeys = h('div.term-keys',
+    h('span.kbd-item', h('kbd', 'Ctrl+Enter'), 'проверить'),
+    h('span.kbd-item', h('kbd', 'Alt+←'), h('kbd', 'Alt+→'), 'пред./след.'),
+    h('span.kbd-item', h('kbd', 'Alt+R'), 'правило'),
+    h('span.kbd-item', h('kbd', 'Alt'), 'панель'),
+    h('span.kbd-item', h('kbd', 'Esc'), 'к списку'),
+    h('span.kbd-item', h('kbd', 'F11'), 'полный экран'));
+  termActions.prepend(topPrev, topCheck, topNext, topFlag);
   const subEl = h('p', kindText);
   const bcLast = h('span');
   root.append(
@@ -234,7 +253,7 @@ export async function page({ params, query }) {
         h('h1', A.title || 'Решение'),
         subEl),
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
-    termTop, h('div.ege-columns', panel, side), termRailR, termBot,
+    termTop, termKeys, h('div.ege-columns', panel, side), termRailR, termBot,
     h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
     edgeL, edgeR, kbdHint,
   );
@@ -458,6 +477,15 @@ export async function page({ params, query }) {
       return;
     }
     if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (e.key === 'Escape') {
+      if (document.fullscreenElement || document.querySelector('.popover')) return;
+      e.preventDefault(); navigate(back); return;
+    }
+    if (e.altKey && e.code === 'KeyR') {
+      const rk = A.items[cur]?.task?.rules?.[0];
+      if (rk && ruleInfo(rk) && isOwner && active()) { e.preventDefault(); openRule(rk); }
+      return;
+    }
     if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
     if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   };
@@ -543,7 +571,7 @@ export async function page({ params, query }) {
     topMeta.append(
       h('span', DIFF[t.difficulty] || ''),
       h('span', `${meta.max ?? 1} ${meta.max === 1 ? 'балл' : (meta.max >= 2 && meta.max <= 4) ? 'балла' : 'баллов'}`),
-      isOwner && active() && isExam ? h('button', { type: 'button', class: 'ege-help-button', title: flagged.has(cur) ? 'Снять отметку' : 'Отметить, чтобы вернуться позже', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* browser storage unavailable */ } renderNums(); renderCard(false); } }, icon('flag', 14)) : null,
+      isOwner && active() && isExam ? h('button', { type: 'button', class: 'ege-help-button', title: flagged.has(cur) ? 'Снять отметку' : 'Отметить, чтобы вернуться позже', 'aria-label': 'Отметить задание', onclick: toggleFlag }, icon('flag', 14)) : null,
       t.rules?.length && ruleInfo(t.rules[0]) ? h('button', { type: 'button', class: 'ege-help-button', title: 'Правило к заданию', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 14)) : null,
     );
     const canBookmark = isOwner && t.visibility === 'public' && !t.archived;
@@ -608,7 +636,7 @@ export async function page({ params, query }) {
     }
     if (t.rules?.length && ruleInfo(t.rules[0])) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Правило · Alt+R', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 15)));
     if (hintsCountSafe(t) && active() && isOwner && A.settings?.allowHints !== false) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказка', 'aria-label': 'Открыть подсказку', onclick: () => openHint(0) }, icon('bulb', 15)));
-    if (isOwner && active() && isExam) rrail.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: flagged.has(cur) ? 'Снять флажок' : 'Флажок', 'aria-label': 'Отметить задание', onclick: () => { flagged.has(cur) ? flagged.delete(cur) : flagged.add(cur); try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ } renderNums(); renderCard(); } }, icon('flag', 15)));
+    if (isOwner && active() && isExam) rrail.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: flagged.has(cur) ? 'Снять флажок' : 'Флажок', 'aria-label': 'Отметить задание', onclick: toggleFlag }, icon('flag', 15)));
     if (canBookmark) rrail.append(booking());
     if (review && t.revealed) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Разбор', 'aria-label': 'К разбору', onclick: () => { const d = body.querySelector('details.collapse'); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } }, icon('book', 15)));
     rrail.append(h('div.rail-sep'), h('span.sp'));
@@ -696,6 +724,14 @@ export async function page({ params, query }) {
             : h('button.btn.btn-ghost', { type: 'button', disabled: true }, 'Далее', icon('chevronR', 16))),
     );
     footZone.replaceChildren(foot);
+    // синхронизируем быстрые кнопки в верхней панели
+    topPrev.disabled = cur === 0 || paused;
+    topNext.disabled = cur >= A.items.length - 1 || paused;
+    topCheck.disabled = !canCheck;
+    topCheckLabel.textContent = it.checked ? 'Проверено' : isEssay ? 'Оценить' : 'Проверить';
+    topFlag.style.display = isOwner && active() && isExam ? '' : 'none';
+    topFlag.classList.toggle('on', flagged.has(cur));
+    topFlag.title = flagged.has(cur) ? 'Снять отметку' : 'Отметить задание';
     const timeB = ohlc.querySelector('.ohlc-time b');
     if (timeB) {
       const s = Math.floor(itemSeconds);
