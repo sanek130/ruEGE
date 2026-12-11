@@ -341,7 +341,7 @@ html.user-reduced-motion .hero-title { animation: none !important; }
 /* 4.8 · Мобильные и reduced-motion */
 @media (max-width: 640px) {
   .ege-question-strip { top: 60px; }
-  .ege-question-strip .nbtn { width: 34px; height: 34px; font-size: 12px; }
+  .ege-question-strip .nbtn, .term-bot .nbtn { width: 36px; height: 36px; font-size: 13px; }
   .solve-page .task-instr, .solve-page .solve-task-card .task-view, .solve-page .task-view .answer-box { padding-left: 44px; }
   :is(.solve-page .task-instr, .solve-page .solve-task-card .task-view, .solve-page .task-view .answer-box)::before { width: 28px; height: 28px; font-size: 11px; }
   .solve-task-card::before { left: 14px; }
@@ -891,6 +891,13 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .card-stage .term-rail-r .rail-sep { width: 20px; }
 .card-stage .study-inline-solution, .card-stage .study-answer, .card-stage .study-rule-graph { margin-top: 14px; }
 .card-stage .task-view .task-tools { opacity: 1; }
+/* на десктопе карточка — обычный блок авто-высоты, а не полноэкранный терминал */
+@media (min-width: 861px) {
+  .card-stage { height: auto; min-height: 0; grid-template-rows: auto auto auto auto; }
+  .card-stage .ege-exercise-panel { height: auto; overflow: visible; }
+  .card-stage .ege-exercise-body { flex: none; overflow: visible; min-height: 0; }
+  .card-stage .ege-aside { height: auto; overflow: visible; }
+}
 @media (max-width: 860px) {
   .card-stage { height: auto; min-height: 0; }
   .card-stage .ege-exercise-panel { height: auto; }
