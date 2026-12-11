@@ -1,5 +1,5 @@
 import { event, homeVariation } from '../telemetry.js';
-import { h, icon, api, store, subject, subjectKey, navigate, btnLoading, pluralN, fmtDate } from '../core.js';
+import { h, icon, api, store, subject, subjectKey, navigate, btnLoading, pluralN, fmtDate, taskMeta, clear } from '../core.js';
 import { startStudy } from './bank.js';
 import { reminder } from './study-notifications.js';
 
@@ -37,16 +37,41 @@ export async function page() {
     } catch (e) { btn.disabled = false; throw e; }
   };
 
-  // Бесконечное решение по типу задания: сетка карточек, всё видно без прокрутки
-  const endlessRow = h('div.endless-row', { role: 'list' });
+  // Бесконечное решение: компактные чипы номеров, по клику — панель запуска
   const taskTypes = s?.tasks || [];
+  const countByN = {};
+  rows.forEach((r) => { if (r.n) countByN[r.n] = (countByN[r.n] || 0) + r.count; });
+  const chipsBox = h('div.endless-chips');
+  const detailPanel = h('div.endless-detail', h('div.endless-detail-in'));
+  const openDetail = (t) => {
+    chipsBox.querySelectorAll('.endless-chip').forEach((c) => c.classList.toggle('on', Number(c.dataset.n) === t.n));
+    const meta = taskMeta(t.n) || {};
+    const inner = detailPanel.firstChild;
+    clear(inner);
+    inner.append(h('div.endless-panel',
+      h('span.endless-panel-num', String(t.n).padStart(2, '0')),
+      h('div.endless-panel-info',
+        h('b', t.title || 'Задание ' + t.n),
+        h('div.muted.small', [meta.max ? meta.max + ' ' + (meta.max === 1 ? 'балл' : meta.max < 5 ? 'балла' : 'баллов') + ' на экзамене' : null, countByN[t.n] ? pluralN(countByN[t.n], 'задание', 'задания', 'заданий') + ' в банке' : null].filter(Boolean).join(' · '))),
+      h('div.row',
+        h('button.btn.btn-primary', { type: 'button', onclick: (e) => btnLoading(e.currentTarget, () => startStudy({ endless: t.n })) }, icon('repeat', 16), 'Решать без конца'),
+        h('a.btn.btn-ghost', { href: '/train/' + t.n }, 'Подобрать тренировку'))));
+    if (!detailPanel.classList.contains('open')) {
+      detailPanel.classList.add('open');
+    } else {
+      detailPanel.classList.remove('open');
+      requestAnimationFrame(() => detailPanel.classList.add('open'));
+    }
+  };
   if (taskTypes.length) {
-    taskTypes.forEach((t) => {
-      endlessRow.append(h('button.endless-card.cx-card', { type: 'button', role: 'listitem', onclick: (e) => btnLoading(e.currentTarget, () => startStudy({ endless: t.n })) },
-        h('i.cx-ring', h('b')),
-        h('span.endless-num', String(t.n).padStart(2, '0')),
-        h('span.endless-title', t.title || 'Задание ' + t.n),
-        h('span.endless-go', icon('play', 14), 'Решать')));
+    taskTypes.forEach((t, i) => {
+      const chip = h('button.endless-chip', {
+        type: 'button', 'data-n': t.n, title: taskMeta(t.n)?.title || 'Задание ' + t.n,
+        onclick: () => openDetail(t),
+      }, String(t.n).padStart(2, '0'));
+      chip.style.setProperty('--i', Math.min(i, 14));
+      chip.classList.add('anim-in');
+      chipsBox.append(chip);
     });
   }
 
@@ -88,8 +113,9 @@ export async function page() {
         h('a.btn.btn-ghost.btn-lg', { href: '/mistakes' }, icon('repeat', 16), 'Ошибки'))),
 
     taskTypes.length ? h('section.home-block',
-      h('h2.home-h', icon('layers', 18), 'Бесконечное решение', h('span.home-hint', 'по типу задания · партии по 30 без остановки')),
-      endlessRow) : null);
+      h('h2.home-h', icon('layers', 18), 'Бесконечное решение', h('span.home-hint', 'нажмите номер — откроется запуск')),
+      chipsBox, detailPanel) : null);
 
+  [...root.children].forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
   return root;
 }
