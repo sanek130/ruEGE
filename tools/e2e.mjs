@@ -106,17 +106,25 @@ check('короткая тренировка начинает с открыто�
 const [, gapSearch] = await req('/api/tasks/study?n=9&q=' + encodeURIComponent('выб..рать'));
 check('поиск понимает запись пропуска из условия', gapSearch?.total > 0 && gapSearch.items.every((t) => t.n === 9 && !t.body.includes('суффиксом -а-')));
 
-const [, short] = await req('/api/practice/13/next');
-const q = short.exercise;
-const rightOption = q.context.includes('а тихо') ? 'не громко' : 'негромко';
-const correctIndex = q.options.indexOf(rightOption);
-const [, shortWrong] = await post('/api/practice/13/answer', { id: q.id, given: (correctIndex + 1) % q.options.length });
+// Нарешка теперь собирается из каталога — контент вопроса заранее неизвестен.
+// Отвечаем «вслепую», пока не получим ошибку, затем чиним её через повторение.
+let q = (await req('/api/practice/13/next'))[1].exercise;
+let rightText = null;
+for (let tries = 0; tries < 6 && !rightText; tries++) {
+  const pick = q.options.length - 1;
+  const [, wr] = await post('/api/practice/13/answer', { id: q.id, given: pick });
+  if (wr && !wr.ok) { rightText = wr.answerText; break; }
+  q = (await req('/api/practice/13/next'))[1].exercise;
+}
+check('получили неверный ответ для проверки повторения', !!rightText);
 const [, repeat] = await req('/api/practice/13/next?review=1');
-check('короткое упражнение попадает в повторение', shortWrong.reviewCount === 1 && repeat.exercise?.context === q.context);
-const [, shortRight] = await post('/api/practice/13/answer', {
-  id: repeat.exercise.id, given: repeat.exercise.options.indexOf(rightOption),
-});
-check('верный ответ убирает упражнение из повторения', shortRight.ok && shortRight.reviewCount === 0);
+check('неверный ответ попадает в повторение', !!repeat.exercise && repeat.exercise.options.includes(rightText));
+if (repeat.exercise) {
+  const [, shortRight] = await post('/api/practice/13/answer', {
+    id: repeat.exercise.id, given: repeat.exercise.options.indexOf(rightText),
+  });
+  check('верный ответ убирает упражнение из повторения', shortRight.ok && shortRight.reviewCount === 0);
+}
 
 const [, faceted] = await req('/api/tasks/study?n=1,2&difficulty=1,2&material=text,key&limit=50');
 check('фильтры объединяют номера и одновременно учитывают сложность и материалы',

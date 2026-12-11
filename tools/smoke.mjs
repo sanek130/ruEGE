@@ -25,7 +25,8 @@ for (const c of cats) {
     if (st !== 200 || !q) { errors++; continue; }
     kinds[q.kind] = (kinds[q.kind] || 0) + 1;
     if (q.kind === 'choice') {
-      if (!Array.isArray(q.options) || q.options.length < 4) errors++;
+      // Вариантов может быть 2–4: у коротких слов ударений всего два-три прочтения.
+      if (!Array.isArray(q.options) || q.options.length < 2) errors++;
       if (new Set(q.options).size !== q.options.length) errors++;   // дубли в вариантах
       if (!q.q) errors++;
     } else if (q.kind === 'task') {

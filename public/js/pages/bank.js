@@ -1,6 +1,7 @@
 import { h, icon, api, navigate, taskMeta, subject, store, select, pageHead, btnLoading, empty, debounce, pluralN, promptDialog, copyText, md, onCleanup } from '../core.js';
 import { previewBody } from '/shared/dsl.js';
 import { showRule, createTaskView } from '../engine/task.js';
+import { buildExplanation } from '../engine/explain.js';
 import { cardStage } from '../engine/cardstage.js';
 
 const statuses = [
@@ -37,6 +38,21 @@ const url = (values) => {
   const part = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
   return '/bank' + (part.size ? '?' + part : '');
 };
+
+// Разбор задания с эталонными ответами в пропусках/слотах — как на странице решения.
+// Делаем в два прохода: сначала парсим, заполняем state верными ответами, потом строим вид.
+function revealSolution(task) {
+  const probe = createTaskView({ task, readonly: true, onChange() {} });
+  const { P } = probe.parsed();
+  const state = probe.getState();
+  for (const g of Object.values(P.gaps || {})) if (g.correct != null) state.gaps[g.id] = g.correct;
+  for (const sl of Object.values(P.slots || {})) if (sl.correct != null) state.slots[sl.id] = sl.correct;
+  probe.destroy();
+  const view = createTaskView({ task, state, readonly: true, reveal: true, onChange() {} });
+  const out = buildExplanation(task, view);
+  view.destroy();
+  return out;
+}
 
 function presets() {
   try {
@@ -363,7 +379,8 @@ export async function page({ query }) {
         if (!reveals.has(task._id)) reveals.set(task._id, await api('/tasks/' + task._id + '/bank-answer'));
         const result = reveals.get(task._id);
         response.replaceChildren(h('strong', 'Ответ — ' + String(result.answer).split('|').join(' / ')),
-          result.explanation ? h('div.prose', { html: md(result.explanation) }) : null);
+          result.explanation ? h('div.prose', { html: md(result.explanation) }) : null,
+          result.task ? revealSolution(result.task) : null);
         response.hidden = false;
         show.firstChild.textContent = 'Скрыть ответ';
         show.setAttribute('aria-expanded', 'true');
@@ -423,7 +440,8 @@ export async function page({ query }) {
         if (!reveals.has(task._id)) reveals.set(task._id, await api('/tasks/' + task._id + '/bank-answer'));
         const result = reveals.get(task._id);
         response.replaceChildren(h('strong', 'Ответ — ' + String(result.answer).split('|').join(' / ')),
-          result.explanation ? h('div.prose', { html: md(result.explanation) }) : null);
+          result.explanation ? h('div.prose', { html: md(result.explanation) }) : null,
+          result.task ? revealSolution(result.task) : null);
         response.hidden = false;
         show.firstChild.textContent = 'Скрыть ответ';
         show.setAttribute('aria-expanded', 'true');
