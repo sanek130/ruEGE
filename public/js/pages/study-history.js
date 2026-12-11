@@ -54,9 +54,10 @@ export async function page() {
       return true;
     });
     const dir = sort.value.startsWith('-') ? -1 : 1;
-    const key = { '-date': (a) => new Date(a.startedAt), 'date': (a) => -new Date(a.startedAt),
-      '-score': (a) => -(a.secondary ?? a.primary ?? 0), 'score': (a) => (a.secondary ?? a.primary ?? 0) }[sort.value] ||
-      ((a) => new Date(a.startedAt));
+    const timeSpent = (a) => a.items.reduce((sum, item) => sum + (item.secondsSpent || 0), 0);
+    const key = { '-date': (a) => new Date(a.startedAt).getTime(), 'date': (a) => new Date(a.startedAt).getTime(),
+      '-score': (a) => a.secondary ?? a.primary ?? 0, 'score': timeSpent }[sort.value] ||
+      ((a) => new Date(a.startedAt).getTime());
     filtered.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * dir);
     const finished = filtered.filter((attempt) => attempt.status === 'finished' && attempt.maxPrimary).slice(0, 10);
     list.replaceChildren(

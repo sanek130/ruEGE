@@ -365,7 +365,7 @@ r.post('/:id/items/:i/check', wrap(async (req, res) => {
     scoreItem(it, task);
     it.checked = true;
     it.checkedAt = new Date();
-    if ((task.answerType) !== 'essay' && !it.pending) await recordResult(a.user, task, it.correct, it.answer);
+    if (task.answerType !== 'essay' && !it.pending && it.answer) await recordResult(a.user, task, it.correct, it.answer);
   }
   recompute(a);
   if (a.items.every((x) => x.checked)) { a.status = 'finished'; a.finishedAt = new Date(); }
@@ -384,15 +384,20 @@ r.put('/:id/items/:i/essay', wrap(async (req, res) => {
   if (role === 'owner' && a.assignment) fail(403, 'Сочинение в работе учителя оценивает учитель');
   const scores = {};
   for (const [k, , max] of crit) scores[k] = Math.max(0, Math.min(max, Number(req.body.scores?.[k]) || 0));
-  it.essay = scores;
   const task = await findTaskAny(it.task);
   if (!task) fail(404, 'Задание удалено');
+  if ((task.answerType || taskMeta(task.subject, task.n)?.answer) !== 'essay') fail(400, 'Это задание не является сочинением');
+  it.essay = scores;
   scoreItem(it, task);
   it.checked = true;
+  const finishedNow = a.status === 'active' && a.items.every((x) => x.checked);
+  if (finishedNow) { a.status = 'finished'; a.finishedAt = new Date(); }
   recompute(a);
   a.markModified('items');
   await a.save();
-  res.json({ item: it, primary: a.primary, secondary: a.secondary });
+  if (finishedNow) await touchStreak(a.user);
+  await qualifyInvite(a);
+  res.json({ item: it, primary: a.primary, secondary: a.secondary, status: a.status, finishedAt: a.finishedAt });
 }));
 
 // Подсказка (учитель видит, что ученик её открыл)
