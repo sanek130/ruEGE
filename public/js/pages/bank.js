@@ -233,7 +233,7 @@ export async function page({ query }) {
         try { localStorage.setItem('ruege:bank-view', value); } catch { /* local storage unavailable */ }
         drawView();
         updateURL();
-        if (report) renderItems(report.items);
+        if (report) renderItems(report.items).catch(() => {});
       } }, name)));
   function drawView() {
     list.classList.toggle('is-compact', viewMode === 'compact');
@@ -468,7 +468,7 @@ export async function page({ query }) {
         h('span.term-ind' + (p.right ? ' ok' : p.wrong ? ' bad' : ''), statusText),
         task.topic ? h('span.term-ind', task.topic) : null,
       ],
-      body: [view.el, panel, task.canReveal ? response : null, graph].filter(Boolean),
+      body: [task.instruction ? h('div.task-instr', { html: md(task.instruction) }) : null, view.el, panel, task.canReveal ? response : null, graph].filter(Boolean),
       aside: h('aside.ege-aside', null,
         h('div', h('p.pop-sub', 'О задании'),
           task.sourceId ? row('Код', task.sourceId) : null,
@@ -498,11 +498,31 @@ export async function page({ query }) {
     return stage;
   }
 
-  function renderItems(items) {
+  // В списке /study у задания нет текста условия и общего текста —
+  // для карточек догружаем полную версию (body без ответов + passage).
+  async function cardTask(task) {
+    if (!task.hasPassage && task.body) return task;
+    try {
+      const { task: full } = await api('/tasks/' + task._id, { silent: true });
+      return full ? { ...task, body: full.body, passage: full.passage, matching: full.matching } : task;
+    } catch { return task; }
+  }
+
+  async function renderItems(items) {
     mounted.forEach((v) => v.destroy());
     mounted.clear();
-    list.replaceChildren(...(items.length ? items.map((task) => (viewMode === 'cards' ? stageCard(task) : card(task))) : [empty('Заданий нет', 'Попробуйте убрать один из фильтров.',
-      h('button.btn.btn-ghost', { type: 'button', onclick: () => reset.click() }, 'Сбросить фильтры'))]));
+    const emptyNode = () => empty('Заданий нет', 'Попробуйте убрать один из фильтров.',
+      h('button.btn.btn-ghost', { type: 'button', onclick: () => reset.click() }, 'Сбросить фильтры'));
+    if (!items.length) { list.replaceChildren(emptyNode()); return; }
+    if (viewMode === 'cards') {
+      const cards = await Promise.all(items.map(async (task) => {
+        try { return await stageCard(await cardTask(task)); } catch { return card(task); }
+      }));
+      if (disposed) return;
+      list.replaceChildren(...cards);
+      return;
+    }
+    list.replaceChildren(...items.map(card));
   }
 
   function updateURL() {
@@ -530,7 +550,7 @@ export async function page({ query }) {
       filters();
       count.textContent = pluralN(data.total - localHidden, 'задание', 'задания', 'заданий');
       closeSolution();
-      renderItems(data.items);
+      await renderItems(data.items);
       start.disabled = !data.items.length;
       random.disabled = !data.items.length;
       const pages = Math.ceil(data.total / data.limit);
