@@ -749,6 +749,20 @@ a.list-item:hover { background: var(--surface-2); color: var(--text); }
 .drill-why p { margin: 0 0 8px; }
 .drill-why ul, .drill-why ol { margin: 0 0 8px; padding-left: 20px; }
 .drill .card { padding: 16px; }
+/* быстрые вопросы «слово/предложение → вариант» */
+.quiz-context { margin: 2px 0 16px; padding: 12px 16px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--surface-2); font-size: var(--text-md); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 44vh; overflow-y: auto; }
+.quiz-loading { padding: 26px 4px; }
+.quiz-foot { justify-content: flex-end; }
+.drill-opt { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.drill-opt kbd { flex: none; }
+.drill-explain .row { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .drill { gap: 12px; }
+  .drill-q { font-size: 19px; }
+  .drill-opt { min-height: 56px; padding: 14px 16px; font-size: 16px; }
+  .quiz-context { padding: 12px; font-size: 15px; max-height: 38vh; }
+  .drill-explain { padding: 12px 14px; }
+}
 
 /* ---------- motion ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

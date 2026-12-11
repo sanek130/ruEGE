@@ -63,7 +63,7 @@ export function quizRouter(mode) {
       context, q, correct, options: [correct, first, second].filter(Boolean), explain,
     }));
     const questions = rules
-      ? [...(n === 4 ? stressDrillPool() : []), ...ruleDrillPool(n), ...lessonDrill]
+      ? [...(n === 4 ? stressDrillPool() : []), ...ruleDrillPool(n), ...practicePool(n), ...lessonDrill]
       : [...practicePool(n), ...lessonPractice];
     // Дедупликация: по содержимому вопроса и — для бесконтекстных — по формулировке,
     // чтобы два правила не давали одинаковый вопрос с разными ответами.

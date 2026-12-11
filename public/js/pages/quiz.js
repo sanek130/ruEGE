@@ -1,5 +1,4 @@
 import { h, icon, api, onCleanup, pageHead, empty, taskMeta, store } from '../core.js';
-import { createTaskView } from '../engine/task.js';
 
 export async function quizPage(params, mode) {
   const rules = mode === 'drill';
@@ -12,7 +11,7 @@ export async function quizPage(params, mode) {
   if (!current) {
     const items = await api(path + (rules ? '/categories' : '/meta'));
     return h('div',
-    pageHead(title, rules ? 'Выбирайте верное утверждение и сразу сверяйтесь с правилом.' : 'Тренируйте один навык за раз на слове, фразе или коротком отрывке.'),
+    pageHead(title, rules ? 'Короткие вопросы: слово или предложение — и сразу выбор ответа.' : 'Тренируйте один навык за раз на слове, фразе или коротком отрывке.'),
     h('div.workspace-topic-grid', items.map((item) => h('a.workspace-topic', { href: path + '/' + item.n },
       h('div.workspace-topic-top', h('span', String(item.n).padStart(2, '0')), icon('chevronR', 14)), h('strong', item.title)))));
   }
@@ -20,7 +19,7 @@ export async function quizPage(params, mode) {
   if (!meta) return empty('Такого номера нет', '', h('a.btn.btn-primary', { href: path }, 'К списку тем'));
   const counter = h('span.muted.small', { role: 'status' });
   const body = h('div.drill-body');
-  let view, question, previous, busy = false, done = false, disposed = false;
+  let question, previous, busy = false, done = false, disposed = false;
   let optionLabels = [];
   let answered = 0, right = 0;
   let review = false, reviewCount = 0;
@@ -42,10 +41,10 @@ export async function quizPage(params, mode) {
   let choices = [];
   const updateCounter = () => { counter.textContent = answered ? `Верно ${right} из ${answered}` : 'Выберите один ответ'; };
   updateCounter();
-  onCleanup(() => { disposed = true; view?.destroy(); document.removeEventListener('keydown', keys); });
+  onCleanup(() => { disposed = true; document.removeEventListener('keydown', keys); });
   function keys(e) {
     if (e.target.closest?.('input,textarea,select,[contenteditable],.modal-wrap,.pop')) return;
-    if (!e.ctrlKey && !e.altKey && !e.metaKey && !done && /^[1-4]$/.test(e.key) && choices[Number(e.key) - 1]) {
+    if (!e.ctrlKey && !e.altKey && !e.metaKey && !done && /^[1-9]$/.test(e.key) && choices[Number(e.key) - 1]) {
       e.preventDefault(); choices[Number(e.key) - 1].click();
     }
     if (done && e.key === 'Enter' && !e.target.closest?.('button,a')) { e.preventDefault(); next(true); }
@@ -55,11 +54,9 @@ export async function quizPage(params, mode) {
   async function next(focus = false) {
     if (busy) return;
     busy = true;
-    view?.destroy();
-    view = null;
     choices = [];
     done = false;
-    body.replaceChildren(h('p.muted', 'Загрузка…'));
+    body.replaceChildren(h('p.muted.quiz-loading', { role: 'status' }, 'Загрузка…'));
     try {
       const params = new URLSearchParams();
       if (previous != null) params.set('previous', previous);
@@ -78,11 +75,11 @@ export async function quizPage(params, mode) {
       optionLabels = question.options;
       choices = question.options.map((label, index) => h('button.drill-opt.workspace-choice', { type: 'button', onclick: () => choose(index) },
         h('kbd', index + 1), h('span', label)));
-      if (question.context) view = createTaskView({ task: { n: 0, _id: question.id, body: question.context }, annotationOnly: true });
+      const context = question.context ? h('div.quiz-context', question.context) : null;
       const heading = h('h2.drill-q', { tabindex: '-1' }, question.q);
-      body.replaceChildren(heading, view ? h('div.workspace-context', view.el) : null,
+      body.replaceChildren(heading, context,
         h('div.drill-options', choices),
-        h('div.row.mt', h('button.link-btn', { type: 'button', onclick: () => next(true) }, 'Пропустить')));
+        h('div.row.mt.quiz-foot', h('button.link-btn', { type: 'button', onclick: () => next(true) }, 'Пропустить')));
       if (focus) heading.focus({ preventScroll: true });
     } catch (e) {
       if (!disposed) body.replaceChildren(h('p.muted', e.message), h('button.btn.btn-ghost', { type: 'button', onclick: () => next(true) }, 'Повторить'));
@@ -104,8 +101,8 @@ export async function quizPage(params, mode) {
       updateCounter();
       choices[r.answer].classList.add('is-right');
       if (!r.ok) choices[index].classList.add('is-wrong');
-      body.querySelector('.row.mt')?.remove();
-      const forward = h('button.btn.btn-primary', { type: 'button', onclick: () => next(true) }, 'Следующий вопрос');
+      body.querySelector('.quiz-foot')?.remove();
+      const forward = h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: () => next(true) }, r.ok ? 'Верно, дальше' : 'Дальше', icon('chevronR', 16));
       const notesList = [];
       if (Array.isArray(r.optionNotes) && r.optionNotes.length === optionLabels.length) {
         notesList.push(h('ul.drill-review', optionLabels.map((label, i) => h('li', {
@@ -121,8 +118,9 @@ export async function quizPage(params, mode) {
         : null;
       body.append(h('div.drill-explain', { class: 'drill-explain ' + (r.ok ? 'is-ok' : 'is-bad'), role: 'status' },
         h('strong', r.ok ? 'Верно' : 'Неверно. Ответ — ' + r.answerText), h('p', r.explain),
+        h('div.row.mt', forward),
         ...notesList, details,
-        h('div.row', forward, h('a.link-btn', { href: '/theory/zadanie-' + n }, 'Открыть правило'))));
+        h('a.link-btn.mt', { href: '/theory/zadanie-' + n }, 'Открыть правило')));
       forward.focus({ preventScroll: true });
     } catch (e) {
       if (!disposed) {
@@ -136,5 +134,5 @@ export async function quizPage(params, mode) {
   next();
   return h('div', h('a.link-btn.mb', { href: path }, icon('chevronL', 15), title),
     pageHead(`Задание ${n}. ${meta.title}`, store.user ? '' : 'Войдите, чтобы сохранять результаты.'),
-    h('div.drill', h('div.drill-head.row-between', counter, h('div.row', h('span.muted.small', '1–4 · выбор ответа'), modeButton)), body));
+    h('div.drill', h('div.drill-head.row-between', counter, h('div.row', h('span.muted.small', '1–9 · выбор ответа'), modeButton)), body));
 }
