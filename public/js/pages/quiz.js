@@ -21,6 +21,7 @@ export async function quizPage(params, mode) {
   const counter = h('span.muted.small', { role: 'status' });
   const body = h('div.drill-body');
   let view, question, previous, busy = false, done = false, disposed = false;
+  let optionLabels = [];
   let answered = 0, right = 0;
   let review = false, reviewCount = 0;
   const modeButton = h('button.btn.btn-ghost.btn-sm', { type: 'button', hidden: true, onclick: () => {
@@ -74,6 +75,7 @@ export async function quizPage(params, mode) {
         return;
       }
       previous = question.variant;
+      optionLabels = question.options;
       choices = question.options.map((label, index) => h('button.drill-opt.workspace-choice', { type: 'button', onclick: () => choose(index) },
         h('kbd', index + 1), h('span', label)));
       if (question.context) view = createTaskView({ task: { n: 0, _id: question.id, body: question.context }, annotationOnly: true });
@@ -104,8 +106,22 @@ export async function quizPage(params, mode) {
       if (!r.ok) choices[index].classList.add('is-wrong');
       body.querySelector('.row.mt')?.remove();
       const forward = h('button.btn.btn-primary', { type: 'button', onclick: () => next(true) }, 'Следующий вопрос');
+      const notesList = [];
+      if (Array.isArray(r.optionNotes) && r.optionNotes.length === optionLabels.length) {
+        notesList.push(h('ul.drill-review', optionLabels.map((label, i) => h('li', {
+          class: i === r.answer ? 'is-right' : i === index ? 'is-wrong' : '',
+        },
+          h('span.drill-review-mark', i === r.answer ? icon('check', 14) : i === index ? icon('x', 14) : h('span', '·')),
+          h('span.drill-review-text', label),
+          r.optionNotes[i] ? h('span.drill-review-note', r.optionNotes[i]) : null))));
+      }
+      const details = Array.isArray(r.details) && r.details.length
+        ? h('div.drill-details', h('h4', 'Разбор'), h('ul', r.details.map((d) => h('li', { class: d.ok ? 'is-ok' : 'is-bad' },
+            h('b', d.label), ' ', d.text, d.ok === false ? h('span.muted', ' — не входит в ответ') : null))))
+        : null;
       body.append(h('div.drill-explain', { class: 'drill-explain ' + (r.ok ? 'is-ok' : 'is-bad'), role: 'status' },
         h('strong', r.ok ? 'Верно' : 'Неверно. Ответ — ' + r.answerText), h('p', r.explain),
+        ...notesList, details,
         h('div.row', forward, h('a.link-btn', { href: '/theory/zadanie-' + n }, 'Открыть правило'))));
       forward.focus({ preventScroll: true });
     } catch (e) {
