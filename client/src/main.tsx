@@ -4,10 +4,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { bootstrapApp } from './lib/app-store';
-import './styles/app.css';
+import '../../public/css/app.css';
 import '../../public/css/ege.css';
 import '../../public/css/workspace.css';
 import '../../public/css/design-v2.css';
+import './styles/app.css';
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Root element #app is missing');
