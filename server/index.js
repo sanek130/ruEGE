@@ -28,6 +28,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
 const app = express();
 app.set('trust proxy', 1);
+let dbState = 'connecting';
 
 app.use(helmet({
   contentSecurityPolicy: {
@@ -47,7 +48,10 @@ app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
-app.get('/healthz', (req, res) => res.json({ ok: true }));
+app.get('/healthz', (req, res) => {
+  const ok = dbState !== 'error';
+  res.status(ok ? 200 : 503).json({ ok, db: dbState });
+});
 
 const api = express.Router();
 api.use(sameOriginWrite);
@@ -100,7 +104,10 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
+// Слушаем порт сразу: healthcheck Render не должен ждать MongoDB/seed.
+// База подключается фоново; API-запросы, которым нужны данные, дождутся соединения через mongoose buffer.
+app.listen(PORT, () => console.log(`ruEGE: http://localhost:${PORT}`));
 connectDB()
   .then(() => (process.env.SEED_ON_START === '0' ? null : seedIfEmpty()))
-  .then(() => app.listen(PORT, () => console.log(`ruEGE: http://localhost:${PORT}`)))
-  .catch((e) => { console.error(e); process.exit(1); });
+  .then(() => { dbState = 'ready'; console.log('[db] ready'); })
+  .catch((e) => { dbState = 'error'; console.error(e); });
