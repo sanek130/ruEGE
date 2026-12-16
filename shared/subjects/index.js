@@ -1,11 +1,12 @@
 import russian from './russian.js';
 import informatics from './informatics.js';
+import { plannedCore } from './planned-core.js';
 
 // Активные предметы. Новый предмет = новый файл каталога + запись здесь.
 export const subjects = { russian };
 
 // Предметы-каркасы: движок/политика/инструменты уже описаны, контент ещё не опубликован.
-export const plannedSubjects = { informatics };
+export const plannedSubjects = { informatics, ...plannedCore };
 
 // Предметы, которые показываются на главной как «скоро»
 export const upcoming = [
