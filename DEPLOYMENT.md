@@ -2,7 +2,7 @@
 
 ## Конфигурация
 
-Сервис запускается из репозитория через render.yaml. Установка зависимостей и сборка фронтенда выполняются командами `npm ci` и `npm run build`. Vite собирает React-клиент в `dist/client`, а Express раздаёт API, SEO-оболочку и собранные assets.
+Сервис запускается из репозитория через render.yaml. Установка зависимостей и сборка фронтенда выполняются командой `NODE_ENV=development npm ci --include=dev --no-audit --no-fund && npm run build` (dev-зависимости нужны для Vite). Vite собирает React-клиент в `dist/client`, а Express раздаёт API, SEO-оболочку и собранные assets.
 
 | Переменная | Назначение |
 |---|---|

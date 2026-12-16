@@ -3,7 +3,7 @@ services:
     name: ruege
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: NODE_ENV=development npm ci --include=dev --no-audit --no-fund && npm run build
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:

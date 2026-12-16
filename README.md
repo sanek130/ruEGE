@@ -85,7 +85,7 @@ npm run dev          # API на :3000 + Vite-клиент на :5173, време
 ## Деплой: MongoDB Atlas + Render
 
 1. **Atlas.** Создайте бесплатный кластер M0 → Database Access: пользователь с паролем → Network Access: разрешите исходящие адреса выбранного сервиса → Connect → Drivers: скопируйте строку `mongodb+srv://user:pass@cluster.../ruege?retryWrites=true&w=majority`.
-2. **Render.** New → Blueprint → выберите этот репозиторий (используется `render.yaml`). Либо New → Web Service: Build `npm ci`, Start `npm start`, план Free.
+2. **Render.** New → Blueprint → выберите этот репозиторий (используется `render.yaml`). Либо New → Web Service: Build `NODE_ENV=development npm ci --include=dev --no-audit --no-fund && npm run build`, Start `npm start`, план Free.
 3. Переменные окружения:
 
 | Переменная | Назначение |
