@@ -260,10 +260,19 @@ export function route(pattern, handler) {
 }
 export function setNotFound(fn) { notFound = fn; }
 export function navigate(to, { replace = false } = {}) {
+  const reactNavigate = window.__ruegeReactNavigate;
+  if (typeof reactNavigate === 'function') {
+    reactNavigate(to, { replace });
+    return;
+  }
   if (replace) history.replaceState({}, '', to); else history.pushState({}, '', to);
   render();
 }
 export function onCleanup(fn) { currentCleanup = fn; }
+export function disposeRoute() {
+  if (currentCleanup) { try { currentCleanup(); } catch { /* cleanup must not break navigation */ } currentCleanup = null; }
+  closePopover();
+}
 export async function render() {
   const version = ++renderVersion;
   closePopover();
@@ -295,15 +304,17 @@ export async function render() {
   clear(outlet);
   outlet.append(notFound ? notFound() : h('div', 'Страница не найдена'));
 }
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('a');
-  if (!a || a.target === '_blank' || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  const href = a.getAttribute('href');
-  if (!href || !href.startsWith('/') || href.startsWith('//') || href.startsWith('/api')) return;
-  e.preventDefault();
-  navigate(href);
-});
-window.addEventListener('popstate', render);
+if (!window.__RUEGE_REACT__) {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const href = a.getAttribute('href');
+    if (!href || !href.startsWith('/') || href.startsWith('//') || href.startsWith('/api')) return;
+    e.preventDefault();
+    navigate(href);
+  });
+  window.addEventListener('popstate', render);
+}
 
 // ---------- helpers ----------
 export function errorState(e) {

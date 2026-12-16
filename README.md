@@ -64,14 +64,15 @@ npm run dev
 
 ## Стек
 
-Node.js 18+ (Express), MongoDB (Mongoose), фронтенд — без сборки (ES-модули). Хостинг — Render (free), база — MongoDB Atlas (M0, free).
+Node.js 18+, MongoDB (Mongoose), фронтенд — React + TypeScript + Vite (`client/` → `dist/client`). Хостинг — Render (free), база — MongoDB Atlas (M0, free).
 
 ## Запуск локально
 
 ```bash
 npm ci
-npm run dev          # встроенная MongoDB в памяти + демо-данные
-# открыть http://localhost:3000
+npm run dev          # API на :3000 + Vite-клиент на :5173, временная MongoDB
+# открыть http://localhost:5173 (API проксируется на :3000)
+# production: npm run build && npm start → http://localhost:3000
 ```
 
 Если `npm run dev` падает с `libcrypto.so.1.1` (на системах с OpenSSL 3), используйте скачанный бинарник MongoDB 8:

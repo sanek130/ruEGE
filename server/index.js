@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import helmet from 'helmet';
 import compression from 'compression';
@@ -76,6 +77,10 @@ app.use('/shared', stat(path.join(root, 'shared')));
 app.get('/vendor/marked.js', (req, res) => res.sendFile(path.join(root, 'node_modules/marked/lib/marked.esm.js')));
 app.get('/vendor/purify.js', (req, res) => res.sendFile(path.join(root, 'node_modules/dompurify/dist/purify.es.mjs')));
 app.get('/index.html', (req, res) => res.redirect(301, '/'));
+const clientDist = path.join(root, 'dist', 'client');
+if (existsSync(clientDist)) {
+  app.use(express.static(clientDist, { index: false, maxAge: 0 }));
+}
 app.use(express.static(path.join(root, 'public'), { index: false, maxAge: 0 }));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(robots()));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(sitemap()));

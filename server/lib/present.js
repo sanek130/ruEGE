@@ -1,5 +1,7 @@
 import { stripBody } from '../../shared/dsl.js';
-import { taskMeta } from '../../shared/subjects/index.js';
+import { taskMeta, getAnySubject } from '../../shared/subjects/index.js';
+import { toolsFor } from '../../shared/engine/tools.js';
+import { examPolicy } from '../../shared/engine/policy.js';
 import { explainTask } from './task-explain.js';
 
 export const userBrief = (u) => (u && u._id ? { _id: u._id, name: u.name || 'Без имени', role: u.role } : null);
@@ -7,6 +9,12 @@ export const userBrief = (u) => (u && u._id ? { _id: u._id, name: u.name || 'Б�
 export function publicTask(t, { reveal = false, full = false } = {}) {
   if (!t) return null;
   const meta = taskMeta(t.subject, t.n) || {};
+  const subjectObj = getAnySubject(t.subject);
+  const mergedPolicy = subjectObj
+    ? { ...subjectObj, examPolicy: { ...(subjectObj.examPolicy || {}), ...(t.examPolicy || {}) } }
+    : (t.examPolicy ? { examPolicy: t.examPolicy } : null);
+  const policy = examPolicy(mergedPolicy);
+  const toolIds = t.tools?.length ? t.tools : (policy.tools || subjectObj?.tools || []);
   const o = {
     _id: t._id,
     sourceId: t.sourceId,
@@ -34,8 +42,12 @@ export function publicTask(t, { reveal = false, full = false } = {}) {
     official: !!t.official,
     source: t.source,
     stats: t.stats,
+    tools: toolsFor({ tools: toolIds }),
+    examPolicy: policy,
+    solutionMethods: (t.solutions || []).map((s) => ({ method: s.method, title: s.title || '' })),
     revealed: !!(reveal || full),
   };
+  if (t.solutions?.length && (reveal || full)) o.solutions = t.solutions;
   if (reveal || full) {
     o.answer = t.answer;
     o.explanation = explainTask(t);

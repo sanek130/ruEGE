@@ -222,6 +222,16 @@ async function boot() {
     outlet.append(h('div.empty', h('h2', 'Сервер недоступен'), h('p.muted', 'Попробуйте обновить страницу через минуту — бесплатный хостинг просыпается не сразу.')));
     return;
   }
+
+  // Регистрация обязательна: весь прогресс привязан к аккаунту.
+  // Публичными остаются только логин/регистрация и витрина варианта /v/:code.
+  const path = location.pathname;
+  const isPublic = path === '/login' || path === '/register' || path.startsWith('/v/');
+  if (!store.user && !isPublic) {
+    location.href = '/login?next=' + encodeURIComponent(path + location.search);
+    return;
+  }
+
   store.listeners.add(renderChrome);
   document.addEventListener('routechange', renderChrome);
 

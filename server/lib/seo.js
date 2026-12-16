@@ -1,8 +1,14 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { catalogTheory } from './catalog.js';
 import { russian } from '../../shared/subjects/russian.js';
 
-const template = readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
+const templateCandidates = [
+  new URL('../../dist/client/index.html', import.meta.url),
+  new URL('../../public/index.html', import.meta.url),
+];
+const template = templateCandidates.map((url) => fileURLToPath(url)).find((file) => existsSync(file));
+const htmlTemplate = template ? readFileSync(template, 'utf8') : '<!doctype html><html><head><title>ruEGE</title></head><body><div id="app" class="ege-root"></div></body></html>';
 const site = new URL(process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.PORT || 3000}`).origin;
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -50,7 +56,7 @@ export function seoPage(path) {
   const entry = pages.get(normalized);
   if (!entry) {
     return { status: loadable.test(normalized) || ['/onboarding'].includes(normalized) ? 200 : 404,
-      html: template.replace('</head>', '<meta name="robots" content="noindex,follow"></head>') };
+      html: htmlTemplate.replace('</head>', '<meta name="robots" content="noindex,follow"></head>') };
   }
   const title = entry.title + ' · ruEGE';
   const canonical = absolute(normalized);
@@ -66,7 +72,7 @@ export function seoPage(path) {
 <h1>${escape(entry.title)}</h1><p>${escape(entry.summary)}</p>
 ${(entry.paragraphs || []).map((paragraph) => '<p>' + escape(paragraph) + '</p>').join('')}
 <ul>${nav(entry.links)}</ul></main>`;
-  return { status: 200, html: template.replace(/<title>[^<]*<\/title>/, () => '<title>' + escape(title) + '</title>')
+  return { status: 200, html: htmlTemplate.replace(/<title>[^<]*<\/title>/, () => '<title>' + escape(title) + '</title>')
     .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escape(entry.summary)}">`)
     .replace('</head>', () => meta + '\n</head>')
     .replace('<div id="app" class="ege-root"></div>', () => `<div id="app" class="ege-root">${content}</div>`) };

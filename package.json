@@ -9,7 +9,11 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "dev": "MEMORY_DB=1 node --watch server/index.js",
+    "dev": "node tools/dev.mjs",
+    "dev:server": "MEMORY_DB=1 node --watch server/index.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p client/tsconfig.json --noEmit",
     "seed": "node server/seed/run.js",
     "build:seed": "node tools/build-seed.mjs",
     "verify": "node tools/verify-content.mjs",
@@ -31,10 +35,18 @@
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "marked": "^14.1.2",
-    "mongoose": "^9.13.3"
+    "mongoose": "^9.13.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
     "mongodb-memory-server": "^12.0.0",
-    "playwright": "^1.65.2"
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
   }
 }

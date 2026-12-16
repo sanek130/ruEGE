@@ -24,6 +24,32 @@ export const russian = {
   // Шкала перевода первичных баллов в тестовые (ЕГЭ 2026), индекс = первичный балл
   scale: [0, 3, 5, 8, 10, 12, 15, 17, 20, 22, 24, 27, 29, 32, 34, 36, 37, 39, 40, 42, 43, 45, 46, 48, 49, 51, 52, 54, 55, 57, 58, 60, 61, 63, 64, 66, 67, 69, 70, 72, 73, 75, 78, 81, 83, 86, 89, 91, 94, 97, 100],
   thresholds: { attestat: 24, vuz: 36 },
+  // Инструменты, разрешённые движком для этого предмета (id из shared/engine/tools.js)
+  tools: ['stress', 'nn', 'join', 'brush', 'drawing', 'matching', 'pencil'],
+  examPolicy: {
+    timeLimit: 210,
+    allowHints: true,
+    allowRules: true,
+    allowCalculator: false,
+    allowTextEditor: false,
+    answerForm: 'mixed',
+    tools: ['stress', 'nn', 'join', 'brush', 'drawing', 'matching', 'pencil'],
+  },
+  validators: { digits: 'digits', sequence: 'sequence', word: 'word', essay: 'essay' },
+  rubrics: {
+    essay: [
+      { id: 'К1', label: 'Отражение позиции автора по проблеме', max: 1 },
+      { id: 'К2', label: 'Комментарий к позиции автора', max: 3, requires: ['К1'] },
+      { id: 'К3', label: 'Собственное отношение к позиции автора', max: 2 },
+      { id: 'К4', label: 'Фактологическая точность речи', max: 1, zeroIf: ['К7', 'К8', 'К9', 'К10'] },
+      { id: 'К5', label: 'Логичность речи', max: 2 },
+      { id: 'К6', label: 'Соблюдение этических норм', max: 1 },
+      { id: 'К7', label: 'Орфографические нормы', max: 3 },
+      { id: 'К8', label: 'Пунктуационные нормы', max: 3 },
+      { id: 'К9', label: 'Грамматические нормы', max: 3 },
+      { id: 'К10', label: 'Речевые нормы', max: 3 },
+    ],
+  },
   tasks: [
     { n: 1, title: 'Логико-смысловые отношения', short: 'Пропущенное слово', max: 1, answer: 'word', text: true, types: [['propusk', 'Слово на месте пропуска']], rules: ['svyaz-soyuzy'] },
     { n: 2, hintCaps: true, title: 'Лексический анализ слова', short: 'Значение слова', max: 1, answer: 'digits', text: true, auto: 'rows', types: [['znachenie', 'Значение по словарной статье']], rules: ['leks-mnogoznach'] },

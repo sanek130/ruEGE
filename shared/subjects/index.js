@@ -1,7 +1,11 @@
 import russian from './russian.js';
+import informatics from './informatics.js';
 
 // Активные предметы. Новый предмет = новый файл каталога + запись здесь.
 export const subjects = { russian };
+
+// Предметы-каркасы: движок/политика/инструменты уже описаны, контент ещё не опубликован.
+export const plannedSubjects = { informatics };
 
 // Предметы, которые показываются на главной как «скоро»
 export const upcoming = [
@@ -24,6 +28,14 @@ export const upcoming = [
 
 export function getSubject(slug = 'russian') {
   return subjects[slug] || null;
+}
+
+export function getPlannedSubject(slug) {
+  return plannedSubjects[slug] || null;
+}
+
+export function getAnySubject(slug) {
+  return getSubject(slug) || getPlannedSubject(slug);
 }
 
 export function taskMeta(subject, n) {

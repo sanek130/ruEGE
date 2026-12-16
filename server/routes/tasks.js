@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { Task, Passage, isId } from '../models/index.js';
-import { requireTeacher, ownerOrAdmin, isAdmin } from '../lib/auth.js';
+import { requireAuth, requireTeacher, ownerOrAdmin, isAdmin } from '../lib/auth.js';
 import { publicTask } from '../lib/present.js';
 import { explainTask } from '../lib/task-explain.js';
 import { wrap, fail, clampStr } from '../lib/util.js';
@@ -82,7 +82,7 @@ r.get('/counts', wrap(async (req, res) => {
   res.json({ rows: Object.entries(acc).map(([k, c]) => { const [n, type, d] = k.split('|'); return { n: Number(n), type, difficulty: Number(d), count: c }; }) });
 }));
 
-r.get('/study', wrap(async (req, res) => {
+r.get('/study', requireAuth, wrap(async (req, res) => {
   const [pool, progress] = await Promise.all([studyPool({ q: req.query.q }), studyProgress(req)]);
   const { filtered, facets, counts } = selectStudy(pool, progress, req.query);
   const limit = Math.max(1, Math.min(50, Math.trunc(Number(req.query.limit) || 12)));
@@ -102,14 +102,14 @@ r.get('/study', wrap(async (req, res) => {
   res.json({ items, facets, counts, topics: pool.some((t) => !t.topic) ? [...bankTopics, 'Авторские задания'] : bankTopics, total: filtered.length, limit });
 }));
 
-r.delete('/saved', wrap(async (req, res) => {
+r.delete('/saved', requireAuth, wrap(async (req, res) => {
   await clearSavedTasks(req);
   res.json({ ok: true });
 }));
 
-r.get('/saved', wrap(async (req, res) => res.json({ ids: [...await savedTasks(req)] })));
+r.get('/saved', requireAuth, wrap(async (req, res) => res.json({ ids: [...await savedTasks(req)] })));
 
-r.put('/:id/saved', wrap(async (req, res) => {
+r.put('/:id/saved', requireAuth, wrap(async (req, res) => {
   if (!isId(req.params.id)) fail(404, 'Задание не найдено');
   if (typeof req.body?.saved !== 'boolean') fail(400, 'Укажите действие');
   if (req.body.saved) {

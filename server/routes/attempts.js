@@ -16,6 +16,8 @@ import { selectStudy } from '../lib/study-facets.js';
 import { studyOwner, studyPool, studyProgress, matchesProgress, trainingSet, similarTasks, STUDY_STATUSES } from '../lib/study.js';
 
 const r = Router();
+// Регистрация обязательна: весь прогресс привязан к аккаунту
+r.use(requireAuth);
 
 function isOwner(req, a) {
   if (a.user) return req.user && String(a.user) === String(req.user._id);
@@ -107,7 +109,7 @@ async function present(req, a, role) {
         const reveal = showAnswers || (it.checked && a.kind !== 'exam');
         return {
           task: publicTask(byId[String(it.task)], { reveal }) || { _id: it.task, n: it.n, missing: true },
-          n: it.n, answer: it.answer, state: it.state, checked: it.checked, pending: !!it.pending,
+          n: it.n, answer: it.answer, state: it.state, solutionMethod: it.solutionMethod, checked: it.checked, pending: !!it.pending,
           correct: it.pending ? undefined : ((reveal || a.status === 'finished') ? it.correct : undefined),
           secondsSpent: it.secondsSpent,
           score: (reveal || a.status === 'finished') ? it.score : undefined,
@@ -298,11 +300,11 @@ r.get('/diagnostic/latest', wrap(async (req, res) => {
 r.get('/mine', wrap(async (req, res) => {
   const q = req.user ? { user: req.user._id } : { guestKey: req.guestKey, user: null };
   const items = await Attempt.find(q).sort({ updatedAt: -1 }).limit(Math.min(300, Math.max(1, Math.trunc(Number(req.query.limit) || 50))))
-    .select('title kind status primary secondary maxPrimary fullExam variant assignment startedAt finishedAt items.n items.correct items.checked items.pending items.secondsSpent items.answer');
+    .select('title kind status primary secondary maxPrimary fullExam variant assignment startedAt finishedAt items.n items.correct items.checked items.pending items.secondsSpent items.answer items.solutionMethod');
   res.json({ items: items.map((attempt) => {
     const row = attempt.toObject();
-    row.items = row.items.map(({ n, correct, checked, pending, secondsSpent, answer }) =>
-      ({ n, correct: Boolean(checked && correct), checked, pending, secondsSpent, answered: Boolean(answer) }));
+    row.items = row.items.map(({ n, correct, checked, pending, secondsSpent, answer, solutionMethod }) =>
+      ({ n, correct: Boolean(checked && correct), checked, pending, secondsSpent, answered: Boolean(answer), solutionMethod }));
     return row;
   }) });
 }));
@@ -342,6 +344,7 @@ r.put('/:id/items/:i', wrap(async (req, res) => {
     if (s.length > 60000) fail(413, 'Слишком много пометок');
     it.state = req.body.state;
   }
+  if (req.body.solutionMethod != null) it.solutionMethod = clampStr(req.body.solutionMethod, 40);
   a.markModified('items');
   await a.save();
   res.json({ ok: true });
@@ -363,6 +366,7 @@ r.post('/:id/items/:i/check', wrap(async (req, res) => {
       if (JSON.stringify(req.body.state).length > 60000) fail(413, 'Слишком много пометок');
       it.state = req.body.state;
     }
+    if (req.body.solutionMethod != null) it.solutionMethod = clampStr(req.body.solutionMethod, 40);
     scoreItem(it, task);
     it.checked = true;
     it.checkedAt = new Date();

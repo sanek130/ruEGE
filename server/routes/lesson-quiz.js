@@ -5,6 +5,7 @@ import { DrillStat, PracticeStat, QuizReview } from '../models/index.js';
 import { taskMeta } from '../../shared/subjects/index.js';
 import { DRILL_CATEGORY_BY_ID, stressPool, stressDrillPool, ruleDrillPool, practicePool } from '../lib/drillbank.js';
 import { wrap } from '../lib/util.js';
+import { requireAuth } from '../lib/auth.js';
 
 const issued = new Map();
 const keyFor = (req) => req.user ? 'u:' + req.user._id : 'g:' + req.guestKey;
@@ -39,6 +40,7 @@ const ruleExtras = {
 
 export function quizRouter(mode) {
   const router = Router();
+  router.use(requireAuth);
   const rules = mode === 'drill';
   const nFor = (item) => Number(item) || (rules ? DRILL_CATEGORY_BY_ID[item]?.n : 0);
   const lessonPrompts = (n, statements, practice) => [

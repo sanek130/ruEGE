@@ -1,0 +1,33 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'node:path';
+
+export default defineConfig({
+  root: 'client',
+  publicDir: false,
+  plugins: [react()],
+  resolve: {
+    alias: [
+      { find: '@', replacement: path.resolve(__dirname, 'client/src') },
+      { find: /^\/shared\//, replacement: `${path.resolve(__dirname, 'shared')}/` },
+      { find: '/vendor/marked.js', replacement: path.resolve(__dirname, 'node_modules/marked/lib/marked.esm.js') },
+      { find: '/vendor/purify.js', replacement: path.resolve(__dirname, 'node_modules/dompurify/dist/purify.es.mjs') },
+    ],
+  },
+  server: {
+    port: 5173,
+    proxy: {
+      '/api': 'http://localhost:3000',
+      '/shared': 'http://localhost:3000',
+      '/avatars': 'http://localhost:3000',
+      '/fonts': 'http://localhost:3000',
+      '/favicon.svg': 'http://localhost:3000',
+      '/logo.png': 'http://localhost:3000',
+    },
+  },
+  build: {
+    outDir: '../dist/client',
+    emptyOutDir: true,
+    sourcemap: false,
+  },
+});

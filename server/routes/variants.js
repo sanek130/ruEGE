@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { Variant, Attempt, isId } from '../models/index.js';
-import { requireTeacher, ownerOrAdmin, isAdmin } from '../lib/auth.js';
+import { requireAuth, requireTeacher, ownerOrAdmin, isAdmin } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
 import { buildResults } from '../lib/results.js';
 import { wrap, fail, clampStr, makeCode } from '../lib/util.js';
@@ -160,7 +160,7 @@ r.post('/suggest', requireTeacher, wrap(async (req, res) => {
   res.json({ tasks: tasks.map(({ _id, n, difficulty, instruction, body, author }) => ({ _id, n, difficulty, instruction, body, author })) });
 }));
 
-r.post('/generate', wrap(async (req, res) => {
+r.post('/generate', requireAuth, wrap(async (req, res) => {
   const { full, tasks, subj } = await generatedTasks(req.body || {});
   const numbers = [...new Set(tasks.map((task) => task.n))];
   const v = await Variant.create({

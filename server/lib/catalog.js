@@ -12,12 +12,13 @@ import { readFileSync } from 'node:fs';
 import { theory as seedTheoryRu } from '../seed/theory.js';
 import { lessons } from '../seed/lessons.js';
 import { annotateWordGaps } from '../seed/gap-notes.js';
+import { tasks as engineExampleTasks, passages as engineExamplePassages, variants as engineExampleVariants } from '../seed/engine-example.js';
 import { russian } from '../../shared/subjects/russian.js';
 
 const bank = JSON.parse(readFileSync(new URL('../seed/src/new-bank.json', import.meta.url), 'utf8'));
-const allPassages = [...bank.passages, ...seedPassages];
-const allTasks = [...bank.tasks, ...seedTasks.map((task) => ({ ...task, archived: true }))];
-const allVariants = [...bank.variants, ...seedVariants.map((variant) => ({ ...variant, archived: true }))];
+const allPassages = [...bank.passages, ...engineExamplePassages, ...seedPassages];
+const allTasks = [...bank.tasks, ...engineExampleTasks, ...seedTasks.map((task) => ({ ...task, archived: true }))];
+const allVariants = [...bank.variants, ...engineExampleVariants, ...seedVariants.map((variant) => ({ ...variant, archived: true }))];
 const seedTheory = seedTheoryRu.map((article) => {
   const match = article.slug.match(/^zadanie-(\d+)$/);
   const n = Number(match?.[1]);
@@ -62,6 +63,10 @@ const taskRecords = allTasks.map((t, i) => {
     passage: t.passage ? (passageBySeed.get(t.passage) || null) : null,
     matching: t.matching && t.matching.left?.length ? t.matching : undefined,
     answer: t.answer ?? '', answerType: t.answerType || 'digits', answerStatus: t.answerStatus || 'ok',
+    solutions: Array.isArray(t.solutions) ? t.solutions : [],
+    tools: Array.isArray(t.tools) ? t.tools : [],
+    rubric: t.rubric || null,
+    examPolicy: t.examPolicy || null,
     year: t.year || (t.source?.match(/(\d{4})/) ? Number(t.source.match(/(\d{4})/)[1]) : undefined),
     hints: t.hints || [], explanation: t.explanation || '', rules: t.rules || [],
     author: null, visibility: 'public', official: true, source: t.source || 'ruEGE',
