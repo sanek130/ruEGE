@@ -5,7 +5,7 @@ import { publicTask } from '../lib/present.js';
 import { wrap, fail, clampStr } from '../lib/util.js';
 import { diagnosticSummary, skillGroups } from '../../shared/preparation.js';
 import { scoreAnswer } from '../../shared/scoring.js';
-import { getSubject, taskMeta, toSecondary } from '../../shared/subjects/index.js';
+import { getSubject, getAnySubject, taskMeta, toSecondary } from '../../shared/subjects/index.js';
 import { touchStreak, recordResult } from '../lib/progress.js';
 import {
   findVariantAny, findTaskAny, getTasksByIds, attachStats,
@@ -217,9 +217,10 @@ r.post('/', wrap(async (req, res) => {
     if (!isId(b.task)) fail(404, 'Задание не найдено');
     const t = await findTaskAny(b.task);
     if (!t || t.visibility !== 'public' || t.archived) fail(404, 'Задание не найдено');
-    const tmeta = taskMeta(t.subject || 'russian', t.n);
+    const subjMeta = getAnySubject(t.subject || 'russian');
+    const tmeta = taskMeta(t.subject || 'russian', t.n) || subjMeta?.tasks?.find((x) => x.n === t.n);
     taskList = [t];
-    Object.assign(doc, { kind: 'training', title: 'Задание ' + t.n + (tmeta?.title ? ' · ' + tmeta.title : '') });
+    Object.assign(doc, { kind: 'training', subject: t.subject || 'russian', title: 'Задание ' + t.n + (tmeta?.title ? ' · ' + tmeta.title : '') });
   } else if (b.endless != null && /^\d{1,2}$/.test(String(b.endless).trim())) {
     const n = Math.trunc(Number(b.endless));
     const meta = taskMeta('russian', n);

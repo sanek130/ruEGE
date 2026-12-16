@@ -11,6 +11,7 @@ import { TrainByNumberPage, TrainIndexPage } from './pages/Train';
 import { TheoryArticlePage, TheoryIndexPage } from './pages/Theory';
 import { DonatePage, NewsItemPage, NewsPage, ProjectsPage, SupportPage } from './pages/Info';
 import { VariantLandingPage, VariantResultsPage, VariantsCatalogPage } from './pages/Variants';
+import { SolveRoute } from './pages/Solve';
 
 function Legacy({ loader }: { loader: (typeof legacyPages)[keyof typeof legacyPages] }) {
   return <LegacyPage loader={loader} />;
@@ -68,7 +69,7 @@ export default function App() {
             <Route path="/theory-test" element={<Legacy loader={legacyPages.theoryTest} />} />
             <Route path="/quick-notes" element={<Legacy loader={legacyPages.quickNotes} />} />
             <Route path="/bank" element={<Legacy loader={legacyPages.bank} />} />
-            <Route path="/solve/:id" element={<Legacy loader={legacyPages.solve} />} />
+            <Route path="/solve/:id" element={<SolveRoute />} />
             <Route path="/results/assignment/:id" element={<Legacy loader={legacyPages.assignmentResults} />} />
             <Route path="/drill/:cat" element={<Legacy loader={legacyPages.drill} />} />
             <Route path="/drill" element={<Legacy loader={legacyPages.drill} />} />
