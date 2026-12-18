@@ -940,3 +940,65 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
    общий текст скроллится внутри, как на экране решения. */
 .card-stage .passage-text { max-height: 46vh; }
 .card-stage .task-instr { margin-bottom: 12px; }
+
+/* Figma Make task surfaces. Keep the engine's layout and interaction states. */
+:is(.solve-stage, .engine-solve) {
+  --study-card: #131419;
+  --study-inset: #090a0e;
+  --study-line: #353944;
+  --study-accent: #a9c7ff;
+  --study-selected: #202d43;
+}
+:root[data-theme="light"] :is(.solve-stage, .engine-solve) {
+  --study-card: #fff;
+  --study-inset: #f5f7fa;
+  --study-line: #b9c3d1;
+  --study-accent: #204c92;
+  --study-selected: #e4edff;
+}
+
+.card-stage.solve-stage {
+  border-color: var(--study-line);
+  border-radius: 18px;
+  background: var(--study-card);
+}
+.card-stage .term-ticker .tk-num { color: var(--study-accent); }
+.solve-page .solve-task-card,
+.engine-solve .engine-main {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--study-line);
+  border-radius: 18px;
+  background: var(--study-card);
+}
+.solve-page .solve-task-card::before { left: clamp(29px, calc(2vw + 17px), 41px); }
+.solve-page .solve-task-card .task-instr { color: var(--text); }
+.engine-solve .engine-head {
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--study-line);
+  border-radius: 18px;
+  background: var(--study-card);
+}
+.engine-solve .engine-body, .engine-solve .engine-passage { overflow-wrap: anywhere; }
+.engine-solve :is(.tool-dock, .solution-tabs, .engine-explanation, .answer-form, .answer-input) {
+  border-color: var(--study-line);
+  background: var(--study-inset);
+}
+.engine-solve :is(.tool-tab, .solution-tab, .answer-actions .btn) { min-height: 44px; }
+.engine-solve :is(.tool-tab-label, .solution-tab, .answer-form-label, .form-error) { font-size: 14px; }
+.engine-solve :is(.tool-tab, .solution-tab).is-active {
+  color: var(--study-accent);
+  border-color: var(--study-accent);
+  background: var(--study-selected);
+}
+.engine-solve .engine-verdict.is-ok { color: #9ce4bd; }
+.engine-solve .engine-verdict.is-bad, .engine-solve .form-error { color: #ffadad; }
+.engine-solve .engine-verdict.is-pending { color: #fdd17a; }
+:root[data-theme="light"] .engine-solve .engine-verdict.is-ok { color: #14613a; }
+:root[data-theme="light"] .engine-solve :is(.engine-verdict.is-bad, .form-error) { color: #9d212c; }
+:root[data-theme="light"] .engine-solve .engine-verdict.is-pending { color: #794700; }
+:is(.solve-stage, .engine-solve) :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--study-accent);
+  outline-offset: 2px;
+}
+.engine-solve :is(.tool-dock-tabs, .solution-tabs-list) { padding: 4px; }

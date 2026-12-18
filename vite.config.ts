@@ -2,6 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
+const apiOrigin = process.env.RUEGE_PREVIEW_API_PORT
+  ? `http://127.0.0.1:${process.env.RUEGE_PREVIEW_API_PORT}`
+  : 'http://localhost:3000';
+
 export default defineConfig({
   root: 'client',
   publicDir: false,
@@ -17,12 +21,12 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:3000',
-      '/shared': 'http://localhost:3000',
-      '/avatars': 'http://localhost:3000',
-      '/fonts': 'http://localhost:3000',
-      '/favicon.svg': 'http://localhost:3000',
-      '/logo.png': 'http://localhost:3000',
+      '/api': apiOrigin,
+      '/shared': apiOrigin,
+      '/avatars': apiOrigin,
+      '/fonts': apiOrigin,
+      '/favicon.svg': apiOrigin,
+      '/logo.png': apiOrigin,
     },
   },
   build: {
