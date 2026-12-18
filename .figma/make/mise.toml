@@ -1,3 +1,4 @@
-# Mongoose and the local preview database require Node.js 20.19+.
+# Node.js 22+ (required by Mongoose/Vite) and pnpm for the Make preview.
 [tools]
 node = "22"
+"npm:pnpm" = "10.34.3"
