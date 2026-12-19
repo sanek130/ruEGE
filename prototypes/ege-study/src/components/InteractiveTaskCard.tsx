@@ -78,6 +78,7 @@ import {
   type CatalogTask,
 } from "@/lib/catalog";
 import { MarkdownBlock } from "@/lib/markdown";
+import type { EndlessRun } from "@/lib/practice";
 import {
   createEmptyTaskState,
   readStored,
@@ -97,6 +98,7 @@ type PopoverState =
 
 export function InteractiveTaskCard({
   task,
+  run,
   passage,
   rulesMap,
   bookmarked,
@@ -111,6 +113,7 @@ export function InteractiveTaskCard({
   nextLabel,
 }: {
   task: CatalogTask;
+  run: EndlessRun | null;
   passage?: CatalogPassage | null;
   rulesMap: Record<string, CatalogRule>;
   bookmarked: boolean;
@@ -154,7 +157,10 @@ export function InteractiveTaskCard({
     [emphasis],
   );
 
-  const [state, setState] = useState<TaskMarkupState>(() => readTaskState(task.id));
+  // TaskDeck keys each visit. Keep drafts for Back, but start fresh on a new lap.
+  const [state, setState] = useState<TaskMarkupState>(() =>
+    run ? run.drafts.get(run.index) ?? createEmptyTaskState() : readTaskState(task.id),
+  );
   const [past, setPast] = useState<string[]>([]);
   const [future, setFuture] = useState<string[]>([]);
   const [revealed, setRevealed] = useState(false);
@@ -169,7 +175,7 @@ export function InteractiveTaskCard({
   const [brush, setBrush] = useState(false);
   const [quickMark, setQuickMark] = useState("");
   const [stressMode, setStressMode] = useState(false);
-  const [drawOpen, setDrawOpen] = useState(() => readTaskState(task.id).strokes.length > 0);
+  const [drawOpen, setDrawOpen] = useState(() => state.strokes.length > 0);
   const [activeStroke, setActiveStroke] = useState<string[] | null>(null);
   const [popover, setPopover] = useState<PopoverState>(null);
   const [legendOpen, setLegendOpen] = useState(false);
@@ -192,8 +198,8 @@ export function InteractiveTaskCard({
   const [code, setCode] = useState(() => readStored(`code:${task.id}`, codeStarter));
 
   useEffect(() => {
-    writeStored(`code:${task.id}`, code);
-  }, [task.id, code]);
+    if (task.tools?.includes("codeEditor")) writeStored(`code:${task.id}`, code);
+  }, [task.id, task.tools, code]);
 
   const openCode = useCallback(
     (sample?: string) => {
@@ -215,27 +221,9 @@ export function InteractiveTaskCard({
   >([]);
 
   useEffect(() => {
-    const loaded = readTaskState(task.id);
-    setState(loaded);
-    setPast([]);
-    setFuture([]);
-    setRevealed(false);
-    setVerdict(null);
-    setBrush(false);
-    setQuickMark("");
-    setStressMode(false);
-    setDrawOpen(loaded.strokes.length > 0);
-    setPopover(null);
-    setHintIndex(0);
-    setFocusedSentence(null);
-    setMatchSel(null);
-    setEssayNotice("");
-    setElapsed(0);
-  }, [task.id]);
-
-  useEffect(() => {
-    writeTaskState(task.id, state);
-  }, [task.id, state]);
+    if (run) run.drafts.set(run.index, state);
+    else writeTaskState(task.id, state);
+  }, [task.id, run, state]);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -406,6 +394,7 @@ export function InteractiveTaskCard({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (e.key === "Escape") { setPopover(null); return; }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
@@ -676,9 +665,10 @@ export function InteractiveTaskCard({
   }, [task.matching, state.links, revealed, correctAnswer]);
 
   useLayoutEffect(() => {
-    const raf = requestAnimationFrame(recomputeCurves);
-    window.addEventListener("resize", recomputeCurves);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", recomputeCurves); };
+    if (!matchGridRef.current) return;
+    const observer = new ResizeObserver(recomputeCurves);
+    observer.observe(matchGridRef.current);
+    return () => observer.disconnect();
   }, [recomputeCurves]);
 
   const drawPoint = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -1241,7 +1231,7 @@ export function InteractiveTaskCard({
         </div>
       )}
 
-      <div className="space-y-5 p-5 sm:p-6">
+      <div className="task-content space-y-5 p-5 sm:p-6">
         {task.instruction && <div className="task-instruction"><MarkdownBlock text={task.instruction} /></div>}
 
         {hintIndex > 0 && task.hints && task.hints.length > 0 && (
@@ -1254,8 +1244,9 @@ export function InteractiveTaskCard({
           </div>
         )}
 
+        <div className="task-work">
         {parsedPassage && passage && (
-          <div className="overflow-hidden rounded-2xl border border-line bg-canvas">
+          <div className="task-passage overflow-hidden rounded-2xl border border-line bg-canvas">
             <button type="button" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-white hover:bg-white/[0.03]" onClick={() => setPassageOpen((o) => !o)}>
               <span className="inline-flex items-center gap-2">
                 {passageOpen ? <ChevronDown className="size-4 text-muted" /> : <ChevronRight className="size-4 text-muted" />}
@@ -1402,6 +1393,7 @@ export function InteractiveTaskCard({
         )}
 
         <EngineToolDock task={task} active={toolTab} onActiveChange={setToolTab} code={code} onCodeChange={setCode} starter={codeStarter} />
+        </div>
 
         <form onSubmit={handleCheck} className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
           <div className="flex flex-wrap items-end gap-3">

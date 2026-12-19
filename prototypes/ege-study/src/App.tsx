@@ -14,6 +14,7 @@ import {
   Files,
   Flag,
   House,
+  Infinity as InfinityIcon,
   Keyboard,
   Languages,
   Layers,
@@ -40,7 +41,8 @@ import {
 } from "@/components/liquid-glass";
 import { InteractiveTaskCard } from "@/components/InteractiveTaskCard";
 import { RuleModal } from "@/components/RuleModal";
-import { TaskDeck } from "@/components/TaskDeck";
+import { TaskDeck, useStudyFocus } from "@/components/TaskDeck";
+import { DailyGoal, EndlessDialog, GoalButton, GoalDialog } from "@/components/StudyControls";
 import {
   FALLBACK_TASKS,
   SUBJECTS,
@@ -56,6 +58,7 @@ import {
   type SubjectMeta,
 } from "@/lib/catalog";
 import { MarkdownBlock } from "@/lib/markdown";
+import { dayStart, nextDay, solvedOnDay, startRun, type EndlessRun } from "@/lib/practice";
 import { readStored, writeStored, type AttemptRecord } from "@/lib/storage";
 
 const Title = "h1";
@@ -118,12 +121,10 @@ function SubjectCard({
 
 function Landing({
   onStart,
-  onBank,
-  onRussian,
+  onEndless,
 }: {
   onStart: () => void;
-  onBank: () => void;
-  onRussian: () => void;
+  onEndless: () => void;
 }) {
   const fallbackBook = `${import.meta.env.BASE_URL}book.webp`;
   return (
@@ -131,13 +132,6 @@ function Landing({
       <img
         className="book"
         src={`${import.meta.env.BASE_URL}imports/ege3books-2.png`}
-        style={{
-          width: 786,
-          maxWidth: "calc(100% - 20px)",
-          margin: "40px 10px",
-          boxShadow: "none",
-          filter: "blur(2px)",
-        }}
         onError={(event) => {
           if (event.currentTarget.getAttribute("src") !== fallbackBook) {
             event.currentTarget.src = fallbackBook;
@@ -151,15 +145,12 @@ function Landing({
           Подготовка
           <br />к <span>ЕГЭ</span>
         </Title>
-        <div className="hero-actions flex flex-wrap gap-2">
-          <GlassButton size="lg" material="tinted" icon={<ArrowRight />} onClick={onStart}>
+        <div className="hero-actions flex flex-wrap gap-3">
+          <GlassButton className="control primary bg-[#2f74e6] text-white" size="lg" material="tinted" icon={<ArrowRight />} onClick={onStart}>
             Начать тренировку
           </GlassButton>
-          <GlassButton size="lg" material="clear" onClick={onBank}>
-            Банк заданий
-          </GlassButton>
-          <GlassButton size="lg" material="clear" onClick={onRussian}>
-            Русский · 27 заданий
+          <GlassButton className="control" size="lg" material="clear" icon={<InfinityIcon />} iconPosition="start" onClick={onEndless}>
+            Решать без конца
           </GlassButton>
         </div>
       </div>
@@ -701,6 +692,13 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
   const [deckDir, setDeckDir] = useState<-1 | 0 | 1>(0);
+  const [endless, setEndless] = useState<EndlessRun | null>(null);
+  const [setup, setSetup] = useState<"goal" | "endless" | null>(null);
+  const [dailyTarget, setDailyTarget] = useState<number | null>(() => readStored("daily-goal", null));
+  const [day, setDay] = useState(dayStart);
+  const doneToday = useMemo(() => solvedOnDay(attempts, day), [attempts, day]);
+  const goal = { target: dailyTarget ?? 10, done: doneToday.size, onEdit: () => setSetup("goal") };
+  const focus = useStudyFocus(page === "practice");
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [help, setHelp] = useState(false);
@@ -744,11 +742,22 @@ export default function App() {
   useEffect(() => writeStored("notes", notes), [notes]);
 
   useEffect(() => {
+    const refreshDay = () => setDay(dayStart());
+    const timer = window.setTimeout(refreshDay, nextDay(day) - Date.now() + 50);
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, [day]);
+
+  useEffect(() => {
     if (help) dialog.current?.showModal();
   }, [help]);
 
   useEffect(() => {
     function keys(e: KeyboardEvent) {
+      if (focus.fullscreen || document.querySelector("dialog[open]")) return;
       if (e.key === "Escape") setMenu(false);
       if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
         e.preventDefault();
@@ -758,7 +767,7 @@ export default function App() {
     }
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, []);
+  }, [focus.fullscreen]);
 
   const taskById = useMemo(() => {
     const map = new Map<string, CatalogTask>();
@@ -773,6 +782,7 @@ export default function App() {
 
   // Current active task in Practice
   const activeTask = useMemo(() => {
+    if (endless) return taskById.get(endless.order[endless.index % endless.order.length]);
     if (activeVariant) {
       const id = activeVariant.variant.tasks[activeVariant.index];
       return (id && taskById.get(id)) || subjectTasks[0] || tasks[0];
@@ -782,36 +792,38 @@ export default function App() {
       if (found.subject === subject.id) return found;
     }
     return subjectTasks[0] || tasks[0];
-  }, [activeVariant, activeTaskId, taskById, subject.id, subjectTasks, tasks]);
+  }, [endless, activeVariant, activeTaskId, taskById, subject.id, subjectTasks, tasks]);
 
   // Cards are ordered by exam number, so flipping walks through one number and then the next.
   const deck = useMemo(
     () =>
-      activeVariant
+      endless ? endless.order : activeVariant
         ? activeVariant.variant.tasks
         : [...subjectTasks].sort((a, b) => a.n - b.n).map((t) => t.id),
-    [activeVariant, subjectTasks],
+    [endless, activeVariant, subjectTasks],
   );
-  const deckPos = activeTask ? Math.max(0, deck.indexOf(activeTask.id)) : 0;
+  const deckPos = endless?.index ?? activeVariant?.index ?? (activeTask ? Math.max(0, deck.indexOf(activeTask.id)) : 0);
   const numberPool = useMemo(
-    () => (activeTask ? deck.filter((id) => taskById.get(id)?.n === activeTask.n) : []),
-    [deck, activeTask, taskById],
+    () => (activeTask && !endless && !activeVariant ? deck.filter((id) => taskById.get(id)?.n === activeTask.n) : []),
+    [deck, activeTask, taskById, endless, activeVariant],
   );
 
   const flipDeck = useCallback(
     (dir: -1 | 1) => {
       const nextIdx = deckPos + dir;
-      if (nextIdx < 0 || nextIdx >= deck.length) return;
+      if (nextIdx < 0 || (!endless && nextIdx >= deck.length)) return;
       setDeckDir(dir);
-      if (activeVariant) setActiveVariant((cur) => (cur ? { ...cur, index: nextIdx } : null));
+      if (endless) setEndless({ ...endless, index: nextIdx });
+      else if (activeVariant) setActiveVariant((cur) => (cur ? { ...cur, index: nextIdx } : null));
       else setActiveTaskId(deck[nextIdx]);
     },
-    [deckPos, deck, activeVariant],
+    [deckPos, deck, activeVariant, endless],
   );
 
   const go = useCallback(
     (next: Page, selectedSubject?: SubjectMeta) => {
       if (selectedSubject) setSubject(selectedSubject);
+      setEndless(null);
       if (next !== "practice") {
         setDeadline(null);
         setActiveVariant(null);
@@ -831,6 +843,7 @@ export default function App() {
     (task: CatalogTask, minutes?: number) => {
       const subj = SUBJECTS.find((s) => s.id === task.subject) || subject;
       setSubject(subj);
+      setEndless(null);
       setActiveVariant(null);
       setActiveTaskId(task.id);
       setDeckDir(0);
@@ -863,6 +876,7 @@ export default function App() {
       const validIds = variant.tasks.filter((id) => taskById.has(id));
       if (!validIds.length) return;
       setSubject(subj);
+      setEndless(null);
       setActiveVariant({
         variant: { ...variant, tasks: validIds },
         index: 0,
@@ -1027,7 +1041,7 @@ export default function App() {
   );
 
   return (
-    <div className={`shell ${collapsed ? "small" : ""} ${menu ? "expanded" : ""}`}>
+    <div className={`shell ${collapsed ? "small" : ""} ${menu ? "expanded" : ""} ${focus.fullscreen ? "in-focus" : ""}`}>
       {menu && <div className="veil" onClick={() => setMenu(false)} />}
       <aside className="rail">
         <Action className="brand" aria-label="ruEGE — главная" onClick={() => go("home")}>
@@ -1132,20 +1146,52 @@ export default function App() {
           />
         </div>
         <p>Поиск темы <kbd>Ctrl / ⌘ K</kbd></p>
+        <p>Режим фокуса <kbd>F11 / Esc</kbd></p>
+        <p>Листать карточки <kbd>← / →</kbd></p>
         <p>Отменить / повторить разметку <kbd>Ctrl Z / Y</kbd></p>
         <p>Маркер / Черновик / Ударение <kbd>Alt B / D / U</kbd></p>
         <p>Справка по разметке <kbd>F1</kbd></p>
         <p>Запустить Python <kbd>Ctrl / ⌘ Enter</kbd></p>
       </dialog>
 
+      {setup === "goal" && (
+        <GoalDialog
+          target={goal.target}
+          done={goal.done}
+          onClose={() => setSetup(null)}
+          onSave={(value) => {
+            setDailyTarget(value);
+            writeStored("daily-goal", value);
+            setSetup(null);
+          }}
+        />
+      )}
+      {setup === "endless" && (
+        <EndlessDialog
+          initialSubject={subject}
+          tasks={tasks}
+          onClose={() => setSetup(null)}
+          onStart={(next, pool, number, expand) => {
+            setSetup(null);
+            setSubject(next);
+            setDeckDir(0);
+            setActiveVariant(null);
+            setDeadline(null);
+            setEndless(startRun(pool, number, doneToday));
+            setPage("practice");
+            if (expand) void focus.enter();
+            requestAnimationFrame(() => content.current?.scrollTo(0, 0));
+          }}
+        />
+      )}
+
       <main ref={content} tabIndex={-1} className="workspace">
         <div key={page} className="page animate-arrive">
           {page === "home" ? (
-            <Landing
-              onStart={() => go("practice", SUBJECTS[1])}
-              onBank={() => go("bank", SUBJECTS[1])}
-              onRussian={() => go("overview", SUBJECTS[1])}
-            />
+            <>
+              <Landing onStart={() => go("practice", subject)} onEndless={() => setSetup("endless")} />
+              <DailyGoal {...goal} custom={dailyTarget !== null} />
+            </>
           ) : (
             <div className="page-top">
               <Title>{title}</Title>
@@ -1166,13 +1212,6 @@ export default function App() {
                     <SubjectCard
                       key={item.id}
                       subject={item}
-                      className={
-                        page === "home"
-                          ? item.id === "math"
-                            ? "bg-black! [filter:none] [box-shadow:rgba(0,0,0,0.25)_0px_4px_4px_75px]"
-                            : "bg-black!"
-                          : undefined
-                      }
                       solved={solved.filter((id) => ids.has(id)).length}
                       total={list.length}
                       onClick={() => go("overview", item)}
@@ -1189,15 +1228,12 @@ export default function App() {
               <div className="shortcuts">
                 {(
                   [
-                    ["practice", "Тренажёр с разметкой", Target],
+                    ["bank", "Банк заданий", Layers],
                     ["variants", "Пробные варианты ЕГЭ", Files],
                     ["mistakes", "Работа над ошибками", RotateCcw],
                   ] as const
                 ).map(([id, label, Glyph]) => (
-                  <Action
-                    key={id}
-                    onClick={() => go(id, SUBJECTS[1])}
-                  >
+                  <Action key={id} onClick={() => go(id, SUBJECTS[1])}>
                     <Glyph />
                     {label}
                     <ChevronRight />
@@ -1214,6 +1250,7 @@ export default function App() {
               subject={subject}
               onChange={(next) => {
                 setSubject(next);
+                setEndless(null);
                 setActiveVariant(null);
                 setActiveTaskId(null);
                 setDeadline(null);
@@ -1235,6 +1272,9 @@ export default function App() {
                     iconPosition="start"
                   >
                     {attempts.length ? "Продолжить решение" : "Начать тренировку"}
+                  </GlassButton>
+                  <GlassButton onClick={() => setSetup("endless")} icon={<InfinityIcon />} iconPosition="start">
+                    Решать без конца
                   </GlassButton>
                   <GlassButton
                     onClick={() => startQuickSprint(5)}
@@ -1383,8 +1423,13 @@ export default function App() {
 
           {page === "practice" && activeTask && (
             <TaskDeck
-              cardKey={activeTask.id}
-              title={activeVariant
+              cardKey={endless ? `${endless.started}:${deckPos}` : activeTask.id}
+              focus={focus}
+              goal={<GoalButton {...goal} />}
+              endless={Boolean(endless)}
+              title={endless
+                ? `Без конца · ${subject.shortTitle}${endless.number ? ` · №${endless.number}` : ""}`
+                : activeVariant
                   ? activeVariant.variant.title
                   : subject.id === "russian"
                     ? `№${activeTask.n} · ${russian.tasks[activeTask.n - 1]?.title ?? activeTask.topic}`
@@ -1399,7 +1444,16 @@ export default function App() {
               direction={deckDir}
               onPrev={() => flipDeck(-1)}
               onNext={() => flipDeck(1)}
-              aside={
+              aside={endless ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button type="button" className="task-chip" onClick={() => setSetup("endless")}>
+                    <Shuffle className="size-4" /> Изменить подборку
+                  </button>
+                  <button type="button" className="task-chip" onClick={() => go("home")}>
+                    Завершить тренировку
+                  </button>
+                </div>
+              ) : (
                 <>
               {/* Variant mode strip OR Russian 1-27 number switcher */}
               {activeVariant ? (
@@ -1529,11 +1583,12 @@ export default function App() {
                 </section>
               )}
                 </>
-              }
+              )}
             >
                 <InteractiveTaskCard
                   key={activeTask.id}
                   task={activeTask}
+                  run={endless}
                   passage={activeTask.passage ? passages[activeTask.passage] : null}
                   rulesMap={rulesMap}
                   bookmarked={bookmarks.includes(activeTask.id)}
@@ -1559,11 +1614,14 @@ export default function App() {
                   onAttempt={(res) => handleAttempt(activeTask, res)}
                   onOpenRule={(rk) => setActiveRuleKey(rk)}
                   nextLabel={activeVariant ? `Задание ${deckPos + 2}` : "Следующая карточка"}
-                  onNext={deckPos < deck.length - 1 ? () => flipDeck(1) : undefined}
+                  onNext={endless || deckPos < deck.length - 1 ? () => flipDeck(1) : undefined}
                 />
             </TaskDeck>
           )}
 
+          {page === "progress" && (
+            <DailyGoal {...goal} custom={dailyTarget !== null} />
+          )}
           {page === "progress" && (
             <ProgressView
               tasks={tasks}
@@ -1581,9 +1639,8 @@ export default function App() {
         rule={activeRuleKey ? rulesMap[activeRuleKey] || null : null}
         onClose={() => setActiveRuleKey(null)}
         onOpenTheory={(slug) => {
-          setSubject(SUBJECTS[1]);
           setSelectedTheorySlug(slug);
-          setPage("theory");
+          go("theory", SUBJECTS[1]);
           if (!theoryArticles.length) loadTheory().then(setTheoryArticles).catch(() => {});
         }}
       />

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { ChevronLeft, ChevronRight, Infinity, Layers, Maximize2, Minimize2 } from "lucide-react";
 
 type Direction = -1 | 0 | 1;
 
@@ -19,6 +19,47 @@ function overlayOpen() {
   return Boolean(document.querySelector("[data-task-popover], [role='dialog'], dialog[open]"));
 }
 
+// Request native fullscreen directly in the initiating click/key gesture, even
+// when the action opens a new practice session and the deck isn't mounted yet.
+export function useStudyFocus(inPractice: boolean) {
+  const [fullscreen, setFullscreen] = useState(false);
+  const ownsFullscreen = useRef(false);
+  const exit = useCallback(() => {
+    setFullscreen(false);
+    if (ownsFullscreen.current && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+    ownsFullscreen.current = false;
+  }, []);
+
+  const enter = useCallback(async () => {
+    setFullscreen(true);
+    if (document.fullscreenElement || !document.fullscreenEnabled) return;
+    ownsFullscreen.current = true;
+    try {
+      await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      if (!ownsFullscreen.current && document.fullscreenElement) await document.exitFullscreen();
+    } catch {
+      // The CSS focus layout still fills the viewport in restricted embeds.
+      ownsFullscreen.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!inPractice) exit();
+  }, [inPractice, exit]);
+
+  useEffect(() => {
+    const onChange = () => {
+      if (ownsFullscreen.current && !document.fullscreenElement) exit();
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, [exit]);
+
+  return { fullscreen, enter, exit };
+}
+
 export function TaskDeck({
   cardKey,
   title,
@@ -28,6 +69,9 @@ export function TaskDeck({
   direction,
   onPrev,
   onNext,
+  focus,
+  goal,
+  endless,
   aside,
   children,
 }: {
@@ -39,23 +83,31 @@ export function TaskDeck({
   direction: Direction;
   onPrev: () => void;
   onNext: () => void;
+  focus: ReturnType<typeof useStudyFocus>;
+  goal: ReactNode;
+  endless: boolean;
   aside?: ReactNode;
   children: ReactNode;
 }) {
-  const [fullscreen, setFullscreen] = useState(false);
+  const { fullscreen, enter, exit } = focus;
   const [leaving, setLeaving] = useState<Direction>(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const nativeFs = useRef(false);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const swipeTimer = useRef<number | undefined>(undefined);
   const drag = useRef<{ x: number; y: number; dx: number; lock: "x" | "y" | null } | null>(null);
   const canPrev = position > 0;
-  const canNext = position < total - 1;
+  const canNext = endless || position < total - 1;
 
-  useEffect(() => setLeaving(0), [cardKey]);
-
-  // Keep the stage scrolled to the new card when flipping inside fullscreen.
-  useEffect(() => {
-    if (fullscreen) stageRef.current?.scrollTo({ top: 0 });
+  useLayoutEffect(() => {
+    setLeaving(0);
+    const stage = stageRef.current;
+    const workspace = stage?.closest(".workspace");
+    if (fullscreen) surfaceRef.current?.scrollTo(0, 0);
+    else if (stage && workspace && stage.getBoundingClientRect().top < workspace.getBoundingClientRect().top) {
+      stage.scrollIntoView({ block: "start" });
+    }
+    return () => window.clearTimeout(swipeTimer.current);
   }, [cardKey, fullscreen]);
 
   const flip = useCallback(
@@ -68,50 +120,22 @@ export function TaskDeck({
     [canNext, canPrev, onNext, onPrev],
   );
 
-  const enterFullscreen = useCallback(async () => {
-    setFullscreen(true);
-    // Native fullscreen on the whole document keeps fixed popovers and modals visible.
-    // Embedded previews and iPhone Safari may refuse it; the CSS overlay still works there.
-    try {
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-        nativeFs.current = true;
-      }
-    } catch {
-      nativeFs.current = false;
-    }
-  }, []);
-
-  const exitFullscreen = useCallback(() => {
-    setFullscreen(false);
-    if (nativeFs.current && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    nativeFs.current = false;
-  }, []);
-
-  useEffect(() => {
-    const onChange = () => {
-      if (!document.fullscreenElement && nativeFs.current) {
-        nativeFs.current = false;
-        setFullscreen(false);
-      }
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isEditable(e.target)) return;
-      if (e.key === "Escape" && fullscreen && !overlayOpen()) {
-        exitFullscreen();
-      } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !overlayOpen()) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || overlayOpen()) return;
+      if (e.key === "F11") {
+        e.preventDefault();
+        if (!e.repeat) fullscreen ? exit() : void enter();
+      } else if (e.key === "Escape" && fullscreen) {
+        exit();
+      } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !isEditable(e.target)) {
         e.preventDefault();
         flip(e.key === "ArrowRight" ? 1 : -1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [flip, fullscreen, exitFullscreen]);
+  }, [flip, fullscreen, enter, exit]);
 
   // Swipe gestures write transforms directly so the heavy card does not re-render per frame.
   const setOffset = (dx: number, animate: boolean) => {
@@ -159,7 +183,7 @@ export function TaskDeck({
     navigator.vibrate?.(8);
     setOffset(0, true);
     setLeaving(dir);
-    window.setTimeout(() => flip(dir), 170);
+    swipeTimer.current = window.setTimeout(() => flip(dir), 170);
   };
 
   const progress = total ? ((position + 1) / total) * 100 : 0;
@@ -170,14 +194,23 @@ export function TaskDeck({
     <div ref={stageRef} className={`deck-stage ${fullscreen ? "is-fullscreen" : ""}`}>
       <div className="deck-inner">
         <div className="deck-head">
-          <div className="min-w-0 flex-1">
-            <p className="deck-title">{title}</p>
-            <p className="deck-sub">
-              Карточка <strong>{position + 1}</strong> из {total}
-              {subtitle ? <span className="deck-sub-extra"> · {subtitle}</span> : null}
-              <span className="deck-kbd"> · ← → листать</span>
-            </p>
-          </div>
+          {fullscreen ? (
+            <div className="focus-counter">
+              {endless ? <Infinity /> : <Layers />}
+              <span>{endless ? "Без конца" : "Карточка"}</span>
+              <strong>{position + 1}</strong>{!endless && ` / ${total}`}
+            </div>
+          ) : (
+            <div className="min-w-0 flex-1">
+              <p className="deck-title">{title}</p>
+              <p className="deck-sub">
+                Карточка <strong>{position + 1}</strong>{!endless && ` из ${total}`}
+                {subtitle ? <span className="deck-sub-extra"> · {subtitle}</span> : null}
+                <span className="deck-kbd"> · ← → листать</span>
+              </p>
+            </div>
+          )}
+          {goal}
           <div className="deck-controls">
             <button type="button" className="deck-btn" aria-label="Предыдущая карточка" disabled={!canPrev} onClick={() => flip(-1)}>
               <ChevronLeft className="size-4" />
@@ -190,21 +223,23 @@ export function TaskDeck({
               className="deck-btn is-accent"
               aria-pressed={fullscreen}
               aria-label={fullscreen ? "Выйти из полноэкранного режима" : "Открыть карточку на весь экран"}
-              title={fullscreen ? "Выйти (Esc)" : "На весь экран"}
-              onClick={fullscreen ? exitFullscreen : enterFullscreen}
+              aria-keyshortcuts="F11"
+              title={fullscreen ? "Выйти из фокуса (Esc)" : "На весь экран (F11)"}
+              onClick={fullscreen ? exit : enter}
             >
               {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-              <span className="deck-btn-label">{fullscreen ? "Свернуть" : "На весь экран"}</span>
+              <span className="deck-btn-label">{fullscreen ? "Выйти" : "На весь экран"}</span>
+              <kbd className="deck-kbd">{fullscreen ? "Esc" : "F11"}</kbd>
             </button>
           </div>
-          <div className="deck-progress" aria-hidden="true">
+          {!endless && !fullscreen && <div className="deck-progress" aria-hidden="true">
             <span style={{ width: `${progress}%` }} />
-          </div>
+          </div>}
         </div>
 
-        {aside}
+        {!fullscreen && aside}
 
-        <div className="deck-surface" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}>
+        <div ref={surfaceRef} className="deck-surface" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => { drag.current = null; setOffset(0, true); }}>
           <div key={cardKey} ref={cardRef} className={`deck-card ${enterClass} ${leaveClass}`}>
             {children}
           </div>
@@ -215,7 +250,7 @@ export function TaskDeck({
             <ChevronLeft className="size-5" /> Назад
           </button>
           <span className="deck-dock-count">
-            {position + 1} / {total}
+            {position + 1} / {endless ? "∞" : total}
           </span>
           <button type="button" className="deck-dock-btn" disabled={!canNext} onClick={() => flip(1)}>
             Далее <ChevronRight className="size-5" />
