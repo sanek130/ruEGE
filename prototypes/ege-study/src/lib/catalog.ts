@@ -304,11 +304,17 @@ export async function loadCatalog(): Promise<LoadedCatalog> {
     (t) => t.subject === "math" || t.subject === "cs",
   );
 
+  // Informatics tasks always carry their own Python workspace.
+  const withCode = (t: CatalogTask): CatalogTask =>
+    t.subject === "cs" && !t.tools?.includes("codeEditor")
+      ? { ...t, tools: [...(t.tools || []), "codeEditor"] }
+      : t;
+
   const combinedTasks: CatalogTask[] = [
     ...raw.tasks,
     ...extraEngine,
     ...FALLBACK_TASKS,
-  ];
+  ].map(withCode);
 
   const mathIds = combinedTasks.filter((t) => t.subject === "math").map((t) => t.id);
   const csIds = combinedTasks.filter((t) => t.subject === "cs").map((t) => t.id);

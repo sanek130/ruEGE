@@ -50,9 +50,13 @@ parent.postMessage({channel:'ege-python',ready:true}, '*');
 export function CodeEditor({
   code,
   setCode,
+  starter = PYTHON_STARTER,
+  embedded = false,
 }: {
   code: string;
   setCode: (value: string) => void;
+  starter?: string;
+  embedded?: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const lineNumbers = useRef<HTMLDivElement>(null);
@@ -108,7 +112,11 @@ export function CodeEditor({
   }
 
   return (
-    <section aria-label="Рабочая область Python" className="panel min-w-0">
+    <section
+      aria-label="Рабочая область Python"
+      className={embedded ? "code-embedded min-w-0" : "panel min-w-0"}
+      data-no-swipe
+    >
       <iframe
         className="hidden"
         aria-hidden="true"
@@ -128,7 +136,7 @@ export function CodeEditor({
             icon={<RotateCcw />}
             className="w-10 !px-0"
             onClick={() => {
-              setCode(PYTHON_STARTER);
+              setCode(starter);
               if (running) stop("");
               else setOutput("");
             }}
@@ -144,7 +152,7 @@ export function CodeEditor({
         </div>
       </div>
       <div className="grid md:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="relative flex h-80 min-w-0 bg-canvas">
+        <div className={`relative flex min-w-0 bg-canvas ${embedded ? "h-56 sm:h-72" : "h-80"}`}>
           <div
             ref={lineNumbers}
             aria-hidden="true"
