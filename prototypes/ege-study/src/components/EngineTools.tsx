@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Calculator, Code2, Network, Plus, RotateCcw, Table2 } from "lucide-react";
+import { CodeEditor } from "@/components/CodeEditor";
 import { GlassButton } from "@/components/liquid-glass";
 import type { CatalogTask, EngineSolution } from "@/lib/catalog";
 import { MarkdownBlock } from "@/lib/markdown";
@@ -251,20 +252,30 @@ const TOOL_LABELS: Record<string, { label: string; icon: typeof Network }> = {
 
 export function EngineToolDock({
   task,
-  onOpenCode,
+  active,
+  onActiveChange,
+  code,
+  onCodeChange,
+  starter,
 }: {
   task: CatalogTask;
-  onOpenCode?: (starterCode?: string) => void;
+  active: string;
+  onActiveChange: (id: string) => void;
+  code: string;
+  onCodeChange: (value: string) => void;
+  starter: string;
 }) {
   const tools = (task.tools || []).filter((id) => id in TOOL_LABELS);
-  const [active, setActive] = useState<string>(tools[0] || "");
   if (!tools.length) return null;
   const current = tools.includes(active) ? active : tools[0];
-  const codeSample = task.solutions?.find((s) => s.code)?.code;
 
   return (
-    <section className="rounded-2xl border border-line bg-white/[0.02] p-4" aria-label="Инструменты задания">
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+    <section
+      id={`tools-${task.id}`}
+      className="rounded-2xl border border-line bg-white/[0.02] p-3 sm:p-4"
+      aria-label="Инструменты задания"
+    >
+      <div className="mb-3 flex flex-wrap items-center gap-1.5" role="tablist">
         {tools.map((id) => {
           const meta = TOOL_LABELS[id];
           const Icon = meta.icon;
@@ -272,9 +283,10 @@ export function EngineToolDock({
             <button
               key={id}
               type="button"
-              aria-pressed={current === id}
+              role="tab"
+              aria-selected={current === id}
               className={`task-chip ${current === id ? "is-on" : ""}`}
-              onClick={() => setActive(id)}
+              onClick={() => onActiveChange(id)}
             >
               <Icon className="size-3.5" />
               {meta.label}
@@ -286,20 +298,7 @@ export function EngineToolDock({
       {current === "miniTable" && <MiniTableTool />}
       {current === "calculator" && <CalculatorTool />}
       {current === "codeEditor" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas p-3.5">
-          <p className="text-sm text-muted">
-            Откройте встроенную среду Python 3 (Pyodide), чтобы проверить решение кодом.
-          </p>
-          <GlassButton
-            size="sm"
-            material="tinted"
-            icon={<Code2 className="size-4" />}
-            iconPosition="start"
-            onClick={() => onOpenCode?.(codeSample)}
-          >
-            Открыть Python 3
-          </GlassButton>
-        </div>
+        <CodeEditor embedded code={code} setCode={onCodeChange} starter={starter} />
       )}
     </section>
   );
@@ -357,7 +356,7 @@ export function SolutionTabs({
               </pre>
               {onOpenCode && (
                 <GlassButton size="sm" onClick={() => onOpenCode(current.code)}>
-                  Запустить в редакторе Python
+                  Открыть в редакторе задания
                 </GlassButton>
               )}
             </div>
