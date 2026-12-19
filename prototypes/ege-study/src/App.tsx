@@ -24,7 +24,6 @@ import {
   Search,
   Shuffle,
   Sigma,
-  SquareTerminal,
   Target,
   X,
 } from "lucide-react";
@@ -39,9 +38,9 @@ import {
   GlassSearch,
   GlassTabs,
 } from "@/components/liquid-glass";
-import { CodeEditor, PYTHON_STARTER } from "@/components/CodeEditor";
 import { InteractiveTaskCard } from "@/components/InteractiveTaskCard";
 import { RuleModal } from "@/components/RuleModal";
+import { TaskDeck } from "@/components/TaskDeck";
 import {
   FALLBACK_TASKS,
   SUBJECTS,
@@ -71,7 +70,6 @@ type Page =
   | "variants"
   | "notes"
   | "theory"
-  | "code"
   | "progress"
   | "mistakes";
 
@@ -82,7 +80,6 @@ const NAV_LINKS = [
   ["variants", "Варианты", Files],
   ["notes", "Конспекты", BookOpen],
   ["theory", "Теория ЕГЭ", Lightbulb],
-  ["code", "Редактор кода", SquareTerminal],
   ["progress", "Статистика", ChartNoAxesColumn],
   ["mistakes", "Ошибки", RotateCcw],
 ] as const;
@@ -703,8 +700,7 @@ export default function App() {
 
   const [query, setQuery] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
-  const [code, setCode] = useState(PYTHON_STARTER);
-  const [returnToTask, setReturnToTask] = useState(false);
+  const [deckDir, setDeckDir] = useState<-1 | 0 | 1>(0);
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [help, setHelp] = useState(false);
@@ -788,15 +784,39 @@ export default function App() {
     return subjectTasks[0] || tasks[0];
   }, [activeVariant, activeTaskId, taskById, subject.id, subjectTasks, tasks]);
 
+  // Cards are ordered by exam number, so flipping walks through one number and then the next.
+  const deck = useMemo(
+    () =>
+      activeVariant
+        ? activeVariant.variant.tasks
+        : [...subjectTasks].sort((a, b) => a.n - b.n).map((t) => t.id),
+    [activeVariant, subjectTasks],
+  );
+  const deckPos = activeTask ? Math.max(0, deck.indexOf(activeTask.id)) : 0;
+  const numberPool = useMemo(
+    () => (activeTask ? deck.filter((id) => taskById.get(id)?.n === activeTask.n) : []),
+    [deck, activeTask, taskById],
+  );
+
+  const flipDeck = useCallback(
+    (dir: -1 | 1) => {
+      const nextIdx = deckPos + dir;
+      if (nextIdx < 0 || nextIdx >= deck.length) return;
+      setDeckDir(dir);
+      if (activeVariant) setActiveVariant((cur) => (cur ? { ...cur, index: nextIdx } : null));
+      else setActiveTaskId(deck[nextIdx]);
+    },
+    [deckPos, deck, activeVariant],
+  );
+
   const go = useCallback(
     (next: Page, selectedSubject?: SubjectMeta) => {
       if (selectedSubject) setSubject(selectedSubject);
-      if (next !== "practice" && next !== "code") {
+      if (next !== "practice") {
         setDeadline(null);
         setActiveVariant(null);
       }
       if (next !== "bank" && next !== "mistakes") setQuery("");
-      setReturnToTask(page === "practice" && next === "code");
       setPage(next);
       setMenu(false);
       requestAnimationFrame(() => {
@@ -804,7 +824,7 @@ export default function App() {
         content.current?.focus({ preventScroll: true });
       });
     },
-    [page],
+    [],
   );
 
   const openTask = useCallback(
@@ -813,6 +833,7 @@ export default function App() {
       setSubject(subj);
       setActiveVariant(null);
       setActiveTaskId(task.id);
+      setDeckDir(0);
       setDeadline(minutes ? Date.now() + minutes * 60000 : null);
       setPage("practice");
       setMenu(false);
@@ -1020,9 +1041,9 @@ export default function App() {
         <nav aria-label="Навигация">
           {renderLinks(NAV_LINKS.slice(0, 1))}
           <p>Подготовка</p>
-          {renderLinks(NAV_LINKS.slice(1, 7))}
+          {renderLinks(NAV_LINKS.slice(1, 6))}
           <p>Результаты</p>
-          {renderLinks(NAV_LINKS.slice(7))}
+          {renderLinks(NAV_LINKS.slice(6))}
         </nav>
         <div className="rail-end">
           <Action
@@ -1128,9 +1149,6 @@ export default function App() {
           ) : (
             <div className="page-top">
               <Title>{title}</Title>
-              {page === "code" && returnToTask && (
-                <GlassButton onClick={() => go("practice")}>Вернуться к заданию</GlassButton>
-              )}
               {page === "progress" && (
                 <span className="text-sm text-muted">Сохраняется локально в браузере</span>
               )}
@@ -1248,15 +1266,6 @@ export default function App() {
                   <GlassButton onClick={() => go("mistakes")}>
                     Ошибки ({mistakes.length})
                   </GlassButton>
-                  {subject.id === "cs" && (
-                    <GlassButton
-                      onClick={() => go("code")}
-                      icon={<SquareTerminal />}
-                      iconPosition="start"
-                    >
-                      Редактор Python
-                    </GlassButton>
-                  )}
                 </div>
               </section>
 
@@ -1372,13 +1381,29 @@ export default function App() {
             />
           )}
 
-          {page === "code" && <CodeEditor code={code} setCode={setCode} />}
-
           {page === "practice" && activeTask && (
-            <div className="space-y-4">
+            <TaskDeck
+              cardKey={activeTask.id}
+              title={activeVariant
+                  ? activeVariant.variant.title
+                  : subject.id === "russian"
+                    ? `№${activeTask.n} · ${russian.tasks[activeTask.n - 1]?.title ?? activeTask.topic}`
+                    : `${subject.name} · ${activeTask.topic}`}
+              subtitle={
+                !activeVariant && numberPool.length > 1
+                  ? `${numberPool.indexOf(activeTask.id) + 1} из ${numberPool.length} в №${activeTask.n}`
+                  : undefined
+              }
+              position={deckPos}
+              total={deck.length}
+              direction={deckDir}
+              onPrev={() => flipDeck(-1)}
+              onNext={() => flipDeck(1)}
+              aside={
+                <>
               {/* Variant mode strip OR Russian 1-27 number switcher */}
               {activeVariant ? (
-                <section className="panel space-y-3 p-4">
+                <section className="panel deck-aside space-y-3 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-mono text-xs text-[#88b6ff]">РЕЖИМ ВАРИАНТА</p>
@@ -1412,7 +1437,7 @@ export default function App() {
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5" aria-label="Навигация по заданиям варианта">
+                  <div className="deck-strip" data-no-swipe aria-label="Навигация по заданиям варианта">
                     {activeVariant.variant.tasks.map((tid, idx) => {
                       const sc = activeVariant.scores[tid];
                       const isFlagged = activeVariant.flags.includes(tid);
@@ -1422,9 +1447,10 @@ export default function App() {
                           key={tid}
                           type="button"
                           aria-pressed={isCur}
-                          onClick={() =>
-                            setActiveVariant((cur) => (cur ? { ...cur, index: idx } : null))
-                          }
+                          onClick={() => {
+                            setDeckDir(idx > activeVariant.index ? 1 : idx < activeVariant.index ? -1 : 0);
+                            setActiveVariant((cur) => (cur ? { ...cur, index: idx } : null));
+                          }}
                           className={`relative grid size-9 place-items-center rounded-xl border font-mono text-xs transition-colors ${
                             isCur
                               ? "border-[#88b6ff] bg-[#407eff30] text-white"
@@ -1445,7 +1471,7 @@ export default function App() {
                   </div>
                 </section>
               ) : (
-                <section className="panel space-y-3 p-4">
+                <section className="panel deck-aside space-y-3 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-muted">
                       {subject.id === "russian"
@@ -1469,7 +1495,7 @@ export default function App() {
                       </button>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="deck-strip" data-no-swipe>
                     {subject.id === "russian"
                       ? russian.tasks.map((m) => (
                           <button
@@ -1502,60 +1528,40 @@ export default function App() {
                   </div>
                 </section>
               )}
-
-              <InteractiveTaskCard
-                key={activeTask.id}
-                task={activeTask}
-                passage={activeTask.passage ? passages[activeTask.passage] : null}
-                rulesMap={rulesMap}
-                bookmarked={bookmarks.includes(activeTask.id)}
-                showFlag={Boolean(activeVariant)}
-                flagged={Boolean(activeVariant?.flags.includes(activeTask.id))}
-                deadline={deadline}
-                onToggleBookmark={() => toggleBookmark(activeTask.id)}
-                onToggleFlag={
-                  activeVariant
-                    ? () =>
-                        setActiveVariant((cur) =>
-                          cur
-                            ? {
-                                ...cur,
-                                flags: cur.flags.includes(activeTask.id)
-                                  ? cur.flags.filter((id) => id !== activeTask.id)
-                                  : [...cur.flags, activeTask.id],
-                              }
-                            : null,
-                        )
-                    : undefined
-                }
-                onAttempt={(res) => handleAttempt(activeTask, res)}
-                onOpenRule={(rk) => setActiveRuleKey(rk)}
-                onOpenCode={(starterCode) => {
-                  if (starterCode) setCode(starterCode);
-                  go("code");
-                }}
-                nextLabel={
-                  activeVariant
-                    ? activeVariant.index < activeVariant.variant.tasks.length - 1
-                      ? `Задание ${activeVariant.index + 2}`
-                      : "К началу варианта"
-                    : "Следующее задание"
-                }
-                onNext={() => {
-                  if (activeVariant) {
-                    const nextIdx =
-                      activeVariant.index < activeVariant.variant.tasks.length - 1
-                        ? activeVariant.index + 1
-                        : 0;
-                    setActiveVariant((cur) => (cur ? { ...cur, index: nextIdx } : null));
-                  } else {
-                    const idx = subjectTasks.findIndex((t) => t.id === activeTask.id);
-                    const next = subjectTasks[(idx + 1) % subjectTasks.length];
-                    if (next) openTask(next);
+                </>
+              }
+            >
+                <InteractiveTaskCard
+                  key={activeTask.id}
+                  task={activeTask}
+                  passage={activeTask.passage ? passages[activeTask.passage] : null}
+                  rulesMap={rulesMap}
+                  bookmarked={bookmarks.includes(activeTask.id)}
+                  showFlag={Boolean(activeVariant)}
+                  flagged={Boolean(activeVariant?.flags.includes(activeTask.id))}
+                  deadline={deadline}
+                  onToggleBookmark={() => toggleBookmark(activeTask.id)}
+                  onToggleFlag={
+                    activeVariant
+                      ? () =>
+                          setActiveVariant((cur) =>
+                            cur
+                              ? {
+                                  ...cur,
+                                  flags: cur.flags.includes(activeTask.id)
+                                    ? cur.flags.filter((id) => id !== activeTask.id)
+                                    : [...cur.flags, activeTask.id],
+                                }
+                              : null,
+                          )
+                      : undefined
                   }
-                }}
-              />
-            </div>
+                  onAttempt={(res) => handleAttempt(activeTask, res)}
+                  onOpenRule={(rk) => setActiveRuleKey(rk)}
+                  nextLabel={activeVariant ? `Задание ${deckPos + 2}` : "Следующая карточка"}
+                  onNext={deckPos < deck.length - 1 ? () => flipDeck(1) : undefined}
+                />
+            </TaskDeck>
           )}
 
           {page === "progress" && (
