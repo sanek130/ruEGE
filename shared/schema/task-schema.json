@@ -1,0 +1,524 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ruege.local/schemas/task.json",
+  "title": "EGE Task",
+  "description": "Единая обратно-совместимая схема задания для русского, математики профиль и информатики.",
+  "type": "object",
+
+  "required": ["n", "subject"],
+  "additionalProperties": true,
+
+  "properties": {
+
+    "subject": {
+      "type": "string",
+      "enum": ["russian", "math-profil", "math-basic", "informatics"],
+      "description": "Предмет — переключает рендер, редактор, автопроверку и набор плюшек"
+    },
+
+    "n": {
+      "type": "number",
+      "minimum": 1,
+      "description": "Номер задания в КИМ"
+    },
+
+    "type": {
+      "type": "string",
+      "description": "Slug типа задания в формате <subject>.<n>.<slug>. Примеры: russian.5.paronimy, math-profil.13.uravnenie-razvern, informatics.14.sistemy-schisleniya",
+      "pattern": "^[a-z\\-]+\\.\\d+\\.[a-z\\-]+$"
+    },
+
+    "difficulty": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3
+    },
+
+    "instruction": {
+      "type": "string",
+      "description": "HTML/Markdown текст инструкции (что нужно сделать)"
+    },
+
+    "body": {
+      "type": "string",
+      "description": "HTML/Markdown тело задания (условие, текст)"
+    },
+
+    "answer": {
+      "type": "string",
+      "description": "Эталонный ответ (строка). Для essay — пусто/null."
+    },
+
+    "answerType": {
+      "type": "string",
+      "enum": [
+        "digits",
+        "sequence",
+        "word",
+        "essay",
+        "integer",
+        "decimal",
+        "formula",
+        "code",
+        "stdout",
+        "text",
+        "truthTable",
+        "dpTable",
+        "gameTree",
+        "file"
+      ],
+      "description": "Тип/формат ответа. Определяет логику нормализации и автопроверки."
+    },
+
+    "answerVariants": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Допустимые варианты ответа (при неоднозначной записи). Пример: ['2.5', '5/2', '2,5']"
+    },
+
+    "manual": {
+      "type": "boolean",
+      "default": false,
+      "description": "true — ручная проверка учителем (сочинение, развёрнутые математика 13–18)"
+    },
+
+    "multiPart": {
+      "type": "boolean",
+      "default": false,
+      "description": "Задание состоит из пунктов (а) и (б) — матем. 14, 17, инф. 19–21"
+    },
+
+    "passage": {
+      "type": ["string", "null"],
+      "description": "ObjectId пассажа (общий текст для рус. 1–3, 23–26)"
+    },
+
+    "matching": {
+      "type": "object",
+      "description": "Для заданий с соответствием (рус. 8, 22)",
+      "properties": {
+        "leftTitle": { "type": "string" },
+        "rightTitle": { "type": "string" },
+        "left": { "type": "array", "items": { "type": "string" } },
+        "right": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "solutions": {
+      "type": "array",
+      "description": "Эталонные решения (хотя бы одно для заданий с кодом/формулами)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": ["analytic", "graph", "code", "enumerate", "visual", "table"]
+          },
+          "title": { "type": "string" },
+          "body": { "type": "string", "description": "Markdown-разбор" },
+          "code": { "type": "string", "description": "Код решения (Python/Pascal)" },
+          "language": { "type": "string", "enum": ["python", "pascal", "kumir"] },
+          "answer": { "type": "string" }
+        }
+      }
+    },
+
+    "tools": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "ID плюшек из TOOL_REGISTRY, доступных для этого задания"
+    },
+
+    "rubric": {
+      "type": ["object", "null"],
+      "description": "Рубрика оценивания для ручных заданий. Формат: { К1: { label, max, requires? }, ... }"
+    },
+
+    "rules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Slug'и правил из russian-rules.js, всплывающих как плюшка 'правило'"
+    },
+
+    "hints": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Трёхуровневые подсказки: [намёк, схема, полное решение]"
+    },
+
+    "explanation": {
+      "type": "string",
+      "description": "Краткое объяснение ответа (показывается после проверки)"
+    },
+
+    "source": { "type": "string" },
+    "seedKey": { "type": "string" },
+    "importKey": { "type": "string" },
+    "visibility": {
+      "type": "string",
+      "enum": ["public", "unlisted", "private"],
+      "default": "public"
+    },
+
+    "assets": {
+      "$ref": "#/definitions/Assets",
+      "description": "Вложенные ресурсы задания (таблицы, код, граф, формулы, тексты, файлы, видео)"
+    },
+
+    "runtime": {
+      "$ref": "#/definitions/Runtime",
+      "description": "Конфигурация запуска кода (sandbox) — актуально для информатики, опционально для математики"
+    },
+
+    "render": {
+      "$ref": "#/definitions/Render",
+      "description": "Порядок блоков показа ученику и включённые плюшки"
+    },
+
+    "editorProfile": {
+      "$ref": "#/definitions/EditorProfile",
+      "description": "Набор функций редактирования для учителя (тип-зависимый)"
+    },
+
+    "grading": {
+      "$ref": "#/definitions/Grading",
+      "description": "Правила автопроверки ответа"
+    },
+
+    "subjectPack": {
+      "type": "object",
+      "description": "Предметное расширение — специфичные данные предмета, не входящие в базовую схему",
+      "properties": {
+        "hasFormula": { "type": "boolean" },
+        "hasDrawing": { "type": "boolean" },
+        "hasGraphImage": { "type": "boolean" },
+        "hasCode": { "type": "boolean" },
+        "hasFile": { "type": "boolean" },
+        "hasTable": { "type": "boolean" },
+        "hasGraph": { "type": "boolean" },
+        "hasGameTree": { "type": "boolean" },
+        "hasMTTable": { "type": "boolean" },
+        "hasSolutionSteps": { "type": "boolean" },
+        "hasBinaryTree": { "type": "boolean" },
+        "hasGraphics": { "type": "boolean" },
+        "multiPart": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+
+    "meta": {
+      "type": "object",
+      "description": "Метаданные миграции / совместимость со старыми полями",
+      "properties": {
+        "legacyType": { "type": "string", "description": "Старое значение поля type (до введения slug-формата)" },
+        "legacyAnswerMode": { "type": "string", "description": "Старое поле answer в russian.js (digits/word/essay/sequence)" },
+        "migratedAt": { "type": "string", "format": "date-time" },
+        "migrationNotes": { "type": "string" }
+      }
+    }
+  },
+
+  "definitions": {
+
+    "Assets": {
+      "type": "object",
+      "description": "Все ресурсы внутри задания",
+      "properties": {
+
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "format"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "format": { "type": "string", "enum": ["markdown", "csv", "xlsx-embed"] },
+              "columns": { "type": "array", "items": { "type": "string" } },
+              "rows": {
+                "type": "array",
+                "items": { "type": "array" }
+              },
+              "editableCells": {
+                "type": "array",
+                "description": "Координаты редактируемых ячеек [[row, col], ...]",
+                "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              },
+              "highlightCells": {
+                "type": "array",
+                "description": "Ячейки с подсветкой [[row, col, 'class'], ...]",
+                "items": { "type": "array" }
+              },
+              "sourceFile": {
+                "type": "string",
+                "description": "Путь к исходному CSV/XLSX (для импорта)"
+              }
+            }
+          }
+        },
+
+        "code": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "language"],
+            "properties": {
+              "id": { "type": "string" },
+              "language": { "type": "string", "enum": ["python", "pascal", "kumir"] },
+              "starter": { "type": "string", "description": "Шаблон кода, который видит ученик" },
+              "solution": { "type": "string", "description": "Эталонное решение автора" },
+              "editableRanges": {
+                "type": "array",
+                "description": "Диапазоны строк, доступных для редактирования [[startLine, endLine], ...]",
+                "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            }
+          }
+        },
+
+        "graph": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "nodes"],
+            "properties": {
+              "id": { "type": "string" },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "label": { "type": "string" },
+                    "x": { "type": "number" },
+                    "y": { "type": "number" }
+                  }
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": { "type": "string" },
+                    "to": { "type": "string" },
+                    "weight": { "type": "number" },
+                    "label": { "type": "string" }
+                  }
+                }
+              },
+              "directed": { "type": "boolean", "default": false },
+              "layout": { "type": "string", "enum": ["force", "circular", "tree", "grid", "manual"], "default": "force" }
+            }
+          }
+        },
+
+        "formula": {
+          "type": "object",
+          "description": "LaTeX/MathML формула задания",
+          "properties": {
+            "latex": { "type": "string" },
+            "mathml": { "type": "string" },
+            "interactive": {
+              "type": "array",
+              "description": "ID ползунков параметров ['slider-a', 'slider-b']",
+              "items": { "type": "string" }
+            }
+          }
+        },
+
+        "textBlock": {
+          "type": "object",
+          "description": "Сердцевина русского языка: текст с пропусками и разметкой",
+          "properties": {
+            "text": { "type": "string", "description": "Полный текст пассажа (Markdown/HTML)" },
+            "gaps": {
+              "type": "array",
+              "description": "Пропуски формата {{вар1|вар2|правильный}} — индекс + варианты",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "i": { "type": "number", "description": "Индекс пропуска в тексте" },
+                  "options": { "type": "array", "items": { "type": "string" } },
+                  "correct": { "type": "string" }
+                }
+              }
+            },
+            "highlights": {
+              "type": "array",
+              "description": "Выделенные орфограммы/пунктограммы",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                  "kind": { "type": "string", "enum": ["орфограмма", "пунктограмма", "пропуск"] },
+                  "ruleSlug": { "type": "string" }
+                }
+              }
+            },
+            "audioUrl": { "type": "string", "description": "URL аудио (для заданий с аудированием)" }
+          }
+        },
+
+        "files": {
+          "type": "array",
+          "description": "Прикреплённые файлы (архивы, таблицы — как в реальном КЕГЭ)",
+          "items": {
+            "type": "object",
+            "required": ["name", "type"],
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string", "enum": ["zip", "xls", "xlsx", "txt", "csv"] },
+              "url": { "type": "string", "description": "Публичный URL (GitHub raw)" },
+              "content": { "type": "string", "description": "Base64 для маленьких файлов" }
+            }
+          }
+        },
+
+        "media": {
+          "type": "object",
+          "description": "Медиа-ресурсы (видео-разборы — пока заглушки)",
+          "properties": {
+            "video": {
+              "type": "object",
+              "description": "Видео-разбор задания",
+              "properties": {
+                "provider": { "type": "string", "enum": ["github", "youtube"], "default": "github" },
+                "url": { "type": ["string", "null"], "description": "null — заглушка 'скоро'" },
+                "poster": { "type": ["string", "null"], "description": "URL превью-постера" },
+                "chapters": {
+                  "type": "array",
+                  "description": "Таймкоды глав разбора",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "t": { "type": "number", "description": "Время в секундах" },
+                      "title": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "Runtime": {
+      "type": "object",
+      "description": "Конфигурация sandbox-раннера для заданий с кодом",
+      "properties": {
+        "language": { "type": "string", "enum": ["python", "pascal", "kumir", "sympy"] },
+        "version": { "type": "string", "example": "3.11" },
+        "stdin": { "type": "string", "description": "Стандартный ввод для теста по умолчанию" },
+        "expectedStdout": { "type": "string", "description": "Ожидаемый вывод" },
+        "tests": {
+          "type": "array",
+          "description": "Набор тест-кейсов stdin/stdout",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "stdin": { "type": "string" },
+              "expectedStdout": { "type": "string" },
+              "hidden": { "type": "boolean", "default": false, "description": "Скрытый тест (пробник)" }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "timeoutMs": { "type": "number", "default": 5000 },
+            "memoryKB": { "type": "number", "default": 65536 },
+            "maxRuns": { "type": "number", "default": null, "description": "null = безлимит (тренировка)" }
+          }
+        }
+      }
+    },
+
+    "Render": {
+      "type": "object",
+      "description": "Конфигурация рендера задания для ученика",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "description": "Порядок блоков. Возможные значения: instruction, body, table, graph, formula, textBlock, codeEditor, answerInput, essayEditor, videoHint",
+          "items": { "type": "string" },
+          "default": ["instruction", "body", "answerInput"]
+        },
+        "enabledTools": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Плюшки, видимые ученику для этого задания (подмножество tools задания)"
+        },
+        "layout": {
+          "type": "string",
+          "enum": ["default", "split", "code-wide", "graph-wide"],
+          "default": "default"
+        }
+      }
+    },
+
+    "EditorProfile": {
+      "type": "object",
+      "description": "Профиль редактора для учителя — зависит от subject + type",
+      "properties": {
+        "widgets": {
+          "type": "array",
+          "description": "Виджеты редактора. См. docs/editor-profiles.md",
+          "items": { "type": "string" }
+        },
+        "validations": {
+          "type": "array",
+          "description": "Автоматические проверки перед сохранением задания",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "script": { "type": "string", "description": "Slug скрипта валидации" }
+            }
+          }
+        },
+        "livePreview": { "type": "boolean", "default": true }
+      }
+    },
+
+    "Grading": {
+      "type": "object",
+      "description": "Правила автопроверки ответа",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["exact", "set", "sequence", "numeric", "manual", "sandbox"],
+          "description": "exact — точное совпадение; set — набор цифр без порядка; sequence — с порядком; numeric — числа с нормализацией; manual — учитель; sandbox — запуск кода"
+        },
+        "normalize": {
+          "type": "object",
+          "description": "Правила нормализации ответа перед сравнением",
+          "properties": {
+            "caseInsensitive": { "type": "boolean", "default": true },
+            "yoToE": { "type": "boolean", "default": true, "description": "Ё/Е не различаются (русский)" },
+            "commaToPoint": { "type": "boolean", "default": true, "description": "2,5 = 2.5 (математика)" },
+            "stripSpaces": { "type": "boolean", "default": true },
+            "fractionForm": { "type": "boolean", "default": false, "description": "5/2 = 2.5 (разрешить дроби)" }
+          }
+        },
+        "partialScore": {
+          "type": "boolean",
+          "default": false,
+          "description": "Частичные баллы (рус. 8, 22 — за 4/5 правильных соответствий)"
+        },
+        "lookupTable": {
+          "type": "string",
+          "description": "Slug таблицы соответствий для частичной проверки (рус. 26, инф. 24)"
+        },
+        "sandboxTestIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "ID тест-кейсов из runtime.tests, которые считаются для оценки"
+        }
+      }
+    }
+  }
+}

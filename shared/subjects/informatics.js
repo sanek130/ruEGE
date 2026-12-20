@@ -1,6 +1,8 @@
 // Каркас предмета «Информатика» (КЕГЭ/ЕГЭ). Контент заданий добавляется отдельным каталогом.
 // Здесь уже зафиксированы: реестр инструментов, exam-policy, формы ответов и рубрики-заготовки.
 
+import { informaticsTasks } from './informatics-tasks.js';
+
 export const informatics = {
   slug: 'informatics',
   title: 'Информатика',
@@ -12,7 +14,7 @@ export const informatics = {
   scale: Array.from({ length: 30 }, (_, i) => Math.max(0, Math.min(100, Math.round(i * 3.4)))),
   thresholds: { attestat: 6, vuz: 40 },
   taskCount: 27,
-  tasks: [],
+  tasks: informaticsTasks,
   tools: [
     'codeEditor', 'truthTable', 'graphCanvas', 'stringEditor', 'turtle', 'miniTable',
     'gameTree', 'fileTask', 'ipMask', 'numberBase', 'dpTable', 'processGraph', 'recursionTree',

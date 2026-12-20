@@ -21,7 +21,6 @@ const planned = (slug, title, exam, tools = [], answerForm = 'digits', taskCount
 
 export const plannedCore = {
   mathBasic: planned('math-basic', 'Математика · базовый уровень', 'ЕГЭ', ['formula', 'graphPlot', 'calculator'], 'decimal', 21),
-  math: planned('math', 'Математика · профильный уровень', 'ЕГЭ', ['formula', 'graphPlot', 'unitConverter'], 'formula', 19),
   social: planned('social', 'Обществознание', 'ЕГЭ', ['supplyDemand', 'formula', 'calculator'], 'word', 28),
   history: planned('history', 'История', 'ЕГЭ', ['mapSvg', 'timeline', 'calculator'], 'digits', 21),
   physics: planned('physics', 'Физика', 'ЕГЭ', ['formula', 'graphPlot', 'unitConverter', 'calculator'], 'decimal', 26),

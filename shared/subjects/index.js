@@ -1,17 +1,18 @@
 import russian from './russian.js';
 import informatics from './informatics.js';
+import { mathProfil } from './math-profil.js';
 import { plannedCore } from './planned-core.js';
 
 // Активные предметы. Новый предмет = новый файл каталога + запись здесь.
 export const subjects = { russian };
 
 // Предметы-каркасы: движок/политика/инструменты уже описаны, контент ещё не опубликован.
-export const plannedSubjects = { informatics, ...plannedCore };
+export const plannedSubjects = { informatics, mathProfil, ...plannedCore };
 
 // Предметы, которые показываются на главной как «скоро»
 export const upcoming = [
   { slug: 'math-basic', title: 'Математика', detail: 'Базовый уровень', icon: '∑' },
-  { slug: 'math', title: 'Математика', detail: 'Профильный уровень', icon: 'π' },
+  { slug: 'math-profil', title: 'Математика', detail: 'Профильный уровень', icon: 'π' },
   { slug: 'social', title: 'Обществознание', icon: 'Об' },
   { slug: 'history', title: 'История', icon: 'Ис' },
   { slug: 'informatics', title: 'Информатика', icon: '01' },

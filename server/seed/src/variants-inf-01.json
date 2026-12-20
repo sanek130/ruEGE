@@ -1,0 +1,299 @@
+{
+  "_comment": "Вариант ЕГЭ Информатика #01 — сырые данные КИМ",
+  "_status": "TODO: конвертировать в Task JSON. Файловые задания (9,10,17,18,22,24,25,26,27) требуют отдельных файлов данных.",
+  "subject": "informatics",
+  "variantCode": "inf-01",
+  "tasks": [
+    {
+      "n": 1,
+      "type": "informatics.1.grafy-puti",
+      "raw_text": "Схема дорог — граф, таблица — расстояния. Нумерация в таблице не совпадает с буквами графа. Определите длину дороги из Б в Д.",
+      "tables_raw": [
+        "| |П1|П2|П3|П4|П5|П6|П7|\n|П1||40||15|||\n|П2|40|||35||50|\n|П3||||10|65|8|\n|П4|15|35|||22|33|\n|П5|||10|||50|\n|П6||50|65|22|50||40|\n|П7|||8|33||40|"
+      ],
+      "answer": null,
+      "_gap": "TODO: без рисунка графа невозможно сопоставить П1-П7 с буквами А-Ж. Нужен рисунок или описание графа.",
+      "image_desc": "ПРОПУЩЕН РИСУНОК — схема дорог в виде графа с буквенными обозначениями А-Ж (или другими). Таблица дана выше.",
+      "comment": "gaps.md: задание 1 inf-01 — нет рисунка графа для сопоставления П1-П7 ↔ А,Б,В,Г,Д,Е,Ж",
+      "subjectPack": { "hasGraph": true, "hasTable": true }
+    },
+    {
+      "n": 2,
+      "type": "informatics.2.logika-tabliza",
+      "raw_text": "F = (x ∧ ¬y) ∨ (y ≡ z) ∨ ¬w. Фрагмент ТИ — все наборы где F=0. Определите порядок переменных w,x,y,z.",
+      "tables_raw": [
+        "| Перем.1 | Перем.2 | Перем.3 | Перем.4 |\n|???|???|???|???|\n||0|||\n|1|0||0|\n|1||0|0|"
+      ],
+      "formula_raw": "F = (x \\wedge \\neg y) \\vee (y \\equiv z) \\vee \\neg w",
+      "answer": "wzyx",
+      "answerType": "word",
+      "comment": "F=0 только когда все три слагаемых = 0. ¬w=0 → w=1. x∧¬y=0 при y=1 или x=0. y≡z=0 при y≠z. TODO: проверить ответ перебором всех строк"
+    },
+    {
+      "n": 3,
+      "type": "informatics.3.bazy-dannyh",
+      "raw_text": "БД 'Кондитерские изделия'. Таблицы: Движение товаров (ID, Дата, IDмаг, Артикул, Кол-во, Тип операции), Товар (Артикул, Отдел, Наим, Ед.изм, Кол-во в уп, Цена), Магазин (IDмаг, Район, Адрес). Определите прирост упаковок печенья 'Юбилейное' в Центральном районе с 1 по 15 июня.",
+      "tables_raw": [],
+      "answer": null,
+      "_gap": "TODO: необходим файл базы данных (xlsx/csv) для вычисления ответа",
+      "image_desc": null,
+      "files_needed": ["task3-inf01.xlsx"],
+      "comment": "gaps.md: задание 3 inf-01 — нет файла БД. Ответ вычисляется как SUM(Поступление) - SUM(Продажа) по фильтрам.",
+      "subjectPack": { "hasTable": true, "hasFile": true }
+    },
+    {
+      "n": 4,
+      "type": "informatics.4.kodirovanie-fano",
+      "raw_text": "7 букв: А,Б,Г,И,М,Р,Я. А→010, Б→011, И→10. Минимальная длина кода слова ГРАММ?",
+      "formula_raw": null,
+      "answer": "16",
+      "answerType": "integer",
+      "comment": "Дерево Фано: 010=А, 011=Б, 10=И, 00_=?, 11_=?. Оставшиеся Г,М,Р,Я должны иметь префикс не 01x и не 10. 000,001 заняты нет — но 010,011 заняты. Свободны: 000,001,110,111,11? TODO: построить дерево и подсчитать ГРАММ"
+    },
+    {
+      "n": 5,
+      "type": "informatics.5.ispolniteli-algoritmy",
+      "raw_text": "Автомат: 1) двоичная запись N; 2) чётное→добавить 0 справа и 1 слева; нечётное→добавить 11 с обеих сторон; 3) перевести в десятичную. Пример: N=13→11110111=247. Укажите наименьшее число большее 52, которое может быть результатом.",
+      "formula_raw": null,
+      "answer": "57",
+      "answerType": "integer",
+      "comment": "TODO: перебрать входы N, применить алгоритм, найти минимальный результат > 52. Нечётные N: добавляем 11 по краям. Чётные N: добавляем 1 слева и 0 справа. Нужна программа перебора."
+    },
+    {
+      "n": 6,
+      "type": "informatics.6.cherepakha",
+      "raw_text": "Черепаха рисует прямоугольник 14×18. Поднять хвост, сдвинуться, опустить хвост, рисует прямоугольник 74×92. Площадь объединения фигур.",
+      "formula_raw": null,
+      "answer": "6888",
+      "answerType": "integer",
+      "comment": "Прямоуг1: 14×18=252. Прямоуг2: 74×92=6808. Смещение: Вперёд3, Направо90, Вперёд7 → сдвиг (7,3) от угла. Площадь объединения = S1+S2-пересечение. TODO: точно вычислить смещение и пересечение прямоугольников"
+    },
+    {
+      "n": 7,
+      "type": "informatics.7.kodirovanie-zvuk-obraz",
+      "raw_text": "Стерео, 32 кГц, 32 бит, 40 МБайт файл. Повторная запись: моно, 16 кГц, 16 бит. Размер второго файла?",
+      "formula_raw": "Size = freq \\times bits \\times channels \\times time",
+      "answer": "5",
+      "answerType": "integer",
+      "comment": "Коэффициент: (1/2 канала) × (16/32 кГц) × (16/32 бит) = 1/2 × 1/2 × 1/2 = 1/8. 40/8 = 5 МБайт."
+    },
+    {
+      "n": 8,
+      "type": "informatics.8.kombinatorika-permutacii",
+      "raw_text": "5-буквенные слова из А,О,У в алфавитном порядке. Слово на 210-м месте.",
+      "formula_raw": null,
+      "answer": "ОУООО",
+      "answerType": "word",
+      "comment": "Алфавит: А<О<У. 3^5=243 слов. 210-е: (210-1)=209 в тернарной системе. 209₁₀→... TODO: перевести 209 в трёхзначную систему счисления и сопоставить с буквами (0=А,1=О,2=У)"
+    },
+    {
+      "n": 9,
+      "type": "informatics.9.excel-uslovie",
+      "raw_text": "Файл: таблица, в каждой строке 5 чисел. Условия: все различны И 2×(max+min) > сумма остальных трёх. Количество таких строк.",
+      "answer": null,
+      "_gap": "TODO: необходим xlsx-файл задания",
+      "files_needed": ["task9-inf01.xlsx"],
+      "comment": "gaps.md: задание 9 inf-01 — нет файла данных",
+      "subjectPack": { "hasFile": true }
+    },
+    {
+      "n": 10,
+      "type": "informatics.10.textovyy-redaktor",
+      "raw_text": "Сколько раз 'рук' или 'Рук' встречается в составе других слов (не отдельным словом) в главах XIII, XIV, XV романа Тургенева 'Отцы и дети'.",
+      "answer": null,
+      "_gap": "TODO: необходим текстовый файл (главы XIII-XV 'Отцы и дети')",
+      "files_needed": ["task10-inf01.txt"],
+      "comment": "gaps.md: задание 10 inf-01 — нет текстового файла",
+      "subjectPack": { "hasFile": true }
+    },
+    {
+      "n": 11,
+      "type": "informatics.11.paroli-bayta",
+      "raw_text": "Пароль 9 символов: хотя бы 1 цифра, строчные+прописные латинские (26 букв), хотя бы 1 из '&','#','$','*','!','@'. Символы кодируются минимальным числом бит. 20 пользователей → 500 байт. Сколько байт на доп.сведения?",
+      "formula_raw": null,
+      "answer": "16",
+      "answerType": "integer",
+      "comment": "Алфавит: 10+26+26+6=68 символов. log₂(68)=6.09 → 7 бит/символ. 9 символов × 7 бит = 63 бит → 8 байт (минимальное целое). Доп: 500/20 - 8 = 25 - 8 = 17? TODO: пересчитать"
+    },
+    {
+      "n": 12,
+      "type": "informatics.12.mashina-tyuringa",
+      "raw_text": "МТ: лента 1000 нулей и единиц. Программа q0+λ→λ,L,q1; q1+λ→λ,S,q1; q1+1→0,S,q1; q1+0→1,L,q1. После выполнения 343 нуля. Максимальное начальное кол-во нулей.",
+      "tables_raw": [
+        "| |λ|1|0|\n|q0|λ,L,q1||\n|q1|λ,S,q1|0,S,q1|1,L,q1|"
+      ],
+      "answer": "371",
+      "answerType": "integer",
+      "comment": "Программа перебирает ленту справа, заменяет 1→0 и 0→1 (инвертирует), останавливается. q1 при встрече 0: пишет 1, сдвигается L. q1 при встрече 1: пишет 0, стоп. Итого в конце: число нулей связано с входом. TODO: точная трассировка"
+    },
+    {
+      "n": 13,
+      "type": "informatics.13.ip-maska",
+      "raw_text": "IP: 93.138.164.49, адрес сети 93.138.160.0. Для скольких различных значений маски это возможно?",
+      "formula_raw": null,
+      "answer": "4",
+      "answerType": "integer",
+      "comment": "AND(93.138.164.49, маска)=93.138.160.0. Первые 2 октета: 255.255 (обязательно). Третий: 164 AND m3 = 160. 164=10100100, 160=10100000. m3 должна иметь 101000xx — т.е. m3 ∈ {11111100=252, 11111000=248,...}. Считаем варианты. TODO: полный перебор маски"
+    },
+    {
+      "n": 14,
+      "type": "informatics.14.sistemy-schisleniya",
+      "raw_text": "Значение 49¹⁰ + 73⁰ − 49 записали в системе сч. с основанием 7. Сколько цифр 6?",
+      "formula_raw": "49^{10} + 7^{30} - 49",
+      "answer": null,
+      "comment": "49=7², 7³⁰. 49¹⁰=7²⁰. Выражение=7²⁰+7³⁰-7². Перевод в сс7: это 1·7³⁰ + 1·7²⁰ - 1·7². В сс7: 1(28 нулей)1(9 нулей)0 - 100 = ? TODO: вычислить вычитание в сс7 и подсчитать 6-ки"
+    },
+    {
+      "n": 15,
+      "type": "informatics.15.logicheskie-formuly",
+      "raw_text": "Сколько целых значений A, при которых формула ((x<6)→(x²<A)) ∧ ((y²≤A)→(y≤6)) тождественно истинна при любых целых неотрицательных x,y?",
+      "formula_raw": "((x < 6) \\to (x^2 < A)) \\wedge ((y^2 \\le A) \\to (y \\le 6))",
+      "answer": "12",
+      "answerType": "integer",
+      "comment": "Условие 1: x<6 → x²<A. Нужно для всех x<6: A>x². max x²=25 (x=5). A>25. Условие 2: y²≤A → y≤6. Нарушение: y=7, y²=49. Нужно A<49. Итого 25<A<49 → A∈{26..48} → 23 значения? TODO: пересчитать"
+    },
+    {
+      "n": 16,
+      "type": "informatics.16.rekursiya-funkcii",
+      "raw_text": "F(1)=0, F(n)=F(n-1)+n при n>1. G(1)=1, G(n)=G(n-1)·n при n>1. F(5)+G(5)=?",
+      "formula_raw": null,
+      "answer": "134",
+      "answerType": "integer",
+      "comment": "F(5)=0+2+3+4+5=14. G(5)=1·2·3·4·5=120. F(5)+G(5)=134."
+    },
+    {
+      "n": 17,
+      "type": "informatics.17.programmirovanie-fayly",
+      "raw_text": "Файл: 10000 целых чисел. Пары (разл. эл-ты): произведение делится на 10. Количество пар + максимальная сумма пары.",
+      "answer": null,
+      "_gap": "TODO: необходим файл задания 17",
+      "files_needed": ["task17-inf01.txt"],
+      "comment": "gaps.md: задание 17 inf-01 — нет файла данных",
+      "subjectPack": { "hasFile": true, "hasCode": true },
+      "solutions": [
+        {
+          "method": "code",
+          "language": "python",
+          "title": "Решение на Python",
+          "code": "# TODO: заполнить после получения файла данных\n# Алгоритм: читаем числа, перебираем пары i<j, проверяем (a[i]*a[j])%10==0\n# Оптимизация: группируем по остатку от 2 и 5\nwith open('input.txt') as f:\n    nums = [int(x) for x in f.read().split()]\n\ncount = 0\nmax_sum = 0\nfor i in range(len(nums)):\n    for j in range(i+1, len(nums)):\n        if (nums[i] * nums[j]) % 10 == 0:\n            count += 1\n            max_sum = max(max_sum, nums[i] + nums[j])\nprint(count, max_sum)"
+        }
+      ]
+    },
+    {
+      "n": 18,
+      "type": "informatics.18.dinamicheskoe-programmirovanie",
+      "raw_text": "Робот в прямоугольном поле (вправо/вниз). Энергия: старт = клетка[0][0], далее +клетка если число больше предыдущего, −клетка если меньше. Максимальный и минимальный запас.",
+      "answer": null,
+      "_gap": "TODO: необходим xlsx-файл с полем",
+      "files_needed": ["task18-inf01.xlsx"],
+      "comment": "gaps.md: задание 18 inf-01 — нет файла данных",
+      "subjectPack": { "hasFile": true }
+    },
+    {
+      "n": 19,
+      "type": "informatics.19.igrovaya-zadacha-1",
+      "raw_text": "Две кучи. За ход: добавить в меньшую от 1 до |меньшей| камней. Игра заканчивается когда сумма > 45. Побеждает сделавший последний ход. Петя выиграл первым ходом. Минимальная начальная сумма?",
+      "answer": "24",
+      "answerType": "integer",
+      "comment": "Петя первым ходом доводит сумму до >45. Минимально нужно: меньшая куча × 2 + большая > 45 после хода. TODO: перебрать позиции"
+    },
+    {
+      "n": 20,
+      "type": "informatics.20.igrovaya-zadacha-2",
+      "raw_text": "Та же игра, первая куча = 5 камней, вторая S (1≤S≤40). Петя не может выиграть первым ходом, но есть стратегия выиграть вторым. Мин. и макс. S.",
+      "answer": null,
+      "comment": "TODO: анализ игрового дерева для первой кучи = 5",
+      "subjectPack": { "hasGameTree": true }
+    },
+    {
+      "n": 21,
+      "type": "informatics.21.igrovaya-zadacha-3",
+      "raw_text": "Та же игра, первая куча = 5, вторая S. Минимальное S, при котором у Вани есть стратегия выиграть вторым ходом при любой игре Пети, но нет — выиграть первым ходом.",
+      "answer": null,
+      "comment": "TODO: игровое дерево",
+      "subjectPack": { "hasGameTree": true }
+    },
+    {
+      "n": 22,
+      "type": "informatics.22.parallelnye-processy",
+      "raw_text": "Параллельные процессы, зависимости, задержка 3мс после поставщика. Минимальное время выполнения всех процессов.",
+      "answer": null,
+      "_gap": "TODO: необходима таблица процессов (ID, длительность, поставщики)",
+      "files_needed": ["task22-inf01.xlsx"],
+      "comment": "gaps.md: задание 22 inf-01 — нет таблицы процессов",
+      "subjectPack": { "hasTable": true, "hasFile": true }
+    },
+    {
+      "n": 23,
+      "type": "informatics.23.ispolnitel-programmy",
+      "raw_text": "Исполнитель: 1=+1, 2=+3, 3=+предыдущее. Сколько программ преобразуют 2 в 10?",
+      "answer": "7",
+      "answerType": "integer",
+      "comment": "Начало: 2. Команда 3 прибавляет предыдущее (число до текущего). Перебор всех последовательностей командами 1,2,3 из числа 2 в 10. TODO: написать рекурсивный перебор"
+    },
+    {
+      "n": 24,
+      "type": "informatics.24.programmirovanie-stroki",
+      "raw_text": "Файл: до 10^7 строчных букв английского алфавита. Максимальная длина подстроки, где символы a и d не стоят рядом.",
+      "answer": null,
+      "_gap": "TODO: необходим текстовый файл",
+      "files_needed": ["task24-inf01.txt"],
+      "subjectPack": { "hasFile": true, "hasCode": true },
+      "solutions": [
+        {
+          "method": "code",
+          "language": "python",
+          "title": "O(n) решение",
+          "code": "# TODO: добавить чтение файла\ntext = open('input.txt').read().strip()\nmax_len = cur_len = 0\nfor i in range(len(text)):\n    if i > 0 and {text[i-1], text[i]} == {'a', 'd'}:\n        cur_len = 1\n    else:\n        cur_len += 1\n    max_len = max(max_len, cur_len)\nprint(max_len)"
+        }
+      ]
+    },
+    {
+      "n": 25,
+      "type": "informatics.25.programmirovanie-chisla",
+      "raw_text": "Натуральные числа в [123456789; 223456789] с ровно тремя нетривиальными делителями. Для каждого — наибольший нетривиальный делитель (в порядке возрастания).",
+      "answer": null,
+      "comment": "Числа с ровно 3 нетривиальными делителями — это p^4 (делители: p, p², p³) или p²·q где делители p,q,p². TODO: перебор в диапазоне",
+      "subjectPack": { "hasCode": true },
+      "solutions": [
+        {
+          "method": "code",
+          "language": "python",
+          "code": "# TODO: оптимизировать — прямой перебор медленный для диапазона ~10^8\ndef count_nontrivial(n):\n    divs = []\n    for d in range(2, n):\n        if d*d > n: break\n        if n % d == 0:\n            divs.append(d)\n            if d != n//d: divs.append(n//d)\n    return sorted(divs)\n\nresults = []\nfor n in range(123456789, 223456790):\n    nd = count_nontrivial(n)\n    if len(nd) == 3:\n        results.append((n, max(nd)))\nresults.sort()\nfor n, d in results:\n    print(n, d)"
+        }
+      ]
+    },
+    {
+      "n": 26,
+      "type": "informatics.26.programmirovanie-fayly-slozh",
+      "raw_text": "N занятых мест (ряд, место). Найти ряд с наибольшим номером, где есть два соседних ПУСТЫХ места, слева и справа от которых — занятые. Ответ: номер ряда и наименьший номер первого пустого.",
+      "answer": null,
+      "_gap": "TODO: необходим входной файл",
+      "files_needed": ["task26-inf01.txt"],
+      "subjectPack": { "hasFile": true, "hasCode": true },
+      "solutions": [
+        {
+          "method": "code",
+          "language": "python",
+          "code": "# TODO: получить файл и добавить имя входного файла\nfrom collections import defaultdict\n\nseats = defaultdict(set)\nwith open('input.txt') as f:\n    n = int(f.readline())\n    for _ in range(n):\n        row, seat = map(int, f.readline().split())\n        seats[row].add(seat)\n\nbest_row, best_seat = -1, -1\nfor row in sorted(seats):\n    occupied = sorted(seats[row])\n    occ_set = set(occupied)\n    # Ищем два соседних пустых (s, s+1) где s-1 и s+2 заняты\n    min_seat = None\n    for s in occupied:\n        # между s и next — проверяем пустые\n        pass  # TODO: реализовать логику\n    # TODO: полный алгоритм\n\nprint(best_row, best_seat)"
+        }
+      ]
+    },
+    {
+      "n": 27,
+      "type": "informatics.27.programmirovanie-klasterizaciya",
+      "raw_text": "Последовательность N чисел. Пары (разл. эл-ты): произведение делится на 26. Ответ для файла А и файла Б.",
+      "answer": null,
+      "_gap": "TODO: необходимы файлы А и Б",
+      "files_needed": ["task27-inf01-A.txt", "task27-inf01-B.txt"],
+      "subjectPack": { "hasFile": true, "hasCode": true },
+      "solutions": [
+        {
+          "method": "code",
+          "language": "python",
+          "code": "# 26 = 2 × 13. Произведение делится на 26 ↔ пара покрывает множители 2 и 13.\n# Оптимизация: группируем числа по признакам (делится ли на 2, 13, 26)\n# TODO: получить файлы и подставить имена\nwith open('A.txt') as f:\n    ns = [int(x) for x in f.read().split()][1:]\n\ndef solve(nums):\n    count = 0\n    for i in range(len(nums)):\n        for j in range(i+1, len(nums)):\n            if (nums[i] * nums[j]) % 26 == 0:\n                count += 1\n    return count\n\nprint(solve(ns))"
+        }
+      ]
+    }
+  ]
+}

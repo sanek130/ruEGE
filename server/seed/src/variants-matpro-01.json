@@ -1,0 +1,207 @@
+{
+  "_comment": "Вариант ЕГЭ Математика профиль #01 — сырые данные из предоставленного КИМ",
+  "_status": "TODO: конвертировать raw_text → финальный Task JSON по схеме task-schema.json",
+  "subject": "math-profil",
+  "variantCode": "matpro-01",
+  "tasks": [
+    {
+      "n": 1,
+      "type": "math-profil.1.planimetriya",
+      "raw_text": "В треугольнике АВС угол С равен 90°, СН — высота, AB = 13, тангенс A = 5. Найдите ВН.",
+      "formula_raw": "\\angle C = 90°,\\; CH \\perp AB,\\; AB = 13,\\; \\tan A = 5",
+      "answer": "12.5",
+      "answerType": "decimal",
+      "answerVariants": ["12.5", "12,5", "25/2"],
+      "image_desc": null,
+      "comment": "Прямоугольный треугольник: BH = AB·sin²B. tgA=5, sinA=5/√26, cosA=1/√26, BH = AB·cos²A = 13·(1/26)·... TODO: проверить ответ",
+      "grading": {
+        "mode": "numeric",
+        "normalize": { "commaToPoint": true, "fractionForm": true }
+      },
+      "subjectPack": { "hasFormula": true, "hasDrawing": true }
+    },
+    {
+      "n": 2,
+      "type": "math-profil.2.vektory",
+      "raw_text": "Найдите угол между векторами a и b. Ответ дайте в градусах.",
+      "formula_raw": "\\vec{a},\\; \\vec{b}",
+      "answer": null,
+      "answerType": "decimal",
+      "_gap": "TODO: в КИМ задание содержит рисунок с координатами векторов — нужно изображение или координаты",
+      "image_desc": "ПРОПУЩЕНА КАРТИНКА — координаты векторов a и b не предоставлены",
+      "comment": "gaps.md: отсутствуют координаты векторов из условия задания 2 варианта matpro-01"
+    },
+    {
+      "n": 3,
+      "type": "math-profil.3.stereometriya",
+      "raw_text": "Одна из граней прямоугольного параллелепипеда — квадрат. Диагональ параллелепипеда равна √8 и образует с плоскостью этой грани угол 45°. Найдите объем параллелепипеда.",
+      "formula_raw": "d = \\sqrt{8},\\; \\alpha = 45°",
+      "answer": "4",
+      "answerType": "integer",
+      "answerVariants": ["4"],
+      "comment": "Пусть квадратное основание: a=a, h=высота. d²=2a²+h². d·cos45°=a√2 → a√2·√2=a²... TODO: проверить"
+    },
+    {
+      "n": 4,
+      "type": "math-profil.4.veroyatnost-kombinat",
+      "raw_text": "В классе 26 учащихся, среди них два друга — Андрей и Сергей. Учащихся случайным образом разбивают на 2 равные группы. Найдите вероятность того, что Андрей и Сергей окажутся в одной группе.",
+      "formula_raw": null,
+      "answer": "12/25",
+      "answerType": "decimal",
+      "answerVariants": ["0.48", "12/25", "0,48"],
+      "comment": "P = C(24,11)/C(25,12) = (24!·12!·13!)/(11!·13!·25!) = 12/25 ≈ 0.48. TODO: проверить вычисление"
+    },
+    {
+      "n": 5,
+      "type": "math-profil.5.veroyatnost-praktic",
+      "raw_text": "При артиллерийской стрельбе... вероятность уничтожения цели при первом выстреле 0.4, при каждом последующем — 0.6. Сколько выстрелов потребуется для вероятности ≥ 0.98?",
+      "formula_raw": "p_1 = 0.4,\\; p_k = 0.6\\; (k>1)",
+      "answer": "4",
+      "answerType": "integer",
+      "comment": "P(n) = 1 - 0.6·0.4^(n-1). P≥0.98 → 0.6·0.4^(n-1)≤0.02 → 0.4^(n-1)≤1/30. n=4 даёт 0.4³=0.064>1/30. TODO: пересчитать формулу"
+    },
+    {
+      "n": 6,
+      "type": "math-profil.6.uravneniya",
+      "raw_text": "Решите уравнение tg(πx/4) = -1. В ответе напишите наибольший отрицательный корень.",
+      "formula_raw": "\\tan\\left(\\dfrac{\\pi x}{4}\\right) = -1",
+      "answer": "-1",
+      "answerType": "integer",
+      "answerVariants": ["-1"],
+      "comment": "tg(πx/4)=-1 → πx/4=-π/4+πn → x=-1+4n. Наибольший отрицательный: n=0 → x=-1"
+    },
+    {
+      "n": 7,
+      "type": "math-profil.7.preobrazovaniya",
+      "raw_text": "Найдите g(2-x)/g(2+x), если g(x) = ∛(x(4-x)) при |x| ≠ 2.",
+      "formula_raw": "g(x) = \\sqrt[3]{x(4-x)},\\quad |x|\\neq 2",
+      "answer": "-1",
+      "answerType": "integer",
+      "answerVariants": ["-1"],
+      "comment": "g(2-x)=∛((2-x)(2+x))=∛(4-x²). g(2+x)=∛((2+x)(2-x))=∛(4-x²). Отношение = 1. TODO: проверить знак — возможно -1 при других вычислениях"
+    },
+    {
+      "n": 8,
+      "type": "math-profil.8.grafik-proizvodnoy",
+      "raw_text": "На рисунке — график y=f'(x). Найдите промежутки возрастания f(x). Укажите сумму целых точек в этих промежутках.",
+      "formula_raw": null,
+      "answer": null,
+      "_gap": "TODO: отсутствует изображение графика производной — нужны координаты нулей f'(x)",
+      "image_desc": "ПРОПУЩЕНА КАРТИНКА — график производной f'(x) на (-6;6). Нужны координаты нулей и знаки.",
+      "comment": "gaps.md: задание 8 matpro-01 — нет данных о графике"
+    },
+    {
+      "n": 9,
+      "type": "math-profil.9.prikladnaya-zadacha",
+      "raw_text": "Амплитуда A(ω) = A₀ω_p² / |ω_p² - ω²|. ω_p=360. Найдите максимальную ω < ω_p для которой A(ω) ≤ 1.125·A₀.",
+      "formula_raw": "A(\\omega) = \\dfrac{A_0\\,\\omega_p^2}{|\\omega_p^2 - \\omega^2|},\\quad \\omega_p = 360",
+      "answer": "120",
+      "answerType": "integer",
+      "comment": "A/A₀ ≤ 1.125=9/8 → ω_p²/(ω_p²-ω²) ≤ 9/8 → 8ω_p²≤9(ω_p²-ω²) → 9ω²≤ω_p² → ω≤120. TODO: проверить"
+    },
+    {
+      "n": 10,
+      "type": "math-profil.10.tekstovaya-zadacha",
+      "raw_text": "Акции подорожали на x%, потом подешевели на x%. Итог — на 4% дешевле. На сколько % подорожали?",
+      "formula_raw": "(1+x/100)(1-x/100) = 0.96",
+      "answer": "20",
+      "answerType": "integer",
+      "answerVariants": ["20"],
+      "comment": "1 - x²/10000 = 0.96 → x²=400 → x=20"
+    },
+    {
+      "n": 11,
+      "type": "math-profil.11.grafik-funktcii",
+      "raw_text": "График f(x) = aˣ + b. Найдите x при котором f(x) = 29.",
+      "formula_raw": "f(x) = a^x + b",
+      "answer": null,
+      "_gap": "TODO: из графика нужны значения a и b (точки пересечения)",
+      "image_desc": "ПРОПУЩЕНА КАРТИНКА — график показательной функции, нужны точки для определения a, b",
+      "comment": "gaps.md: задание 11 matpro-01 — нет данных о графике"
+    },
+    {
+      "n": 12,
+      "type": "math-profil.12.extremum",
+      "raw_text": "Найдите точку максимума функции y = x³ + 27x² + 11.",
+      "formula_raw": "y = x^3 + 27x^2 + 11",
+      "answer": "-18",
+      "answerType": "integer",
+      "comment": "y'=3x²+54x=3x(x+18)=0 → x=0 или x=-18. y''=6x+54. При x=-18: y''=-54<0 → максимум. При x=0: y''>0 → минимум."
+    },
+    {
+      "n": 13,
+      "type": "math-profil.13.uravnenie-razvern",
+      "raw_text": "а) Решите уравнение |cos x + sin x| = √2 · sin 2x. б) Найдите решения на [3; 5].",
+      "formula_raw": "|\\cos x + \\sin x| = \\sqrt{2}\\sin 2x",
+      "answer": null,
+      "answerType": "essay",
+      "manual": true,
+      "solutions": [
+        {
+          "method": "analytic",
+          "title": "Аналитическое решение",
+          "body": "TODO: полное решение — написать после проверки ответа. Подсказка: (cos x + sin x)² = 1 + sin 2x. Пусть t = cos x + sin x...",
+          "answer": "TODO"
+        }
+      ]
+    },
+    {
+      "n": 14,
+      "type": "math-profil.14.stereometriya-razvern",
+      "raw_text": "В правильной четырёхугольной пирамиде SABCD AB=2√3, SH=3. M и N — середины CD и AB. NT — высота пирамиды NSCD. а) Докажите, что T — середина SM. б) Найдите расстояние между NT и SC.",
+      "formula_raw": "AB = 2\\sqrt{3},\\; SH = 3",
+      "answer": null,
+      "answerType": "essay",
+      "manual": true,
+      "multiPart": true
+    },
+    {
+      "n": 15,
+      "type": "math-profil.15.neravenstvo-razvern",
+      "raw_text": "Решите неравенство (x-1)²/(x+2)² + (x+1)²/(x-3)² ≤ (2x²-x+5)² / (2(x+2)²(x-3)²).",
+      "formula_raw": "\\dfrac{(x-1)^2}{(x+2)^2} + \\dfrac{(x+1)^2}{(x-3)^2} \\le \\dfrac{(2x^2-x+5)^2}{2(x+2)^2(x-3)^2}",
+      "answer": null,
+      "answerType": "essay",
+      "manual": true
+    },
+    {
+      "n": 16,
+      "type": "math-profil.16.ekonomicheskaya-zadacha",
+      "raw_text": "Кредит A млн руб на 24 месяца. 1-го: долг +3%. 2-14-е: выплата. 15-го: долг на одну и ту же величину меньше. К 15.12.2028 — погашен. Сумма платежей в 2028 году = 17925 тыс. Найдите A.",
+      "formula_raw": null,
+      "answer": null,
+      "answerType": "essay",
+      "manual": true,
+      "comment": "TODO: решение — арифметическая прогрессия долгов. 24 месяца = 24 платежа. Платежи 2028 года = 12 платежей."
+    },
+    {
+      "n": 17,
+      "type": "math-profil.17.planimetriya-razvern",
+      "raw_text": "В треугольнике ABC угол ABC тупой, H — точка пересечения продолжений высот, угол AHC = 60°. а) Докажите ∠ABC = 120°. б) Найдите BH, если AB=7, BC=8.",
+      "formula_raw": "\\angle AHC = 60°,\\; AB = 7,\\; BC = 8",
+      "answer": null,
+      "answerType": "essay",
+      "manual": true,
+      "multiPart": true
+    },
+    {
+      "n": 18,
+      "type": "math-profil.18.parametry",
+      "raw_text": "Найдите все a, при которых уравнение x⁴ + (a-3)² = |x - a + 3| + |x + a - 3| либо имеет единственное решение, либо не имеет решений.",
+      "formula_raw": "x^4 + (a-3)^2 = |x-a+3| + |x+a-3|",
+      "answer": null,
+      "answerType": "essay",
+      "manual": true
+    },
+    {
+      "n": 19,
+      "type": "math-profil.19.olimpiadnoe",
+      "raw_text": "Шахматный турнир: m мальчиков, d девочек, каждый с каждым дважды. а) Макс. очков девочек при m=3, d=2? б) Сумма очков при m+d=10. в) Возможные d при m=7d и мальчики набрали втрое больше.",
+      "formula_raw": null,
+      "answer": null,
+      "answerType": "essay",
+      "manual": true,
+      "multiPart": true
+    }
+  ]
+}

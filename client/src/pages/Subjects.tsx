@@ -5,7 +5,7 @@ import './subjects.css';
 
 const featured = [
   { slug: 'russian', mark: 'Аа' },
-  { slug: 'math', mark: 'π' },
+  { slug: 'math-profil', mark: 'π' },
   { slug: 'informatics', mark: '</>' },
 ];
 

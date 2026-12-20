@@ -1,0 +1,234 @@
+{
+  "_comment": "Дополнение к существующему русскому банку — варианты rus-01 и rus-02 из КИМ",
+  "_note": "Основной банк уже есть в server/seed/src/tasks.json. Здесь только расширения subjectPack и assets для миграции.",
+  "subject": "russian",
+  "variants": ["rus-01", "rus-02"],
+  "_migration": "Back-compat слой: старые поля answer/answerType/type → новая схема без потери данных",
+  
+  "tasks_additions": [
+    {
+      "n": 1,
+      "variantCode": "rus-01",
+      "seedKey_match": "rus-01-n1",
+      "raw_text": "Самостоятельно подберите предлог, который должен стоять на месте пропуска в первом предложении текста.",
+      "answer": "TODO: предлог из текста пассажа (пропущен текст)",
+      "answerType": "word",
+      "_gap": "TODO: необходим полный текст пассажа rus-01 — он не предоставлен в КИМ",
+      "subjectPack": {
+        "hasTextBlock": true,
+        "gapType": "single-word",
+        "ruleSlug": "svyaz-soyuzy"
+      },
+      "assets": {
+        "textBlock": {
+          "text": "TODO: вставить текст пассажа",
+          "gaps": [{ "i": 0, "options": [], "correct": "TODO" }]
+        }
+      }
+    },
+    {
+      "n": 2,
+      "variantCode": "rus-01",
+      "raw_text": "В тексте выделено 5 слов. Укажите варианты, где лексическое значение соответствует значению в тексте.",
+      "answer": "24",
+      "answerType": "digits",
+      "subjectPack": { "hasTextBlock": true }
+    },
+    {
+      "n": 3,
+      "variantCode": "rus-01",
+      "raw_text": "Верные характеристики фрагмента текста (стиль, синтаксис, функции).",
+      "answer": "245",
+      "answerType": "digits",
+      "subjectPack": { "hasTextBlock": true }
+    },
+    {
+      "n": 4,
+      "variantCode": "rus-01",
+      "raw_text": "Верно выделена буква ударного гласного.",
+      "tables_raw": ["1) кАшлянуть, 2) диспАнсер, 3) корЫсть, 4) послалА, 5) срЕдства"],
+      "answer": "134",
+      "answerType": "digits",
+      "subjectPack": { "ruleSlug": "udarenie-glag" }
+    },
+    {
+      "n": 5,
+      "variantCode": "rus-01",
+      "raw_text": "НЕВЕРНО употреблено выделенное слово. Исправьте: 'ГРОМОЗДКИМ', 'УНИЖЕННЫЕ', 'ДВОЙСТВЕННЫЕ', 'ПРИЗНАНИЕ'.",
+      "answer": "унизительные",
+      "answerType": "word",
+      "subjectPack": { "ruleSlug": "paronimy" }
+    },
+    {
+      "n": 6,
+      "variantCode": "rus-01",
+      "raw_text": "Лексическая ошибка: 'производило... фурор'.",
+      "answer": "впечатление",
+      "answerType": "word",
+      "subjectPack": { "ruleSlug": "pleonazm" }
+    },
+    {
+      "n": 7,
+      "variantCode": "rus-01",
+      "raw_text": "Грамматическая ошибка: ПОВЕСЕЛЕЕ, КРИТЕРИЕВ, ПРОРОНЯЯ, ОБОИХ, ТАРИФУ.",
+      "answer": "проронив",
+      "answerType": "word",
+      "comment": "ПРОРОНЯЯ — деепричастие от ПРОНЯТЬ, правильно ПРОРОНИВ"
+    },
+    {
+      "n": 8,
+      "variantCode": "rus-01",
+      "raw_text": "Соответствие грамматических ошибок и предложений А→?, Б→?, В→?, Г→?, Д→?",
+      "answer": "47831",
+      "answerType": "sequence",
+      "matching": {
+        "leftTitle": "Грамматические ошибки",
+        "rightTitle": "Предложения",
+        "left": ["А) причастный оборот", "Б) падежная форма", "В) деепричастный оборот", "Г) несогласованное приложение", "Д) связь подлеж./сказуем."],
+        "right": ["1","2","3","4","5","6","7","8","9"]
+      }
+    },
+    {
+      "n": 9,
+      "variantCode": "rus-01",
+      "answer": "15",
+      "answerType": "digits",
+      "comment": "Строка 1: карабкаться/кавалерия/макнуть=А. Строка 5: обоняние/поросль/пловчиха=О. TODO: проверить остальные строки"
+    },
+    {
+      "n": 10,
+      "variantCode": "rus-01",
+      "answer": "12",
+      "answerType": "digits",
+      "comment": "Строка 1: преобразовать/пренеприятный/преследовать=ПРЕ. Строка 2: сверхъестественный/съёмка/двухъярусный=Ъ. TODO: проверить"
+    },
+    {
+      "n": 11,
+      "variantCode": "rus-01",
+      "answer": "34",
+      "answerType": "digits",
+      "comment": "TODO: проверить по правилам суффиксов"
+    },
+    {
+      "n": 12,
+      "variantCode": "rus-01",
+      "answer": "14",
+      "answerType": "digits"
+    },
+    {
+      "n": 13,
+      "variantCode": "rus-01",
+      "answer": "15",
+      "answerType": "digits"
+    },
+    {
+      "n": 14,
+      "variantCode": "rus-01",
+      "answer": "14",
+      "answerType": "digits"
+    },
+    {
+      "n": 15,
+      "variantCode": "rus-01",
+      "answer": "14",
+      "answerType": "digits"
+    },
+    {
+      "n": 16,
+      "variantCode": "rus-01",
+      "answer": "24",
+      "answerType": "digits"
+    },
+    {
+      "n": 17,
+      "variantCode": "rus-01",
+      "answer": "13",
+      "answerType": "digits"
+    },
+    {
+      "n": 18,
+      "variantCode": "rus-01",
+      "answer": "34",
+      "answerType": "digits"
+    },
+    {
+      "n": 19,
+      "variantCode": "rus-01",
+      "answer": "145",
+      "answerType": "digits"
+    },
+    {
+      "n": 20,
+      "variantCode": "rus-01",
+      "answer": "14",
+      "answerType": "digits"
+    },
+    {
+      "n": 21,
+      "variantCode": "rus-01",
+      "answer": "35",
+      "answerType": "digits",
+      "comment": "Тире как тире между подлежащим и сказуемым (пред.1,6) и тире при обособлении (пред.3,4,5). TODO: точная разметка"
+    },
+    {
+      "n": 22,
+      "variantCode": "rus-01",
+      "answer": "63274",
+      "answerType": "sequence",
+      "comment": "А→сравнение, Б→параллелизм, В→антитеза, Г→парцелляция, Д→рит.вопрос. TODO: проверить по тексту стихотворения Евтушенко"
+    },
+    {
+      "n": 23,
+      "variantCode": "rus-01",
+      "answer": "23",
+      "answerType": "digits",
+      "subjectPack": { "hasTextBlock": true }
+    },
+    {
+      "n": 24,
+      "variantCode": "rus-01",
+      "answer": "24",
+      "answerType": "digits",
+      "subjectPack": { "hasTextBlock": true }
+    },
+    {
+      "n": 25,
+      "variantCode": "rus-01",
+      "answer": "не в состоянии",
+      "answerType": "word",
+      "comment": "Фразеологизм из предл. 12-16 текста о Байкале"
+    },
+    {
+      "n": 26,
+      "variantCode": "rus-01",
+      "answer": "26",
+      "answerType": "digits",
+      "comment": "Предложения 2 и 6 связаны с предыдущими личным местоимением (его, они)"
+    },
+    {
+      "n": 27,
+      "variantCode": "rus-01",
+      "raw_text": "Сочинение по проблеме: 'Как влияет природа на человека?' По тексту В.Распутина о Байкале.",
+      "answer": null,
+      "answerType": "essay",
+      "manual": true,
+      "rubric": {
+        "К1": { "label": "Отражение позиции автора", "max": 1 },
+        "К2": { "label": "Комментарий с двумя примерами", "max": 3 },
+        "К3": { "label": "Собственное отношение", "max": 2 },
+        "К4": { "label": "Фактологическая точность", "max": 1 },
+        "К5": { "label": "Логичность", "max": 2 },
+        "К6": { "label": "Этические нормы", "max": 1 },
+        "К7": { "label": "Орфография", "max": 3 },
+        "К8": { "label": "Пунктуация", "max": 3 },
+        "К9": { "label": "Грамматика", "max": 3 },
+        "К10": { "label": "Речевые нормы", "max": 3 }
+      },
+      "assets": {
+        "textBlock": {
+          "text": "TODO: вставить полный текст В.Распутина о Байкале из пассажа rus-01"
+        }
+      }
+    }
+  ]
+}
