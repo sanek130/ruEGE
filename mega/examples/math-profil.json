@@ -1,0 +1,257 @@
+{
+  "subject": "math-profil",
+  "n": 18,
+  "type": "math-profil.18.parametry",
+  "seedKey": "math-profil-00-n18",
+  "difficulty": null,
+  "instruction": "TODO(слабая-модель): из варианта X №18: команда из raw_text",
+  "body": "TODO(слабая-модель): из варианта X №18: остаток raw_text",
+  "answer": "",
+  "answerVariants": [],
+  "answerType": "essay",
+  "manual": true,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": "analytic",
+      "title": "Решение 1",
+      "body": "TODO(слабая-модель): из варианта X №18: текст из авторского разбора",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "param-slider",
+    "hint-spoiler"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "t": 0,
+            "question": "TODO(слабая-модель): из варианта X №18: вопрос из сценария",
+            "answer": "TODO(слабая-модель): из варианта X №18: ключ вопроса из сценария",
+            "distractors": [
+              "TODO(слабая-модель): из варианта X №18: ловушка из проверенных ошибок"
+            ],
+            "branch": {
+              "understood": "next",
+              "retryChapter": 1
+            }
+          }
+        ],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [
+            0
+          ],
+          "formulaAt": [
+            0
+          ]
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1
+      }
+    },
+    "voice": {
+      "script": "TODO(слабая-модель): из варианта X №18: сценарий озвучки условия без решения",
+      "speed": 1,
+      "voiceId": null
+    },
+    "formula": {
+      "latex": "TODO(слабая-модель): из варианта X №18: LaTeX из formula_raw"
+    },
+    "graph": [],
+    "simulation": {
+      "type": "slider",
+      "params": [
+        {
+          "id": "a",
+          "min": null,
+          "max": null,
+          "step": null,
+          "initial": null
+        }
+      ],
+      "stateSchema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "a"
+        ]
+      }
+    }
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "graph",
+      "formula",
+      "simulation",
+      "essayEditor",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "param-slider",
+      "hint-spoiler"
+    ],
+    "layout": "graph-wide"
+  },
+  "grading": {
+    "mode": "manual",
+    "normalize": {},
+    "partialScore": true,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true,
+    "hasGraphImage": true,
+    "hasSolutionSteps": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 18,
+        "field": "/instruction",
+        "what": "Нет команды",
+        "howToFix": "TODO(слабая-модель): перенести команду из raw_text",
+        "priority": "critical"
+      },
+      {
+        "taskN": 18,
+        "field": "/body",
+        "what": "Нет условия",
+        "howToFix": "TODO(слабая-модель): перенести остаток raw_text",
+        "priority": "critical"
+      },
+      {
+        "taskN": 18,
+        "field": "/solutions",
+        "what": "Нет разбора",
+        "howToFix": "TODO(слабая-модель): перенести авторские решения и подтверждения проверки",
+        "priority": "major"
+      },
+      {
+        "taskN": 18,
+        "field": "/assets/media/video",
+        "what": "Нет записи",
+        "howToFix": "TODO(слабая-модель): из медиакаталога взять poster, URL и монтажный лист",
+        "priority": "minor"
+      },
+      {
+        "taskN": 18,
+        "field": "/difficulty",
+        "what": "Не получена сложность",
+        "howToFix": "TODO(слабая-модель): перенести уровень из разметки редактора",
+        "priority": "major"
+      },
+      {
+        "taskN": 18,
+        "field": "/seedKey",
+        "what": "Не задан номер варианта",
+        "howToFix": "TODO(слабая-модель): заменить 00 на NN каталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 18,
+        "field": "/assets/formula/latex",
+        "what": "Нет формулы",
+        "howToFix": "TODO(слабая-модель): перенести formula_raw",
+        "priority": "critical"
+      },
+      {
+        "taskN": 18,
+        "field": "/assets/graph",
+        "what": "Не подтверждён график",
+        "howToFix": "TODO(слабая-модель): перенести график из media или снять флаг после сверки КИМ",
+        "priority": "critical"
+      },
+      {
+        "taskN": 18,
+        "field": "/assets/simulation/params",
+        "what": "Нет диапазона",
+        "howToFix": "TODO(слабая-модель): перенести границы и шаг из паспорта симуляции",
+        "priority": "major"
+      },
+      {
+        "taskN": 18,
+        "field": "/rubric",
+        "what": "Нет критериев",
+        "howToFix": "TODO(слабая-модель): перенести рубрику и получить подпись эксперта для каждого решения",
+        "priority": "major"
+      },
+      {
+        "taskN": 18,
+        "field": "/assets/voice/script",
+        "what": "Нет текста озвучки",
+        "howToFix": "TODO(слабая-модель): взять утверждённый сценарий чтения условия или снять озвучку",
+        "priority": "minor"
+      }
+    ]
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 22,
+    "cognitiveLoad": 5,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "parameters",
+    "functions",
+    "proof"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "rubric": null
+}

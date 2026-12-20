@@ -1,0 +1,2156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:ruege:task-full:v1",
+  "title": "ruEGE • TaskFull v1",
+  "description": "Draft-07. Независимый профиль черновика на базе be95be8. Для выпуска дополнительно применить исходную схему и parser-contract.md.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "subject": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z-]*$"
+    },
+    "n": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Slug типа задания в формате <subject>.<n>.<slug>. Примеры: russian.5.paronimy, math-profil.13.uravnenie-razvern, informatics.14.sistemy-schisleniya",
+      "pattern": "^[a-z\\-]+\\.\\d+\\.[a-z\\-]+$"
+    },
+    "difficulty": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 3
+    },
+    "instruction": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "HTML/Markdown текст инструкции (что нужно сделать)"
+    },
+    "body": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "HTML/Markdown тело задания (условие, текст)"
+    },
+    "answer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Эталонный ответ (строка). Для essay — пусто/null."
+    },
+    "answerType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "digits",
+        "sequence",
+        "word",
+        "essay",
+        "integer",
+        "decimal",
+        "formula",
+        "code",
+        "stdout",
+        "text",
+        "truthTable",
+        "dpTable",
+        "gameTree",
+        "file",
+        null
+      ],
+      "description": "Тип/формат ответа. Определяет логику нормализации и автопроверки."
+    },
+    "answerVariants": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "Допустимые варианты ответа (при неоднозначной записи). Пример: ['2.5', '5/2', '2,5']"
+    },
+    "manual": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": false,
+      "description": "true — ручная проверка учителем (сочинение, развёрнутые математика 13–18)"
+    },
+    "multiPart": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": false,
+      "description": "Задание состоит из пунктов (а) и (б) — матем. 14, 17, инф. 19–21"
+    },
+    "passage": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ObjectId пассажа (общий текст для рус. 1–3, 23–26)"
+    },
+    "matching": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Для заданий с соответствием (рус. 8, 22)",
+      "properties": {
+        "leftTitle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rightTitle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "left": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "right": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "solutions": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "Эталонные решения (хотя бы одно для заданий с кодом/формулами)",
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "analytic",
+              "graph",
+              "code",
+              "enumerate",
+              "visual",
+              "table",
+              null
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Markdown-разбор"
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Код решения (Python/Pascal)"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "python",
+              "pascal",
+              "kumir",
+              null
+            ]
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifiedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "explanations": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "level": {
+                  "enum": [
+                    "simple",
+                    "standard",
+                    "advanced",
+                    null
+                  ]
+                },
+                "body": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "ID плюшек из TOOL_REGISTRY, доступных для этого задания"
+    },
+    "rubric": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Рубрика оценивания для ручных заданий. Формат: { К1: { label, max, requires? }, ... }"
+    },
+    "rules": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "Slug'и правил из russian-rules.js, всплывающих как плюшка 'правило'"
+    },
+    "hints": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "Трёхуровневые подсказки: [намёк, схема, полное решение]"
+    },
+    "explanation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Краткое объяснение ответа (показывается после проверки)"
+    },
+    "source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seedKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "importKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "visibility": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "public",
+        "unlisted",
+        "private",
+        null
+      ],
+      "default": "public"
+    },
+    "assets": {
+      "$ref": "#/definitions/Assets",
+      "description": "Вложенные ресурсы задания (таблицы, код, граф, формулы, тексты, файлы, видео)"
+    },
+    "runtime": {
+      "$ref": "#/definitions/Runtime",
+      "description": "Конфигурация запуска кода (sandbox) — актуально для информатики, опционально для математики"
+    },
+    "render": {
+      "$ref": "#/definitions/Render",
+      "description": "Порядок блоков показа ученику и включённые плюшки"
+    },
+    "editorProfile": {
+      "$ref": "#/definitions/EditorProfile",
+      "description": "Набор функций редактирования для учителя (тип-зависимый)"
+    },
+    "grading": {
+      "$ref": "#/definitions/Grading",
+      "description": "Правила автопроверки ответа"
+    },
+    "subjectPack": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Предметное расширение — специфичные данные предмета, не входящие в базовую схему",
+      "properties": {
+        "hasFormula": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasDrawing": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasGraphImage": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasCode": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasFile": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasTable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasGraph": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasGameTree": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasMTTable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasSolutionSteps": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasBinaryTree": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasGraphics": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "multiPart": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "meta": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Метаданные миграции / совместимость со старыми полями",
+      "properties": {
+        "legacyType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Старое значение поля type (до введения slug-формата)"
+        },
+        "legacyAnswerMode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Старое поле answer в russian.js (digits/word/essay/sequence)"
+        },
+        "migratedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "migrationNotes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gaps": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "taskN": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "field": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "what": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "howToFix": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "priority": {
+                "enum": [
+                  "critical",
+                  "major",
+                  "minor",
+                  null
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "sourceRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "engagement": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "estimatedMinutes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "cognitiveLoad": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 5
+        },
+        "prerequisiteSlugs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "followUpSlugs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "faq": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "question": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "mistakePatterns": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "input": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feedback": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sampleCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "pipelineStatus": {
+      "enum": [
+        "draft",
+        "reviewed",
+        "published",
+        "deprecated",
+        null
+      ]
+    },
+    "skillTags": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true,
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "crossSubject": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "skillTag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "studyPlanHints": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "reviewDays": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        },
+        "diagnostic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "universalToolIds": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "variantTemplate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "params": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "definitions": {
+    "Assets": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Все ресурсы внутри задания",
+      "properties": {
+        "tables": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "format": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "markdown",
+                  "csv",
+                  "xlsx-embed",
+                  null
+                ]
+              },
+              "columns": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "rows": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "editableCells": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "description": "Координаты редактируемых ячеек [[row, col], ...]",
+                "items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "highlightCells": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "description": "Ячейки с подсветкой [[row, col, 'class'], ...]",
+                "items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "sourceFile": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Путь к исходному CSV/XLSX (для импорта)"
+              }
+            }
+          }
+        },
+        "code": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "language": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "python",
+                  "pascal",
+                  "kumir",
+                  null
+                ]
+              },
+              "starter": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Шаблон кода, который видит ученик"
+              },
+              "solution": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Эталонное решение автора"
+              },
+              "editableRanges": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "description": "Диапазоны строк, доступных для редактирования [[startLine, endLine], ...]",
+                "items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        },
+        "graph": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nodes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "x": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "y": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "edges": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "weight": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "directed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "default": false
+              },
+              "layout": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "force",
+                  "circular",
+                  "tree",
+                  "grid",
+                  "manual",
+                  null
+                ],
+                "default": "force"
+              }
+            }
+          }
+        },
+        "formula": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "LaTeX/MathML формула задания",
+          "properties": {
+            "latex": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mathml": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "interactive": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "ID ползунков параметров ['slider-a', 'slider-b']",
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "textBlock": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Сердцевина русского языка: текст с пропусками и разметкой",
+          "properties": {
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Полный текст пассажа (Markdown/HTML)"
+            },
+            "gaps": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "Пропуски формата {{вар1|вар2|правильный}} — индекс + варианты",
+              "items": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "i": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Индекс пропуска в тексте"
+                  },
+                  "options": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "correct": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "highlights": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "Выделенные орфограммы/пунктограммы",
+              "items": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "range": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "орфограмма",
+                      "пунктограмма",
+                      "пропуск",
+                      null
+                    ]
+                  },
+                  "ruleSlug": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "audioUrl": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "URL аудио (для заданий с аудированием)"
+            }
+          }
+        },
+        "files": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Прикреплённые файлы (архивы, таблицы — как в реальном КЕГЭ)",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "zip",
+                  "xls",
+                  "xlsx",
+                  "txt",
+                  "csv",
+                  null
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Публичный URL (GitHub raw)"
+              },
+              "content": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Base64 для маленьких файлов"
+              }
+            }
+          }
+        },
+        "media": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Медиа-ресурсы (видео-разборы — пока заглушки)",
+          "properties": {
+            "video": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Видео-разбор задания",
+              "properties": {
+                "provider": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "github",
+                    "youtube",
+                    null
+                  ],
+                  "default": "github"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "null — заглушка 'скоро'"
+                },
+                "poster": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "URL превью-постера"
+                },
+                "chapters": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "t": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "solutionIndex": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "durationSec": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0
+                },
+                "aspectRatio": {
+                  "enum": [
+                    "9:16",
+                    "16:9",
+                    null
+                  ]
+                },
+                "checkpoints": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "t": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "question": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "answer": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "distractors": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "items": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "branch": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "understood": {
+                            "enum": [
+                              "next",
+                              null
+                            ]
+                          },
+                          "retryChapter": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "subtitles": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "lang": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "format": {
+                        "enum": [
+                          "srt",
+                          "vtt",
+                          null
+                        ]
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "interactiveFlags": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "codeRunAt": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    },
+                    "graphAt": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    },
+                    "formulaAt": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "author": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "recordedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "version": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "verticalUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "verticalPoster": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mediaId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "simulation": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "slider",
+                "animation",
+                "probability",
+                "function-plot",
+                null
+              ]
+            },
+            "params": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "step": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0
+                  },
+                  "initial": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "unit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "stateSchema": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "voice": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "script": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "speed": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "voiceId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    },
+    "Runtime": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Конфигурация sandbox-раннера для заданий с кодом",
+      "properties": {
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "python",
+            "pascal",
+            "kumir",
+            "sympy",
+            null
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "example": "3.11"
+        },
+        "stdin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Стандартный ввод для теста по умолчанию"
+        },
+        "expectedStdout": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Ожидаемый вывод"
+        },
+        "tests": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Набор тест-кейсов stdin/stdout",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stdin": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expectedStdout": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hidden": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "default": false,
+                "description": "Скрытый тест (пробник)"
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "timeoutMs": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "default": 5000
+            },
+            "memoryKB": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "default": 65536
+            },
+            "maxRuns": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "default": null,
+              "description": "null = безлимит (тренировка)"
+            }
+          }
+        }
+      }
+    },
+    "Render": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Конфигурация рендера задания для ученика",
+      "properties": {
+        "blocks": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Порядок блоков. Возможные значения: instruction, body, table, graph, formula, textBlock, codeEditor, answerInput, essayEditor, videoHint",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default": [
+            "instruction",
+            "body",
+            "answerInput"
+          ]
+        },
+        "enabledTools": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": "Плюшки, видимые ученику для этого задания (подмножество tools задания)"
+        },
+        "layout": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "default",
+            "split",
+            "code-wide",
+            "graph-wide",
+            null
+          ],
+          "default": "default"
+        }
+      }
+    },
+    "EditorProfile": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Профиль редактора для учителя — зависит от subject + type",
+      "properties": {
+        "widgets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Виджеты редактора. См. docs/editor-profiles.md",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "validations": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Автоматические проверки перед сохранением задания",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "script": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Slug скрипта валидации"
+              }
+            }
+          }
+        },
+        "livePreview": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": true
+        },
+        "diffBase": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewRequested": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "instructionDrafts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "instruction": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "Grading": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Правила автопроверки ответа",
+      "properties": {
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "exact",
+            "set",
+            "sequence",
+            "numeric",
+            "manual",
+            "sandbox",
+            null
+          ],
+          "description": "exact — точное совпадение; set — набор цифр без порядка; sequence — с порядком; numeric — числа с нормализацией; manual — учитель; sandbox — запуск кода"
+        },
+        "normalize": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Правила нормализации ответа перед сравнением",
+          "properties": {
+            "caseInsensitive": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": true
+            },
+            "yoToE": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": true,
+              "description": "Ё/Е не различаются (русский)"
+            },
+            "commaToPoint": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": true,
+              "description": "2,5 = 2.5 (математика)"
+            },
+            "stripSpaces": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": true
+            },
+            "fractionForm": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": false,
+              "description": "5/2 = 2.5 (разрешить дроби)"
+            }
+          }
+        },
+        "partialScore": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false,
+          "description": "Частичные баллы (рус. 8, 22 — за 4/5 правильных соответствий)"
+        },
+        "lookupTable": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Slug таблицы соответствий для частичной проверки (рус. 26, инф. 24)"
+        },
+        "sandboxTestIds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": "ID тест-кейсов из runtime.tests, которые считаются для оценки"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "pipelineStatus"
+        ],
+        "properties": {
+          "pipelineStatus": {
+            "const": "published"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "meta": {
+            "properties": {
+              "gaps": {
+                "not": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "priority"
+                    ],
+                    "properties": {
+                      "priority": {
+                        "const": "critical"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "anyOf": [
+            {
+              "required": [
+                "manual"
+              ],
+              "properties": {
+                "manual": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "required": [
+                "grading"
+              ],
+              "properties": {
+                "grading": {
+                  "type": "object",
+                  "required": [
+                    "mode"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "const": "manual"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "required": [
+            "solutions"
+          ],
+          "properties": {
+            "solutions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "verifiedBy",
+                  "verifiedAt"
+                ],
+                "properties": {
+                  "verifiedBy": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "verifiedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "subject": "russian",
+  "n": 5,
+  "type": "russian.5.paronimy",
+  "seedKey": "russian-00-n5",
+  "difficulty": null,
+  "instruction": "TODO(слабая-модель): из варианта X №5: команда из raw_text",
+  "body": "TODO(слабая-модель): из варианта X №5: остаток raw_text",
+  "answer": "TODO(слабая-модель): из варианта X №5: строка answer из ключа",
+  "answerVariants": [],
+  "answerType": "word",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": "analytic",
+      "title": "Решение 1",
+      "body": "TODO(слабая-модель): из варианта X №5: текст из авторского разбора",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "rule-popup",
+    "word-spoiler"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [
+    "paronimy"
+  ],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "t": 0,
+            "question": "TODO(слабая-модель): из варианта X №5: вопрос из сценария",
+            "answer": "TODO(слабая-модель): из варианта X №5: ключ вопроса из сценария",
+            "distractors": [
+              "TODO(слабая-модель): из варианта X №5: ловушка из проверенных ошибок"
+            ],
+            "branch": {
+              "understood": "next",
+              "retryChapter": 1
+            }
+          }
+        ],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1
+      }
+    },
+    "voice": {
+      "script": "TODO(слабая-модель): из варианта X №5: сценарий озвучки условия без решения",
+      "speed": 1,
+      "voiceId": null
+    }
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "rule-popup",
+      "word-spoiler"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "exact",
+    "normalize": {},
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {},
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 5,
+        "field": "/instruction",
+        "what": "Нет команды",
+        "howToFix": "TODO(слабая-модель): перенести команду из raw_text",
+        "priority": "critical"
+      },
+      {
+        "taskN": 5,
+        "field": "/body",
+        "what": "Нет условия",
+        "howToFix": "TODO(слабая-модель): перенести остаток raw_text",
+        "priority": "critical"
+      },
+      {
+        "taskN": 5,
+        "field": "/solutions",
+        "what": "Нет разбора",
+        "howToFix": "TODO(слабая-модель): перенести авторские решения и подтверждения проверки",
+        "priority": "major"
+      },
+      {
+        "taskN": 5,
+        "field": "/assets/media/video",
+        "what": "Нет записи",
+        "howToFix": "TODO(слабая-модель): из медиакаталога взять poster, URL и монтажный лист",
+        "priority": "minor"
+      },
+      {
+        "taskN": 5,
+        "field": "/difficulty",
+        "what": "Не получена сложность",
+        "howToFix": "TODO(слабая-модель): перенести уровень из разметки редактора",
+        "priority": "major"
+      },
+      {
+        "taskN": 5,
+        "field": "/seedKey",
+        "what": "Не задан номер варианта",
+        "howToFix": "TODO(слабая-модель): заменить 00 на NN каталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 5,
+        "field": "/answer",
+        "what": "Нет ключа",
+        "howToFix": "TODO(слабая-модель): перенести answer из ключа КИМ",
+        "priority": "major"
+      },
+      {
+        "taskN": 5,
+        "field": "/assets/voice/script",
+        "what": "Нет текста озвучки",
+        "howToFix": "TODO(слабая-модель): взять утверждённый сценарий чтения условия или снять озвучку",
+        "priority": "minor"
+      }
+    ]
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 3,
+    "cognitiveLoad": 2,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "lexicon",
+    "norm"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": []
+}

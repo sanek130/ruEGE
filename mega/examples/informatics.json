@@ -1,0 +1,265 @@
+{
+  "subject": "informatics",
+  "n": 17,
+  "type": "informatics.17.programmirovanie-fayly",
+  "seedKey": "informatics-00-n17",
+  "difficulty": null,
+  "instruction": "TODO(слабая-модель): из варианта X №17: команда из raw_text",
+  "body": "TODO(слабая-модель): из варианта X №17: остаток raw_text",
+  "answer": "TODO(слабая-модель): из варианта X №17: строка answer из ключа",
+  "answerVariants": [],
+  "answerType": "word",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": "code",
+      "title": "Решение 1",
+      "body": "TODO(слабая-модель): из варианта X №17: текст из авторского разбора",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": [],
+      "language": "python",
+      "code": "TODO(слабая-модель): из варианта X №17: код авторского решения"
+    }
+  ],
+  "tools": [
+    "code-runner"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "t": 0,
+            "question": "TODO(слабая-модель): из варианта X №17: вопрос из сценария",
+            "answer": "TODO(слабая-модель): из варианта X №17: ключ вопроса из сценария",
+            "distractors": [
+              "TODO(слабая-модель): из варианта X №17: ловушка из проверенных ошибок"
+            ],
+            "branch": {
+              "understood": "next",
+              "retryChapter": 1
+            }
+          }
+        ],
+        "interactiveFlags": {
+          "codeRunAt": [
+            0
+          ],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1
+      }
+    },
+    "voice": {
+      "script": "TODO(слабая-модель): из варианта X №17: сценарий озвучки условия без решения",
+      "speed": 1,
+      "voiceId": null
+    },
+    "files": [
+      {
+        "name": "TODO(слабая-модель): из варианта X №17: имя файла из data/",
+        "type": "txt",
+        "url": null
+      }
+    ],
+    "code": [
+      {
+        "id": "main",
+        "language": "python",
+        "starter": "TODO(слабая-модель): из варианта X №17: стартовый код из code_raw без решения"
+      }
+    ]
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "files",
+      "codeEditor",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "code-runner"
+    ],
+    "layout": "code-wide"
+  },
+  "grading": {
+    "mode": "exact",
+    "normalize": {
+      "stripSpaces": false,
+      "caseInsensitive": false,
+      "yoToE": false
+    },
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasCode": true,
+    "hasFile": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 17,
+        "field": "/instruction",
+        "what": "Нет команды",
+        "howToFix": "TODO(слабая-модель): перенести команду из raw_text",
+        "priority": "critical"
+      },
+      {
+        "taskN": 17,
+        "field": "/body",
+        "what": "Нет условия",
+        "howToFix": "TODO(слабая-модель): перенести остаток raw_text",
+        "priority": "critical"
+      },
+      {
+        "taskN": 17,
+        "field": "/solutions",
+        "what": "Нет разбора",
+        "howToFix": "TODO(слабая-модель): перенести авторские решения и подтверждения проверки",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/assets/media/video",
+        "what": "Нет записи",
+        "howToFix": "TODO(слабая-модель): из медиакаталога взять poster, URL и монтажный лист",
+        "priority": "minor"
+      },
+      {
+        "taskN": 17,
+        "field": "/difficulty",
+        "what": "Не получена сложность",
+        "howToFix": "TODO(слабая-модель): перенести уровень из разметки редактора",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/seedKey",
+        "what": "Не задан номер варианта",
+        "howToFix": "TODO(слабая-модель): заменить 00 на NN каталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/answer",
+        "what": "Нет ключа",
+        "howToFix": "TODO(слабая-модель): перенести answer из ключа КИМ",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/assets/files",
+        "what": "Нет данных",
+        "howToFix": "TODO(слабая-модель): привязать файл data/ по manifest",
+        "priority": "critical"
+      },
+      {
+        "taskN": 17,
+        "field": "/runtime/tests",
+        "what": "Нет тестов",
+        "howToFix": "TODO(слабая-модель): взять две пары из пакета проверяющего",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/assets/code/0/starter",
+        "what": "Нет заготовки",
+        "howToFix": "TODO(слабая-модель): из code_raw или пустая строка при отсутствии шаблона",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/assets/voice/script",
+        "what": "Нет текста озвучки",
+        "howToFix": "TODO(слабая-модель): взять утверждённый сценарий чтения условия или снять озвучку",
+        "priority": "minor"
+      }
+    ]
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 12,
+    "cognitiveLoad": 4,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "files",
+    "loops",
+    "counting"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "runtime": {
+    "language": "python",
+    "limits": {
+      "timeoutMs": 5000,
+      "memoryKB": 65536,
+      "maxRuns": null
+    },
+    "tests": [
+      {
+        "id": "sample",
+        "stdin": "TODO(слабая-модель): из варианта X №17: stdin из теста sample",
+        "expectedStdout": "TODO(слабая-модель): из варианта X №17: stdout из эталона sample",
+        "hidden": false
+      },
+      {
+        "id": "control",
+        "stdin": "TODO(слабая-модель): из варианта X №17: stdin из теста control",
+        "expectedStdout": "TODO(слабая-модель): из варианта X №17: stdout из эталона control",
+        "hidden": true
+      }
+    ]
+  }
+}
