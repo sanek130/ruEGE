@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { useAppState } from '../lib/app-store';
+import { SUBJECT_STORAGE_KEY, useAppState } from '../lib/app-store';
 import './subjects.css';
 
 const featured = [
@@ -11,6 +11,11 @@ const featured = [
 
 export function SubjectsPage() {
   const { meta } = useAppState();
+  const navigate = useNavigate();
+  const openSubject = (slug: string) => {
+    try { localStorage.setItem(SUBJECT_STORAGE_KEY, slug); } catch { /* unavailable */ }
+    navigate('/train');
+  };
   if (!meta) return null;
   const subjects = featured.map(({ slug, mark }) => {
     const active = meta.subjects.find((subject) => subject.slug === slug);
@@ -36,9 +41,9 @@ export function SubjectsPage() {
               <h2>{title}</h2>
               <p>{active ? `${active.tasks.length} номеров в банке` : upcoming?.detail}</p>
               {active ? (
-                <Link className="subjects-open" aria-label={`Открыть предмет: ${title}`} to={slug === 'russian' ? '/train' : `/subjects/${slug}`}>
+                <button type="button" className="subjects-open" aria-label={`Открыть предмет: ${title}`} onClick={() => openSubject(slug)}>
                   Открыть <Icon name="chevronR" size={15} />
-                </Link>
+                </button>
               ) : <span className="subjects-status">В разработке</span>}
             </li>
           );
@@ -47,7 +52,7 @@ export function SubjectsPage() {
       {otherActive.length > 0 && (
         <section className="subjects-extra" aria-label="Другие доступные предметы">
           <h2>Другие доступные предметы</h2>
-          <ul>{otherActive.map((subject) => <li key={subject.slug}><Link to={`/subjects/${subject.slug}`}>{subject.title}</Link></li>)}</ul>
+          <ul>{otherActive.map((subject) => <li key={subject.slug}><button type="button" className="subjects-open" onClick={() => openSubject(subject.slug)}>{subject.title} <Icon name="chevronR" size={15} /></button></li>)}</ul>
         </section>
       )}
       {otherUpcoming.length > 0 && (

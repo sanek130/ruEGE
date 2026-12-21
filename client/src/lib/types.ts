@@ -68,7 +68,7 @@ export interface Meta {
   subjects: SubjectMeta[];
   planned?: SubjectMeta[];
   upcoming: UpcomingSubject[];
-  rules: { russian?: RuleMeta[] };
+  rules: Record<string, RuleMeta[]>;
   site: SiteSettings;
 }
 

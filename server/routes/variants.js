@@ -90,7 +90,7 @@ async function apply(v, b) {
   v.title = clampStr(b.title, 200).trim() || 'Без названия';
   v.description = clampStr(b.description, 3000);
   v.kind = b.kind === 'training' ? 'training' : 'exam';
-  v.subject = getSubject(b.subject) ? b.subject : 'russian';
+  v.subject = (b.subject && getSubject(b.subject)) ? b.subject : 'russian';
   v.n = b.n ? Number(b.n) : undefined;
   v.difficulty = b.difficulty ? Number(b.difficulty) : undefined;
   v.visibility = ['public', 'unlisted', 'private'].includes(b.visibility) ? b.visibility : 'unlisted';

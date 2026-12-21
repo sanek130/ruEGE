@@ -83,7 +83,7 @@ r.get('/counts', wrap(async (req, res) => {
 }));
 
 r.get('/study', requireAuth, wrap(async (req, res) => {
-  const [pool, progress] = await Promise.all([studyPool({ q: req.query.q }), studyProgress(req)]);
+  const [pool, progress] = await Promise.all([studyPool({ q: req.query.q, subject: req.query.subject || 'russian' }), studyProgress(req)]);
   const { filtered, facets, counts } = selectStudy(pool, progress, req.query);
   const limit = Math.max(1, Math.min(50, Math.trunc(Number(req.query.limit) || 12)));
   const page = Math.max(0, Math.trunc(Number(req.query.page) || 0));
@@ -148,7 +148,7 @@ async function applyTask(t, b, user) {
   t.instruction = clampStr(b.instruction, 3000);
   t.body = clampStr(b.body, 20000);
   t.answer = clampStr(b.answer, 500);
-  t.answerType = ['digits', 'sequence', 'word', 'essay'].includes(b.answerType) ? b.answerType : meta.answer;
+  t.answerType = ['digits', 'sequence', 'word', 'essay', 'integer', 'decimal'].includes(b.answerType) ? b.answerType : meta.answer;
   t.hints = (Array.isArray(b.hints) ? b.hints : []).map((h) => clampStr(h, 2000)).filter((h) => h.trim()).slice(0, 10);
   t.explanation = clampStr(b.explanation, 20000);
   t.rules = (Array.isArray(b.rules) ? b.rules : []).map(String).slice(0, 20);

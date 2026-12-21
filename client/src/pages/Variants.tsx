@@ -5,7 +5,7 @@ import { Modal } from '../components/Modal';
 import { Empty, ErrorState, Loading, PageHead, Tag } from '../components/ui';
 import { api } from '../lib/api';
 import { createAttempt } from '../lib/attempts';
-import { useAppState } from '../lib/app-store';
+import { currentSubjectSlug, subjectBySlug, useAppState } from '../lib/app-store';
 import { fmtDateTime, pluralN } from '../lib/format';
 import { startStudy } from '../lib/study-actions';
 import { useApi } from '../lib/use-api';
@@ -84,7 +84,7 @@ export function VariantsCatalogPage() {
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [perNumber, setPerNumber] = useState(1);
   const [difficulty, setDifficulty] = useState('');
-  const subject = meta?.subjects[0];
+  const subject = subjectBySlug(currentSubjectSlug(meta), meta);
 
   const catalogPath = useMemo(() => {
     const search = new URLSearchParams({ page: String(page), limit: '12' });

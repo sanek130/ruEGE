@@ -25,7 +25,8 @@ export function LegacyPage({ loader }: { loader: LegacyLoader }) {
     const legacyStore = legacyCore.store as { user: unknown; meta: unknown; ruleMap: Record<string, unknown> };
     legacyStore.user = user;
     legacyStore.meta = meta;
-    legacyStore.ruleMap = Object.fromEntries(((meta?.rules?.russian || []) as Array<{ key: string }>).map((rule) => [rule.key, rule]));
+    const ruleRows = Object.values((meta?.rules || {}) as Record<string, Array<{ key: string }>>).flat();
+    legacyStore.ruleMap = Object.fromEntries(ruleRows.map((rule) => [rule.key, rule]));
 
     container.replaceChildren(legacyCore.pageLoading());
     const query = Object.fromEntries(searchParams.entries());

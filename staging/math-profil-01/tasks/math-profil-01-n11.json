@@ -1,179 +1,180 @@
 {
-  "subject": "math-profil",
-  "n": 11,
-  "type": "math-profil.11.grafik-funktcii",
-  "seedKey": "math-profil-01-n11",
-  "difficulty": null,
-  "instruction": "Впишите правильный ответ.",
-  "body": "Найдите точку максимума функции y=x^3+16x^2+64x+12.",
-  "answer": "−8",
-  "answerVariants": [],
-  "answerType": "decimal",
-  "manual": false,
-  "multiPart": false,
-  "solutions": [
-    {
-      "method": null,
+ "subject": "math-profil",
+ "n": 11,
+ "type": "math-profil.11.grafik-funktcii",
+ "seedKey": "math-profil-01-n11",
+ "difficulty": null,
+ "instruction": "Впишите правильный ответ.",
+ "body": "Найдите точку максимума функции y=x^3+16x^2+64x+12.",
+ "answer": "−8",
+ "answerVariants": [],
+ "answerType": "decimal",
+ "manual": false,
+ "multiPart": false,
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Решение задания 01A05E\nОтвет: −8\nФункция — многочлен; область определения вся числовая прямая. Найдём производную и определим, как меняется её знак.\nПо правилу дифференцирования степеней y′=3x²+32x+64.\nУравнение y′=0 имеет вид 3x²+32x+64=0. Дискриминант D=(32)²−4·3·64=256. Корни по формуле x=−32±√2566: x₁=−8, x₂=−83.\nКоэффициент 3>0, поэтому производная положителен вне промежутка между корнями и отрицателен внутри. Следовательно, y′>0 на (−∞; −8) и (−83; +∞), y′<0 на (−8; −83).\nСлева функция возрастает, справа убывает. Поэтому в x=−8 находится точка максимума: производная меняет знак с «+» на «−».\nВ ответ записываем абсциссу точки максимума −8, а не значение y в ней.\nОтвет: −8.",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "tools": [
+  "param-slider",
+  "answer-checker"
+ ],
+ "universalToolIds": [
+  "timer",
+  "notebook",
+  "calculator"
+ ],
+ "rules": [],
+ "hints": [],
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
       "title": "Решение 1",
-      "body": "Решение задания 01A05E\nОтвет: −8\nФункция — многочлен; область определения вся числовая прямая. Найдём производную и определим, как меняется её знак.\nПо правилу дифференцирования степеней y′=3x²+32x+64.\nУравнение y′=0 имеет вид 3x²+32x+64=0. Дискриминант D=(32)²−4·3·64=256. Корни по формуле x=−32±√2566: x₁=−8, x₂=−83.\nКоэффициент 3>0, поэтому производная положителен вне промежутка между корнями и отрицателен внутри. Следовательно, y′>0 на (−∞; −8) и (−83; +∞), y′<0 на (−8; −83).\nСлева функция возрастает, справа убывает. Поэтому в x=−8 находится точка максимума: производная меняет знак с «+» на «−».\nВ ответ записываем абсциссу точки максимума −8, а не значение y в ней.\nОтвет: −8.",
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "explanations": []
-    }
-  ],
-  "tools": [
-    "param-slider",
-    "answer-checker"
-  ],
-  "universalToolIds": [
-    "timer",
-    "notebook",
-    "calculator"
-  ],
-  "rules": [],
-  "hints": [],
-  "assets": {
-    "media": {
-      "video": {
-        "provider": "github",
-        "url": null,
-        "poster": null,
-        "durationSec": null,
-        "aspectRatio": "9:16",
-        "chapters": [
-          {
-            "t": 0,
-            "title": "Условие",
-            "solutionIndex": null
-          },
-          {
-            "t": 0,
-            "title": "Решение 1",
-            "solutionIndex": 0
-          },
-          {
-            "t": 0,
-            "title": "Типичные ошибки",
-            "solutionIndex": null
-          }
-        ],
-        "checkpoints": [],
-        "interactiveFlags": {
-          "codeRunAt": [],
-          "graphAt": [],
-          "formulaAt": []
-        },
-        "subtitles": [],
-        "author": null,
-        "recordedAt": null,
-        "version": 1,
-        "mediaId": "math-profil-01-n11"
-      }
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
     },
-    "graph": [],
-    "simulation": {
-      "type": "function-plot",
-      "params": [],
-      "stateSchema": null
-    }
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-01-n11"
+   }
   },
-  "render": {
-    "blocks": [
-      "instruction",
-      "body",
-      "graph",
-      "simulation",
-      "answerInput",
-      "videoHint"
-    ],
-    "enabledTools": [
-      "param-slider",
-      "answer-checker"
-    ],
-    "layout": "graph-wide"
-  },
-  "grading": {
-    "mode": "numeric",
-    "normalize": {
-      "commaToPoint": true
-    },
-    "partialScore": false,
-    "sandboxTestIds": []
-  },
-  "subjectPack": {
-    "hasGraphImage": true
-  },
-  "meta": {
-    "gaps": [
-      {
-        "taskN": 11,
-        "field": "/difficulty",
-        "what": "Требуется сверка: /difficulty",
-        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
-        "priority": "major"
-      },
-      {
-        "taskN": 11,
-        "field": "/assets/media/video/poster",
-        "what": "Требуется сверка: /assets/media/video/poster",
-        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
-        "priority": "major"
-      },
-      {
-        "taskN": 11,
-        "field": "/assets/media/video/url",
-        "what": "Требуется сверка: /assets/media/video/url",
-        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
-        "priority": "minor"
-      },
-      {
-        "taskN": 11,
-        "field": "/assets/graph",
-        "what": "Требуется сверка: /assets/graph",
-        "howToFix": "TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований",
-        "priority": "critical"
-      },
-      {
-        "taskN": 11,
-        "field": "/assets/simulation",
-        "what": "Требуется сверка: /assets/simulation",
-        "howToFix": "TODO(слабая-модель): взять params и stateSchema из паспорта симуляции",
-        "priority": "minor"
-      },
-      {
-        "taskN": 11,
-        "field": "/confidence",
-        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
-        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
-        "priority": "major"
-      }
-    ],
-    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#01A05E"
-  },
-  "editorProfile": {
-    "livePreview": true,
-    "reviewRequested": false,
-    "instructionDrafts": []
-  },
-  "engagement": {
-    "estimatedMinutes": 5,
-    "cognitiveLoad": 3,
-    "prerequisiteSlugs": [],
-    "followUpSlugs": []
-  },
-  "confidence": null,
-  "pipelineStatus": "draft",
-  "visibility": "private",
-  "skillTags": [
-    "graph",
-    "functions"
+  "graph": [],
+  "simulation": {
+   "type": "function-plot",
+   "params": [],
+   "stateSchema": null
+  }
+ },
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "graph",
+   "simulation",
+   "answerInput",
+   "videoHint"
   ],
-  "crossSubject": [],
-  "studyPlanHints": {
-    "reviewDays": [],
-    "diagnostic": false
+  "enabledTools": [
+   "param-slider",
+   "answer-checker"
+  ],
+  "layout": "graph-wide"
+ },
+ "grading": {
+  "mode": "numeric",
+  "normalize": {
+   "commaToPoint": true
   },
-  "faq": [],
-  "mistakePatterns": [],
-  "source": "math-p1"
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "subjectPack": {
+  "hasGraphImage": true
+ },
+ "meta": {
+  "gaps": [
+   {
+    "taskN": 11,
+    "field": "/difficulty",
+    "what": "Требуется сверка: /difficulty",
+    "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+    "priority": "major"
+   },
+   {
+    "taskN": 11,
+    "field": "/assets/media/video/poster",
+    "what": "Требуется сверка: /assets/media/video/poster",
+    "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+    "priority": "major"
+   },
+   {
+    "taskN": 11,
+    "field": "/assets/media/video/url",
+    "what": "Требуется сверка: /assets/media/video/url",
+    "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+    "priority": "minor"
+   },
+   {
+    "taskN": 11,
+    "field": "/assets/simulation",
+    "what": "Требуется сверка: /assets/simulation",
+    "howToFix": "TODO(слабая-модель): взять params и stateSchema из паспорта симуляции",
+    "priority": "minor"
+   },
+   {
+    "taskN": 11,
+    "field": "/confidence",
+    "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+    "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+    "priority": "major"
+   },
+   {
+    "taskN": 11,
+    "field": "/assets/graph",
+    "priority": "minor",
+    "what": "Задача чисто текстовая: в условии источника (ege-fipi.ru/tasks) нет ни изображений, ни упоминаний рисунка/графика. Рисунок не требуется.",
+    "howToFix": "TODO(слабая-модель): при ручной сверке подтвердить, что условие не требует чертежа; если рисунок появится в официальной спецификации — приложить его из первоисточника.",
+    "resolvedNote": "critical /assets/graph снят по проверке первоисточника: рисунка в задании нет и он не требуется"
+   }
+  ],
+  "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#01A05E"
+ },
+ "editorProfile": {
+  "livePreview": true,
+  "reviewRequested": false,
+  "instructionDrafts": []
+ },
+ "engagement": {
+  "estimatedMinutes": 5,
+  "cognitiveLoad": 3,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "confidence": null,
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "skillTags": [
+  "graph",
+  "functions"
+ ],
+ "crossSubject": [],
+ "studyPlanHints": {
+  "reviewDays": [],
+  "diagnostic": false
+ },
+ "faq": [],
+ "mistakePatterns": [],
+ "source": "math-p1"
 }

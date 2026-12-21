@@ -30,7 +30,10 @@ export const ANSWER_FORMS: Record<string, AnswerForm> = {
 };
 
 export function answerFormFor(task?: EngineTask | null): AnswerForm {
-  const key = task?.examPolicy?.answerForm || task?.answerType || 'digits';
+  // Ответ конкретного задания важнее политики экзамена: у math-profil
+  // answerForm='mixed' (весь предмет), а answerType — точный формат ответа.
+  const specific = task?.answerType;
+  const key = (specific && ANSWER_FORMS[specific] ? specific : task?.examPolicy?.answerForm) || 'digits';
   return ANSWER_FORMS[key] || ANSWER_FORMS.digits;
 }
 

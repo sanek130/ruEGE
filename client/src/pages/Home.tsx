@@ -22,7 +22,7 @@ export function HomePage() {
   const subject = meta?.subjects.find((item) => item.slug === subjectSlug) || meta?.subjects[0];
   const [selectedN, setSelectedN] = useState<number | null>(null);
 
-  const counts = useApi<TaskCountsResponse>('/tasks/counts');
+  const counts = useApi<TaskCountsResponse>(subject ? `/tasks/counts?subject=${subject.slug}` : null);
   const mine = useApi<MineResponse>('/attempts/mine?limit=8', [], true);
   const stats = useApi<StatsMe>(user ? '/stats/me' : null, [user?._id], true);
   const assignments = useApi<AssignmentsResponse>(user ? '/classes/assignments/mine' : null, [user?._id], true);
@@ -97,8 +97,8 @@ export function HomePage() {
         <h2 className="home-h"><Icon name="play" size={18} />Тренировка</h2>
         <div className="home-actions">
           {recent ? <Link className="btn btn-primary btn-lg" to={`/solve/${recent._id}`}><Icon name="play" size={18} />Продолжить решение</Link> : null}
-          <button className="btn btn-ghost btn-lg" type="button" onClick={() => startStudy({ quick: 5 }, navigate).catch(() => {})}><Icon name="clock" size={16} />5 минут</button>
-          <button className="btn btn-ghost btn-lg" type="button" onClick={() => startStudy({ quick: 15 }, navigate).catch(() => {})}><Icon name="clock" size={16} />15 минут</button>
+          <button className="btn btn-ghost btn-lg" type="button" onClick={() => startStudy({ quick: 5, subject: subject.slug }, navigate).catch(() => {})}><Icon name="clock" size={16} />5 минут</button>
+          <button className="btn btn-ghost btn-lg" type="button" onClick={() => startStudy({ quick: 15, subject: subject.slug }, navigate).catch(() => {})}><Icon name="clock" size={16} />15 минут</button>
           <Link className="btn btn-ghost btn-lg" to="/train"><Icon name="target" size={16} />По номерам</Link>
         </div>
         <p className="muted small">Короткие подборки с проверкой и разбором каждого ответа.</p>
@@ -142,7 +142,7 @@ export function HomePage() {
                   ].filter(Boolean).join(' · ')}</div>
                 </div>
                 <div className="row">
-                  <button className="btn btn-primary" type="button" onClick={() => startStudy({ endless: selectedTask.n }, navigate).catch(() => {})}>
+                  <button className="btn btn-primary" type="button" onClick={() => startStudy({ endless: selectedTask.n, subject: subject.slug }, navigate).catch(() => {})}>
                     <Icon name="repeat" size={16} />Решать без конца
                   </button>
                   <Link className="btn btn-ghost" to={`/train/${selectedTask.n}`}>Подобрать тренировку</Link>

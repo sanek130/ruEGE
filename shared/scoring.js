@@ -28,6 +28,23 @@ export function scoreAnswer(task, given) {
 
   if (type === 'essay') return { correct: false, score: 0, max, manual: true };
 
+  if (type === 'integer' || type === 'decimal') {
+    // Числовой ответ ЕГЭ: запятая или точка, пробелы-разделители, знак минус
+    // (кириллическая «−» нормализуется в ASCII). Сравнение как чисел.
+    const toNum = (s) => {
+      const t = String(s ?? '').trim().replace(/[\u00A0\u2009\u202F\s]/g, '')
+        .replace(/\u2212/g, '-').replace(/,/g, '.');
+      return t === '' || !/^-?\d+(?:\.\d+)?$/.test(t) ? null : parseFloat(t);
+    };
+    const user = toNum(g);
+    if (user == null) return { correct: false, score: 0, max };
+    for (const a of alts) {
+      const c = toNum(a);
+      if (c != null && Math.abs(c - user) < 1e-9) return { correct: true, score: max, max };
+    }
+    return { correct: false, score: 0, max };
+  }
+
   if (type === 'word') {
     const ok = alts.some((a) => norm(a) === norm(g));
     return { correct: ok, score: ok ? max : 0, max };

@@ -4,10 +4,10 @@
 const BASE = process.argv[2] || process.env.SMOKE_URL || 'http://localhost:3999';
 const DEPTH = Number(process.argv[3]) || 40;
 
-let cookie = '';
+let cookie = process.env.RUEGE_TOKEN ? 'ruege_token=' + process.env.RUEGE_TOKEN : '';
 const get = async (p) => {
   const r = await fetch(BASE + p, { headers: cookie ? { cookie } : {} });
-  cookie ||= r.headers.getSetCookie()?.[0]?.split(';')[0] || '';
+  if (!cookie) cookie = r.headers.getSetCookie()?.[0]?.split(';')[0] || '';
   return [r.status, await r.json().catch(() => null)];
 };
 

@@ -125,7 +125,9 @@ async function present(req, a, role) {
 r.post('/', wrap(async (req, res) => {
   const b = req.body || {};
   const owner = studyOwner(req);
-  let doc = { ...owner, subject: 'russian', settings: { timeLimit: 0, allowHints: true, allowRules: true, showAnswers: true } };
+  // Предмет берётся из запроса (клиент передаёт выбранный предмет), по умолчанию русский.
+  const subject = (b.subject && getSubject(b.subject)) ? b.subject : 'russian';
+  let doc = { ...owner, subject, settings: { timeLimit: 0, allowHints: true, allowRules: true, showAnswers: true } };
   let taskList = [];
 
   if (b.assignment) {
@@ -146,7 +148,7 @@ r.post('/', wrap(async (req, res) => {
   } else if (b.diagnostic === true) {
     const existing = await Attempt.findOne({ ...owner, mode: 'diagnostic', status: 'active' }).sort({ startedAt: -1 });
     if (existing) return res.json(await present(req, existing, 'owner'));
-    const pool = await studyPool({ countReady: true });
+    const pool = await studyPool({ countReady: true, subject });
     const quotas = [3, 2, 2, 2, 2, 4, 3];
     for (const [index, [, ns]] of skillGroups.slice(0, -1).entries()) {
       const group = pool.filter((task) => ns.includes(task.n) && (!task.passage || (task.passage.body?.length ?? Infinity) <= 1200));
@@ -159,10 +161,10 @@ r.post('/', wrap(async (req, res) => {
       taskList.push(...top, ...trainingSet(group.filter((task) => !ids.has(String(task._id))), null, quotas[index] - top.length));
     }
     if (taskList.length < 15) fail(503, 'Для диагностики пока недостаточно заданий');
-    Object.assign(doc, { kind: 'exam', mode: 'diagnostic', title: 'Входная диагностика' });
+    Object.assign(doc, { kind: 'exam', mode: 'diagnostic', subject, title: 'Входная диагностика' });
     Object.assign(doc.settings, { allowHints: false, allowRules: false });
   } else if (b.shortExam === 'mini' || b.shortExam === 'speed') {
-    const pool = await studyPool({ countReady: true });
+    const pool = await studyPool({ countReady: true, subject });
     const count = b.shortExam === 'mini' ? 12 : 10;
     const seen = new Set();
     taskList = trainingSet(pool.filter((task) => !task.passage), null, pool.length).filter((task) => {
@@ -192,7 +194,7 @@ r.post('/', wrap(async (req, res) => {
     }
     if (!v.seedKey) await Variant.updateOne({ _id: v._id }, { $inc: { attemptsCount: 1 } });
   } else if (b.quick === 5 || b.quick === 15) {
-    const [pool, progress] = await Promise.all([studyPool({ countReady: true }), studyProgress(req)]);
+    const [pool, progress] = await Promise.all([studyPool({ countReady: true, subject }), studyProgress(req)]);
     const selected = b.quick === 5 ? pool.filter((task) => !task.passage && ![8, 22].includes(task.n)) : pool;
     taskList = trainingSet(selected, progress, b.quick === 5 ? 3 : 8, { quick: true });
     Object.assign(doc, { kind: 'training', title: 'Короткая тренировка · ' + b.quick + ' минут' });
@@ -223,22 +225,22 @@ r.post('/', wrap(async (req, res) => {
     Object.assign(doc, { kind: 'training', subject: t.subject || 'russian', title: 'Задание ' + t.n + (tmeta?.title ? ' · ' + tmeta.title : '') });
   } else if (b.endless != null && /^\d{1,2}$/.test(String(b.endless).trim())) {
     const n = Math.trunc(Number(b.endless));
-    const meta = taskMeta('russian', n);
+    const meta = taskMeta(subject, n);
     if (!meta) fail(400, 'Неизвестный номер задания');
-    taskList = await sampleTasksCombined({ subject: 'russian', n, visibility: 'public' }, 30);
+    taskList = await sampleTasksCombined({ subject, n, visibility: 'public' }, 30);
     if (!taskList.length) fail(404, 'Пока нет заданий с таким номером');
     Object.assign(doc, { kind: 'training', endless: n, title: 'Бесконечно · задание ' + n + (meta.title ? ' · ' + meta.title : '') });
   } else if (b.training) {
     const n = Number(b.training.n);
-    const meta = taskMeta('russian', n);
+    const meta = taskMeta(subject, n);
     if (!meta && !b.training.bank) fail(400, 'Неизвестный номер задания');
-    const f = { subject: 'russian', ...(meta ? { n } : {}), visibility: 'public' };
+    const f = { subject, ...(meta ? { n } : {}), visibility: 'public' };
     if (b.training.type) f.type = String(b.training.type);
     if (b.training.difficulty) f.difficulty = Number(b.training.difficulty);
     const count = Math.min(30, Math.max(1, Math.trunc(Number(b.training.count) || 10)));
     const status = STUDY_STATUSES.includes(b.training.status) ? b.training.status : '';
     if (b.training.bank) {
-      const [pool, progress] = await Promise.all([studyPool({ q: b.training.q, countReady: b.training.gradedOnly === true }), studyProgress(req)]);
+      const [pool, progress] = await Promise.all([studyPool({ q: b.training.q, subject, countReady: b.training.gradedOnly === true }), studyProgress(req)]);
       taskList = trainingSet(selectStudy(pool, progress, b.training).filtered, progress, count);
       if ([5, 10, 15, 20, 25, 30].includes(b.training.timeLimit)) doc.settings.timeLimit = b.training.timeLimit;
     } else if (status || b.training.rule || b.training.q) {
@@ -269,7 +271,8 @@ r.post('/', wrap(async (req, res) => {
     return { task: t._id, n: t.n, max: meta.max ?? 1 };
   });
   const nums = new Set(taskList.map((t) => t.n));
-  doc.fullExam = doc.kind === 'exam' && nums.size === 27 && taskList.length === 27;
+  const taskCount = getSubject(doc.subject)?.taskCount || 27;
+  doc.fullExam = doc.kind === 'exam' && nums.size === taskCount && taskList.length === taskCount;
   const a = await Attempt.create(doc);
   recompute(a);
   res.json(await present(req, a, 'owner'));

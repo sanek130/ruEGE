@@ -18,12 +18,14 @@ const post = (p, b) => req(p, { method: 'POST', headers: { 'content-type': 'appl
 let fail = 0;
 const check = (name, cond, extra = '') => { if (cond) console.log(' ✓ ' + name); else { fail++; console.log(' ✗ ' + name + ' ' + extra); } };
 
-const [guestStatus, guest] = await post('/api/attempts', { training: { n: 4, count: 1 } });
-check('гость может создать тренировку', guestStatus === 200 && guest?.attempt.items.length === 1);
+// Регистрация обязательна: тренировка создаётся только под аккаунтом.
+const EMAIL = 'e2e-' + Date.now() + '@test.ru';
+const [regStatus, reg] = await post('/api/auth/register', { email: EMAIL, password: 'e2e-test-123', name: 'E2E Ученик' });
+check('регистрация нового ученика', regStatus === 200 && reg?.user?.email === EMAIL);
+if (regStatus !== 200) process.exit(1);
 
-const [ls] = await post('/api/auth/login', { email: 'student@demo.ru', password: 'demo1234' });
-check('вход ученика', ls === 200);
-if (ls !== 200) process.exit(1);
+const [guestStatus, guest] = await post('/api/attempts', { training: { n: 4, count: 1 } });
+check('ученик может создать тренировку', guestStatus === 200 && guest?.attempt.items.length === 1);
 
 // №4: эталон есть у всех, кроме одного задания
 const [, a4] = await post('/api/attempts', { training: { n: 4, count: 30 } });
@@ -168,12 +170,10 @@ const [, closed] = await req('/api/stats/mistakes?status=resolved');
 check('трекер сохраняет причину и закрывает ошибку',
   edited === 200 && closed.items.some((item) => item._id === entry._id && item.reason === 'Не знаю правило'));
 
-const [, guestProgress] = await req('/api/attempts/guest-progress');
-const [, movedGuest] = await post('/api/attempts/guest-progress', {});
-const [, movedAgain] = await post('/api/attempts/guest-progress', {});
+// Перенос в аккаунт: гостевых попыток больше нет — регистрация обязательна,
+// проверяем, что созданная под аккаунтом попытка видна в истории ученика.
 const [, myHistory] = await req('/api/attempts/mine');
-check('гостевая попытка переносится один раз и появляется в истории',
-  guestProgress.count === 1 && movedGuest.moved === 1 && movedAgain.moved === 0 &&
+check('попытка ученика появляется в его истории',
   myHistory.items.some((attempt) => attempt._id === guest.attempt._id));
 
 const [, diagnostic] = await post('/api/attempts', { diagnostic: true });

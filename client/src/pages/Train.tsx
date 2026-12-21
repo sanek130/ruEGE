@@ -5,7 +5,7 @@ import { TopicCatalog } from '../components/TopicCatalog';
 import { Empty, ErrorState, Loading, PageHead, Tag } from '../components/ui';
 import { api } from '../lib/api';
 import { createAttempt } from '../lib/attempts';
-import { taskMetaByNumber, useAppState } from '../lib/app-store';
+import { currentSubjectSlug, subjectBySlug, taskMetaByNumber, useAppState } from '../lib/app-store';
 import { DIFFICULTY_LABELS, pluralN } from '../lib/format';
 import { startStudy } from '../lib/study-actions';
 import { useApi } from '../lib/use-api';
@@ -19,9 +19,10 @@ interface CountRow { n?: number; type?: string; difficulty?: number; count: numb
 export function TrainIndexPage() {
   const { user, meta } = useAppState();
   const navigate = useNavigate();
-  const counts = useApi<TaskCountsResponse>('/tasks/counts');
+  const subjectSlug = currentSubjectSlug(meta);
+  const subject = subjectBySlug(subjectSlug, meta);
+  const counts = useApi<TaskCountsResponse>(subject ? `/tasks/counts?subject=${subject.slug}` : null);
   const stats = useApi<StatsMe>(user ? '/stats/me' : null, [user?._id], true);
-  const subject = meta?.subjects[0];
 
   if (!subject) return null;
   if (counts.loading) return <Loading />;
@@ -31,7 +32,7 @@ export function TrainIndexPage() {
     <div>
       <PageHead
         title="Тренировка"
-        sub="Все задания по русскому языку"
+        sub={`Все задания: ${subject.title}`}
         actions={
           <div className="row">
             <Link className="btn btn-ghost" to="/mistakes"><Icon name="repeat" size={16} />Работа над ошибками</Link>
@@ -46,7 +47,7 @@ export function TrainIndexPage() {
         </div>
         <div className="row">
           {[5, 15].map((minutes) => (
-            <button key={minutes} className="btn btn-ghost" type="button" onClick={() => startStudy({ quick: minutes }, navigate).catch(() => {})}>
+            <button key={minutes} className="btn btn-ghost" type="button" onClick={() => startStudy({ quick: minutes, subject: subject.slug }, navigate).catch(() => {})}>
               <Icon name="clock" size={16} />{minutes} минут
             </button>
           ))}
@@ -68,8 +69,10 @@ export function TrainByNumberPage() {
   const [count, setCount] = useState(0);
   const [busy, setBusy] = useState(false);
 
-  const metaTask = taskMetaByNumber(number, null, meta);
-  const counts = useApi<TaskCountsResponse>(metaTask ? `/tasks/counts` : null);
+  const subjectSlug = currentSubjectSlug(meta);
+  const subjectTitle = subjectBySlug(subjectSlug, meta)?.title || 'предмет';
+  const metaTask = taskMetaByNumber(number, subjectSlug, meta);
+  const counts = useApi<TaskCountsResponse>(metaTask ? `/tasks/counts?subject=${subjectSlug}` : null);
   const trainings = useApi<VariantsResponse>(metaTask ? `/variants?kind=training&n=${number}&limit=12` : null);
   const stats = useApi<StatsMe>(user && metaTask ? '/stats/me' : null, [user?._id], true);
   const mistakes = useApi<MistakesResponse>(user && metaTask ? `/stats/mistakes?n=${number}&status=open` : null, [number, user?._id], true);
@@ -83,7 +86,7 @@ export function TrainByNumberPage() {
   const quantities = useMemo(() => [...new Set([1, 3, 5, 10, 15, 20, 30, Math.min(30, available)].filter((value) => value > 0 && value <= available))].sort((a, b) => a - b), [available]);
   const selectedCount = count && quantities.includes(count) ? count : quantities[quantities.length - 1] || 1;
   const stat = stats.data?.byN?.find((item) => item.n === number);
-  const rules = (meta?.rules?.russian || []).filter((rule) => rule.n === number || metaTask?.rules?.includes(rule.key));
+  const rules = (meta?.rules?.[subjectSlug] || []).filter((rule) => rule.n === number || metaTask?.rules?.includes(rule.key));
 
   if (!metaTask) return <Empty title="Такого номера нет" action={<Link className="btn btn-primary" to="/train">К списку номеров</Link>} />;
   if (counts.loading) return <Loading />;
@@ -92,7 +95,7 @@ export function TrainByNumberPage() {
   async function solve() {
     setBusy(true);
     try {
-      const attempt = await createAttempt({ training: { n: number, type: type || undefined, difficulty: difficulty || undefined, count: selectedCount } });
+      const attempt = await createAttempt({ training: { n: number, type: type || undefined, difficulty: difficulty || undefined, count: selectedCount }, subject: subjectSlug });
       navigate(`/solve/${attempt._id}`);
     } finally {
       setBusy(false);
@@ -148,7 +151,7 @@ export function TrainByNumberPage() {
           </div>
           <div className="row mt">
             <button className="btn btn-primary btn-lg" type="button" disabled={!available || busy} onClick={solve}><Icon name="play" size={16} />{busy ? 'Создаём…' : 'Решать'}</button>
-            <button className="btn btn-ghost btn-lg" type="button" onClick={() => startStudy({ endless: number }, navigate).catch(() => {})}><Icon name="repeat" size={16} />Без конца</button>
+            <button className="btn btn-ghost btn-lg" type="button" onClick={() => startStudy({ endless: number, subject: subjectSlug }, navigate).catch(() => {})}><Icon name="repeat" size={16} />Без конца</button>
             {mistakes.data?.items?.length ? <button className="btn btn-ghost btn-lg" type="button" onClick={solveMistakes}><Icon name="repeat" size={16} />Мои ошибки ({mistakes.data.items.length})</button> : null}
           </div>
           <p className="small muted">В тренировке каждое задание проверяется сразу, а после проверки открывается разбор по каждому пропуску и правила.</p>

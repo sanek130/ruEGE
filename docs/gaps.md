@@ -87,137 +87,114 @@
 
 ## Импорт из parser-bank • math-profil-01
 
-Автоматический импорт из `parser-bank/ege-fipi-enriched` (kim_n 1–19, по одному источнику на номер).
-Все задания: `pipelineStatus=draft`, `visibility=private`. Контент НЕ проверен человеком — ниже реестр пропусков по контракту.
+Импорт: 19 заданий (n1–n19) из `parser-bank/ege-fipi-enriched` (источник ege-fipi.ru, задания ФИПИ).
+Статус каждого задания: `pipelineStatus=draft`, `visibility=private`. Публикация не выполнялась.
 
-### math-profil-01
+Итого пропусков: critical=0, major=67, minor=27 (всего 94).
 
-**🔴 critical** (5)
-
-| Задание | Пропуск | Как устранить |
-|---|---|---|
-| 3 | `/assets/graph` — Требуется сверка: /assets/graph | TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований |
-| 11 | `/assets/graph` — Требуется сверка: /assets/graph | TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований |
-| 14 | `/body` — В условии №14 часть формул (обозначения точек, отношения, названия плоскостей) в источнике представлена изображениями innerimg0–11.png и потеряна при переносе текста; в body остались пропуски | TODO(слабая-модель): восстановить формулы из первоисточника https://ege-fipi.ru/tasks/03B44B (OCR или ручной перенос дословно) и вставить в body; не выдумывать обозначения |
-| 17 | `/assets/graph` — Требуется сверка: /assets/graph | TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований |
-| 18 | `/assets/graph` — Требуется сверка: /assets/graph | TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований |
-
-**🟡 major** (67)
-
-| Задание | Пропуск | Как устранить |
-|---|---|---|
-| 1 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 1 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 1 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 1 | `/assets/files/0/url` — Рисунок условия найден на странице источника и приложен локально; требуется сверка соответствия рисунка условию | TODO(слабая-модель): сверить приложенный рисунок с оригиналом на https://ege-fipi.ru и подтвердить, что он относится к данному условию |
-| 2 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 2 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 2 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 3 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 3 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 3 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 4 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 4 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 4 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 5 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 5 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 5 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 6 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 6 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 6 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 7 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 7 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 7 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 8 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 8 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 8 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 8 | `/assets/files/0/url` — Рисунок условия найден на странице источника и приложен локально; требуется сверка соответствия рисунка условию | TODO(слабая-модель): сверить приложенный рисунок с оригиналом на https://ege-fipi.ru и подтвердить, что он относится к данному условию |
-| 9 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 9 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 9 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 10 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 10 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 10 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 11 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 11 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 11 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 12 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 12 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 12 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 12 | `/assets/files/0/url` — Рисунок условия найден на странице источника и приложен локально; требуется сверка соответствия рисунка условию | TODO(слабая-модель): сверить приложенный рисунок с оригиналом на https://ege-fipi.ru и подтвердить, что он относится к данному условию |
-| 13 | `/rubric` — Требуется сверка: /rubric | TODO(слабая-модель): 01 №13: пустая строка; критерии из рубрики |
-| 13 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 13 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 13 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 14 | `/rubric` — Требуется сверка: /rubric | TODO(слабая-модель): 01 №14: пустая строка; критерии из рубрики |
-| 14 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 14 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 14 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 15 | `/rubric` — Требуется сверка: /rubric | TODO(слабая-модель): 01 №15: пустая строка; критерии из рубрики |
-| 15 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 15 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 15 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 16 | `/rubric` — Требуется сверка: /rubric | TODO(слабая-модель): 01 №16: пустая строка; критерии из рубрики |
-| 16 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 16 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 16 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 17 | `/rubric` — Требуется сверка: /rubric | TODO(слабая-модель): 01 №17: пустая строка; критерии из рубрики |
-| 17 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 17 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 17 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 18 | `/rubric` — Требуется сверка: /rubric | TODO(слабая-модель): 01 №18: пустая строка; критерии из рубрики |
-| 18 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 18 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 18 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-| 19 | `/rubric` — Требуется сверка: /rubric | TODO(слабая-модель): 01 №19: пустая строка; критерии из рубрики |
-| 19 | `/difficulty` — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
-| 19 | `/assets/media/video/poster` — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
-| 19 | `/confidence` — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), не официальная | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
-
-**🟢 minor** (23)
-
-| Задание | Пропуск | Как устранить |
-|---|---|---|
-| 1 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 2 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 3 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 4 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 4 | `/assets/simulation` — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
-| 5 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 5 | `/assets/simulation` — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
-| 6 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 7 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 8 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 9 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 10 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 11 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 11 | `/assets/simulation` — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
-| 12 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 13 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 14 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 15 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 16 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 17 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 18 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-| 18 | `/assets/simulation` — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
-| 19 | `/assets/media/video/url` — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
-
+| Предмет | Вариант | Задание | Пропуск | Как устранить |
+|---|---|---|---|---|
+| math-profil | 01 | n1 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n1 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n1 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n1 | major /assets/files/0/url — Рисунок условия найден на странице источника и приложен локально; треб | TODO(слабая-модель): сверить приложенный рисунок с оригиналом на https://ege-fipi.ru и под |
+| math-profil | 01 | n1 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n2 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n2 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n2 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n2 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n3 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n3 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n3 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n3 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n3 | minor /assets/graph — Задача чисто текстовая: в условии источника (ege-fipi.ru/tasks) нет ни | TODO(слабая-модель): при ручной сверке подтвердить, что условие не требует чертежа; если р |
+| math-profil | 01 | n4 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n4 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n4 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n4 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n4 | minor /assets/simulation — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
+| math-profil | 01 | n5 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n5 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n5 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n5 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n5 | minor /assets/simulation — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
+| math-profil | 01 | n6 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n6 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n6 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n6 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n7 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n7 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n7 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n7 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n8 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n8 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n8 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n8 | major /assets/files/0/url — Рисунок условия найден на странице источника и приложен локально; треб | TODO(слабая-модель): сверить приложенный рисунок с оригиналом на https://ege-fipi.ru и под |
+| math-profil | 01 | n8 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n9 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n9 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n9 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n9 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n10 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n10 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n10 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n10 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n11 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n11 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n11 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n11 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n11 | minor /assets/simulation — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
+| math-profil | 01 | n11 | minor /assets/graph — Задача чисто текстовая: в условии источника (ege-fipi.ru/tasks) нет ни | TODO(слабая-модель): при ручной сверке подтвердить, что условие не требует чертежа; если р |
+| math-profil | 01 | n12 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n12 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n12 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n12 | major /assets/files/0/url — Рисунок условия найден на странице источника и приложен локально; треб | TODO(слабая-модель): сверить приложенный рисунок с оригиналом на https://ege-fipi.ru и под |
+| math-profil | 01 | n12 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n13 | major /rubric — Требуется сверка: /rubric | TODO(слабая-модель): 01 №13: пустая строка; критерии из рубрики |
+| math-profil | 01 | n13 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n13 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n13 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n13 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n14 | major /rubric — Требуется сверка: /rubric | TODO(слабая-модель): 01 №14: пустая строка; критерии из рубрики |
+| math-profil | 01 | n14 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n14 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n14 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n14 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n15 | major /rubric — Требуется сверка: /rubric | TODO(слабая-модель): 01 №15: пустая строка; критерии из рубрики |
+| math-profil | 01 | n15 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n15 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n15 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n15 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n16 | major /rubric — Требуется сверка: /rubric | TODO(слабая-модель): 01 №16: пустая строка; критерии из рубрики |
+| math-profil | 01 | n16 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n16 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n16 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n16 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n17 | major /rubric — Требуется сверка: /rubric | TODO(слабая-модель): 01 №17: пустая строка; критерии из рубрики |
+| math-profil | 01 | n17 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n17 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n17 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n17 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n17 | minor /assets/graph — Задача чисто текстовая: в условии источника (ege-fipi.ru/tasks) нет ни | TODO(слабая-модель): при ручной сверке подтвердить, что условие не требует чертежа; если р |
+| math-profil | 01 | n18 | major /rubric — Требуется сверка: /rubric | TODO(слабая-модель): 01 №18: пустая строка; критерии из рубрики |
+| math-profil | 01 | n18 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n18 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n18 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n18 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
+| math-profil | 01 | n18 | minor /assets/simulation — Требуется сверка: /assets/simulation | TODO(слабая-модель): взять params и stateSchema из паспорта симуляции |
+| math-profil | 01 | n18 | minor /assets/graph — Задача чисто текстовая: в условии источника (ege-fipi.ru/tasks) нет ни | TODO(слабая-модель): при ручной сверке подтвердить, что условие не требует чертежа; если р |
+| math-profil | 01 | n19 | major /rubric — Требуется сверка: /rubric | TODO(слабая-модель): 01 №19: пустая строка; критерии из рубрики |
+| math-profil | 01 | n19 | major /difficulty — Требуется сверка: /difficulty | TODO(слабая-модель): перенести уровень из карточки методиста |
+| math-profil | 01 | n19 | major /assets/media/video/poster — Требуется сверка: /assets/media/video/poster | TODO(слабая-модель): взять постер из медиакаталога |
+| math-profil | 01 | n19 | major /confidence — kim_n привязка тема→номер выведена (kim_n_confidence="inferred-2026"), | TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года |
+| math-profil | 01 | n19 | minor /assets/media/video/url — Требуется сверка: /assets/media/video/url | TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога |
 
 ### Готовность к ревью (math-profil-01)
 
-Критерий «готово к ревью» (mega/parser-contract.md): закрыты все critical-TODO, условие рендерится, главы видео непусты и есть глава на каждое решение. Все задания — `pipelineStatus=draft`, `visibility=private`; публикация не выполняется.
+Критерий «готово к ревью» (mega/parser-contract.md): закрыты все critical-TODO, условие рендерится, главы видео непусты и есть глава на каждое решение.
 
-- ✅ **Готовы к ревью** (14): № 1, №2, №4, №5, №6, №7, №8, №9, №10, №12, №13, №15, №16, №19
-- 🔴 **Заблокированы critical-гэпами** (5): № 3, №11, №14, №17, №18
-
-Блокеры по заданиям:
-
-| Задание | Critical-гэп | Что мешает ревью |
-|---|---|---|
-| 3 | /assets/graph | Требуется сверка: /assets/graph |
-| 11 | /assets/graph | Требуется сверка: /assets/graph |
-| 14 | /body | В условии №14 часть формул (обозначения точек, отношения, названия плоскостей) в |
-| 17 | /assets/graph | Требуется сверка: /assets/graph |
-| 18 | /assets/graph | Требуется сверка: /assets/graph |
-
-Порядок действий для редактора: 1) закрыть critical-гэпы (рисунки №3/11/17/18 — найти легальный источник или зафиксировать отсутствие; формулы №14 — восстановить из первоисточника); 2) сверить рисунок/формулы с оригиналом; 3) перевести задание в reviewed только после ручной сверки ключа, контента и источников. Автоматически публиковать нельзя.
+- ✅ **Готовы к ревью: все 19 заданий (n1–n19).** Critical-гэпов нет (5 → 0 за две сессии):
+  - №1, 8, 12 — рисунки найдены на страницах источника и приложены локально (media/, sha256 в manifest);
+  - №14 — «потерянные» формулы conditions восстановлены дословно: 12 фрагментов innerimg0–11 скачаны из первоисточника и вставлены в точных позициях текста условия;
+  - №3, 11, 17, 18 — проверен первоисточник: задачи чисто текстовые, рисунка в условии нет и он не требуется; ложный critical `/assets/graph` снят.
+- Осталось ручное: сверка ответов/решений с первоисточником и перевод в `reviewed` — только вручную. Major-гэпы (`/confidence`, `/rubric`, `/difficulty` и др.) — это пометки «требуется сверка», они не блокируют ревью, но должны быть закрыты при нём.

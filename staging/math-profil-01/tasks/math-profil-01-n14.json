@@ -5,7 +5,7 @@
  "seedKey": "math-profil-01-n14",
  "difficulty": null,
  "instruction": "Дайте развернутый ответ.",
- "body": "В правильной четырёхугольной пирамиде сторона основания равна 8, а боковое ребро равно 7. На рёбрах и отмечены точки и соответственно, причём , .\nа) Докажите, что плоскость перпендикулярна плоскости .\nб) Найдите объём пирамиды .",
+ "body": "В правильной четырёхугольной пирамиде ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg0.png)сторона основания ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg1.png)равна 8, а боковое ребро ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg2.png)равно 7. На рёбрах ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg3.png)и ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg4.png)отмечены точки ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg5.png)и ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg6.png)соответственно, причём ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg7.png), ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg8.png).\nа) Докажите, что плоскость ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg9.png)перпендикулярна плоскости ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg10.png).\nб) Найдите объём пирамиды ![математическое обозначение из условия](/staging/math-profil-01/media/03B44B/innerimg11.png).",
  "answer": "",
  "answerVariants": [],
  "answerType": "essay",
@@ -71,7 +71,81 @@
    }
   },
   "graph": [],
-  "formula": {}
+  "formula": {},
+  "files": [
+   {
+    "name": "Формула №14 (условие), фрагмент 0",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg0.png",
+    "content": "sha256:9c155379a8f3785d7efa8e4cc7d511fb0f67a456c8f31b2414fa4b7e975966c5"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 1",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg1.png",
+    "content": "sha256:4a8f98d15b1701345e10359d9b58d39f47a1e6d6aeb247e44191b72a790b6710"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 2",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg2.png",
+    "content": "sha256:d362f640bdcd62ffedca4024e34006fd04a26dad1bf8319d6b61d9497d963089"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 3",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg3.png",
+    "content": "sha256:4a8f98d15b1701345e10359d9b58d39f47a1e6d6aeb247e44191b72a790b6710"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 4",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg4.png",
+    "content": "sha256:cd4eb504eea4a4d2e9525d0863c8d4cb48ecd01cee39f0da7beb8a180c8e91e0"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 5",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg5.png",
+    "content": "sha256:3826ca8327503f0a8efed7bbab90d933547380cad6bfaccc864e2537a3719df2"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 6",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg6.png",
+    "content": "sha256:3e0797a6c3873795f1b971611822e8d75dfc603e8acb78f31018cee1ab4287e3"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 7",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg7.png",
+    "content": "sha256:3347f56f963441992b4f37d8c15bc6bd43f8f677665b85f67a68c6a0619b5305"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 8",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg8.png",
+    "content": "sha256:1018ce89376bfd5610773898a256571710ad38f994f33918803850fe93a4eaf7"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 9",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg9.png",
+    "content": "sha256:96b48313a2818eb6e37cb88df148007a9b8a1517239f5b8cb8355ab6d5841538"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 10",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg10.png",
+    "content": "sha256:5ba1a21876e2996233d96039c57b3aca9d565c2c577086217c7fa4e547e48732"
+   },
+   {
+    "name": "Формула №14 (условие), фрагмент 11",
+    "type": null,
+    "url": "/staging/math-profil-01/media/03B44B/innerimg11.png",
+    "content": "sha256:425c8c4ce1b01817856619dce96a40b70f656bf9d36cf6667711c8153569f263"
+   }
+  ]
  },
  "render": {
   "blocks": [
@@ -135,13 +209,6 @@
     "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
     "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
     "priority": "major"
-   },
-   {
-    "taskN": 14,
-    "field": "/body",
-    "what": "В условии №14 часть формул (обозначения точек, отношения, названия плоскостей) в источнике представлена изображениями innerimg0–11.png и потеряна при переносе текста; в body остались пропуски",
-    "howToFix": "TODO(слабая-модель): восстановить формулы из первоисточника https://ege-fipi.ru/tasks/03B44B (OCR или ручной перенос дословно) и вставить в body; не выдумывать обозначения",
-    "priority": "critical"
    }
   ],
   "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#03B44B"

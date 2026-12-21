@@ -96,8 +96,8 @@ export function progressLabels(task, progress) {
     right: Boolean(progress.answered.get(id)?.right), saved: progress.saved.has(id) };
 }
 
-export async function studyPool({ n, type, difficulty, rule, q, countReady = false } = {}) {
-  const filters = { subject: 'russian', visibility: 'public', seedKey: { $nin: catalogTaskSeeds } };
+export async function studyPool({ n, type, difficulty, rule, q, countReady = false, subject = 'russian' } = {}) {
+  const filters = { subject, visibility: 'public', seedKey: { $nin: catalogTaskSeeds } };
   if (n) filters.n = Number(n);
   if (type) filters.type = String(type);
   if (difficulty) filters.difficulty = Number(difficulty);
@@ -107,7 +107,7 @@ export async function studyPool({ n, type, difficulty, rule, q, countReady = fal
     const pattern = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     filters.$or = [{ instruction: pattern }, { body: pattern }];
   }
-  const bank = catalogTasks.filter((task) => task.subject === 'russian' && task.visibility === 'public'
+  const bank = catalogTasks.filter((task) => task.subject === subject && task.visibility === 'public'
     && (!n || task.n === Number(n)) && (!type || task.type === type) && (!difficulty || task.difficulty === Number(difficulty))
     && (!word || [task.sourceId, task.instruction, previewBody(task.body)].join(' ').toLowerCase().includes(word)) && studyRule(task, rule));
   const authored = await Task.find(filters).sort({ _id: 1 }).lean();
@@ -136,7 +136,7 @@ export function trainingSet(pool, study, count, { quick = false } = {}) {
 
 export async function similarTasks(req, source, exclude = []) {
   const [pool, progress] = await Promise.all([
-    studyPool({ n: source.n, countReady: source.answerType !== 'essay' }),
+    studyPool({ n: source.n, subject: source.subject || 'russian', countReady: source.answerType !== 'essay' }),
     studyProgress(req, source.n),
   ]);
   const denied = new Set([keyOf(source), ...exclude.map(String)]);

@@ -1,190 +1,191 @@
 {
-  "subject": "math-profil",
-  "n": 18,
-  "type": "math-profil.18.parametry",
-  "seedKey": "math-profil-01-n18",
-  "difficulty": null,
-  "instruction": "Дайте развернутый ответ.",
-  "body": "Найдите все значения a, при каждом из которых уравнение\nx_{​}^{4}+(a−3)^2=|x−a+3|+|x+a−3|\nлибо имеет единственное решение, либо не имеет решений.",
-  "answer": "",
-  "answerVariants": [],
-  "answerType": "essay",
-  "manual": true,
-  "multiPart": false,
-  "solutions": [
-    {
-      "method": null,
+ "subject": "math-profil",
+ "n": 18,
+ "type": "math-profil.18.parametry",
+ "seedKey": "math-profil-01-n18",
+ "difficulty": null,
+ "instruction": "Дайте развернутый ответ.",
+ "body": "Найдите все значения a, при каждом из которых уравнение\nx_{​}^{4}+(a−3)^2=|x−a+3|+|x+a−3|\nлибо имеет единственное решение, либо не имеет решений.",
+ "answer": "",
+ "answerVariants": [],
+ "answerType": "essay",
+ "manual": true,
+ "multiPart": false,
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Решение задания 0106DC\nОтвет: a≤1 или a≥5\nПоложим c=|a−3| и t=|x|. Тогда правая часть равна\n|x−a+3|+|x+a−3|=2max(t; c).\nИсходное уравнение принимает вид\nt⁴+c²=2max(t; c), t≥0.\nЕсли 0≤c<2, уравнение имеет положительное значение t, а значит, пару различных корней x=−t и x=t. При c=0 к ним добавляется x=0, поэтому требование задачи не выполнено.\nПри c=2 единственным решением является t=0, то есть x=0: ровно один корень. При c>2 левая часть больше правой части при всех t≥0, поэтому корней нет.\nТаким образом, условию «одно решение или нет решений» соответствует c≥2. Это равносильно |a−3|≥2.\nОтвет: a≤1 или a≥5.",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "tools": [
+  "param-slider",
+  "hint-spoiler"
+ ],
+ "universalToolIds": [
+  "timer",
+  "notebook",
+  "calculator"
+ ],
+ "rules": [],
+ "hints": [],
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
       "title": "Решение 1",
-      "body": "Решение задания 0106DC\nОтвет: a≤1 или a≥5\nПоложим c=|a−3| и t=|x|. Тогда правая часть равна\n|x−a+3|+|x+a−3|=2max(t; c).\nИсходное уравнение принимает вид\nt⁴+c²=2max(t; c), t≥0.\nЕсли 0≤c<2, уравнение имеет положительное значение t, а значит, пару различных корней x=−t и x=t. При c=0 к ним добавляется x=0, поэтому требование задачи не выполнено.\nПри c=2 единственным решением является t=0, то есть x=0: ровно один корень. При c>2 левая часть больше правой части при всех t≥0, поэтому корней нет.\nТаким образом, условию «одно решение или нет решений» соответствует c≥2. Это равносильно |a−3|≥2.\nОтвет: a≤1 или a≥5.",
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "explanations": []
-    }
-  ],
-  "tools": [
-    "param-slider",
-    "hint-spoiler"
-  ],
-  "universalToolIds": [
-    "timer",
-    "notebook",
-    "calculator"
-  ],
-  "rules": [],
-  "hints": [],
-  "assets": {
-    "media": {
-      "video": {
-        "provider": "github",
-        "url": null,
-        "poster": null,
-        "durationSec": null,
-        "aspectRatio": "9:16",
-        "chapters": [
-          {
-            "t": 0,
-            "title": "Условие",
-            "solutionIndex": null
-          },
-          {
-            "t": 0,
-            "title": "Решение 1",
-            "solutionIndex": 0
-          },
-          {
-            "t": 0,
-            "title": "Типичные ошибки",
-            "solutionIndex": null
-          }
-        ],
-        "checkpoints": [],
-        "interactiveFlags": {
-          "codeRunAt": [],
-          "graphAt": [],
-          "formulaAt": []
-        },
-        "subtitles": [],
-        "author": null,
-        "recordedAt": null,
-        "version": 1,
-        "mediaId": "math-profil-01-n18"
-      }
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
     },
-    "graph": [],
-    "formula": {},
-    "simulation": {
-      "type": "slider",
-      "params": [],
-      "stateSchema": null
-    }
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-01-n18"
+   }
   },
-  "render": {
-    "blocks": [
-      "instruction",
-      "body",
-      "graph",
-      "formula",
-      "simulation",
-      "essayEditor",
-      "videoHint"
-    ],
-    "enabledTools": [
-      "param-slider",
-      "hint-spoiler"
-    ],
-    "layout": "graph-wide"
-  },
-  "grading": {
-    "mode": "manual",
-    "normalize": {},
-    "partialScore": true,
-    "sandboxTestIds": []
-  },
-  "subjectPack": {
-    "hasFormula": true,
-    "hasGraphImage": true,
-    "hasSolutionSteps": true
-  },
-  "meta": {
-    "gaps": [
-      {
-        "taskN": 18,
-        "field": "/rubric",
-        "what": "Требуется сверка: /rubric",
-        "howToFix": "TODO(слабая-модель): 01 №18: пустая строка; критерии из рубрики",
-        "priority": "major"
-      },
-      {
-        "taskN": 18,
-        "field": "/difficulty",
-        "what": "Требуется сверка: /difficulty",
-        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
-        "priority": "major"
-      },
-      {
-        "taskN": 18,
-        "field": "/assets/media/video/poster",
-        "what": "Требуется сверка: /assets/media/video/poster",
-        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
-        "priority": "major"
-      },
-      {
-        "taskN": 18,
-        "field": "/assets/media/video/url",
-        "what": "Требуется сверка: /assets/media/video/url",
-        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
-        "priority": "minor"
-      },
-      {
-        "taskN": 18,
-        "field": "/assets/graph",
-        "what": "Требуется сверка: /assets/graph",
-        "howToFix": "TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований",
-        "priority": "critical"
-      },
-      {
-        "taskN": 18,
-        "field": "/assets/simulation",
-        "what": "Требуется сверка: /assets/simulation",
-        "howToFix": "TODO(слабая-модель): взять params и stateSchema из паспорта симуляции",
-        "priority": "minor"
-      },
-      {
-        "taskN": 18,
-        "field": "/confidence",
-        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
-        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
-        "priority": "major"
-      }
-    ],
-    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#0106DC"
-  },
-  "editorProfile": {
-    "livePreview": true,
-    "reviewRequested": false,
-    "instructionDrafts": []
-  },
-  "engagement": {
-    "estimatedMinutes": 22,
-    "cognitiveLoad": 5,
-    "prerequisiteSlugs": [],
-    "followUpSlugs": []
-  },
-  "confidence": null,
-  "pipelineStatus": "draft",
-  "visibility": "private",
-  "skillTags": [
-    "parameters",
-    "functions",
-    "proof"
+  "graph": [],
+  "formula": {},
+  "simulation": {
+   "type": "slider",
+   "params": [],
+   "stateSchema": null
+  }
+ },
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "graph",
+   "formula",
+   "simulation",
+   "essayEditor",
+   "videoHint"
   ],
-  "crossSubject": [],
-  "studyPlanHints": {
-    "reviewDays": [],
-    "diagnostic": false
-  },
-  "faq": [],
-  "mistakePatterns": [],
-  "rubric": null,
-  "source": "math-p2"
+  "enabledTools": [
+   "param-slider",
+   "hint-spoiler"
+  ],
+  "layout": "graph-wide"
+ },
+ "grading": {
+  "mode": "manual",
+  "normalize": {},
+  "partialScore": true,
+  "sandboxTestIds": []
+ },
+ "subjectPack": {
+  "hasFormula": true,
+  "hasGraphImage": true,
+  "hasSolutionSteps": true
+ },
+ "meta": {
+  "gaps": [
+   {
+    "taskN": 18,
+    "field": "/rubric",
+    "what": "Требуется сверка: /rubric",
+    "howToFix": "TODO(слабая-модель): 01 №18: пустая строка; критерии из рубрики",
+    "priority": "major"
+   },
+   {
+    "taskN": 18,
+    "field": "/difficulty",
+    "what": "Требуется сверка: /difficulty",
+    "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+    "priority": "major"
+   },
+   {
+    "taskN": 18,
+    "field": "/assets/media/video/poster",
+    "what": "Требуется сверка: /assets/media/video/poster",
+    "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+    "priority": "major"
+   },
+   {
+    "taskN": 18,
+    "field": "/assets/media/video/url",
+    "what": "Требуется сверка: /assets/media/video/url",
+    "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+    "priority": "minor"
+   },
+   {
+    "taskN": 18,
+    "field": "/assets/simulation",
+    "what": "Требуется сверка: /assets/simulation",
+    "howToFix": "TODO(слабая-модель): взять params и stateSchema из паспорта симуляции",
+    "priority": "minor"
+   },
+   {
+    "taskN": 18,
+    "field": "/confidence",
+    "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+    "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+    "priority": "major"
+   },
+   {
+    "taskN": 18,
+    "field": "/assets/graph",
+    "priority": "minor",
+    "what": "Задача чисто текстовая: в условии источника (ege-fipi.ru/tasks) нет ни изображений, ни упоминаний рисунка/графика. Рисунок не требуется.",
+    "howToFix": "TODO(слабая-модель): при ручной сверке подтвердить, что условие не требует чертежа; если рисунок появится в официальной спецификации — приложить его из первоисточника.",
+    "resolvedNote": "critical /assets/graph снят по проверке первоисточника: рисунка в задании нет и он не требуется"
+   }
+  ],
+  "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#0106DC"
+ },
+ "editorProfile": {
+  "livePreview": true,
+  "reviewRequested": false,
+  "instructionDrafts": []
+ },
+ "engagement": {
+  "estimatedMinutes": 22,
+  "cognitiveLoad": 5,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "confidence": null,
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "skillTags": [
+  "parameters",
+  "functions",
+  "proof"
+ ],
+ "crossSubject": [],
+ "studyPlanHints": {
+  "reviewDays": [],
+  "diagnostic": false
+ },
+ "faq": [],
+ "mistakePatterns": [],
+ "rubric": null,
+ "source": "math-p2"
 }

@@ -4,15 +4,15 @@ import { mathProfil } from './math-profil.js';
 import { plannedCore } from './planned-core.js';
 
 // Активные предметы. Новый предмет = новый файл каталога + запись здесь.
-export const subjects = { russian };
+export const subjects = { russian, mathProfil };
+// math-profil активен: каркас в subjects, контент staging — draft/private до ревью.
 
 // Предметы-каркасы: движок/политика/инструменты уже описаны, контент ещё не опубликован.
-export const plannedSubjects = { informatics, mathProfil, ...plannedCore };
+export const plannedSubjects = { informatics, ...plannedCore };
 
 // Предметы, которые показываются на главной как «скоро»
 export const upcoming = [
   { slug: 'math-basic', title: 'Математика', detail: 'Базовый уровень', icon: '∑' },
-  { slug: 'math-profil', title: 'Математика', detail: 'Профильный уровень', icon: 'π' },
   { slug: 'social', title: 'Обществознание', icon: 'Об' },
   { slug: 'history', title: 'История', icon: 'Ис' },
   { slug: 'informatics', title: 'Информатика', icon: '01' },
@@ -29,11 +29,13 @@ export const upcoming = [
 ];
 
 export function getSubject(slug = 'russian') {
-  return subjects[slug] || null;
+  if (!slug) return null;
+  return Object.values(subjects).find((s) => s.slug === slug) || null;
 }
 
 export function getPlannedSubject(slug) {
-  return plannedSubjects[slug] || null;
+  if (!slug) return null;
+  return Object.values(plannedSubjects).find((s) => s.slug === slug) || null;
 }
 
 export function getAnySubject(slug) {
@@ -47,7 +49,7 @@ export function taskMeta(subject, n) {
 
 export function toSecondary(subject, primary) {
   const s = typeof subject === 'string' ? getSubject(subject) : subject;
-  if (!s) return 0;
+  if (!s || !s.scale?.length) return 0;
   const p = Math.max(0, Math.min(s.scale.length - 1, Math.round(primary)));
   return s.scale[p];
 }
