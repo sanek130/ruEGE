@@ -1,0 +1,125 @@
+{
+ "version": 1,
+ "subject": "math-profil",
+ "variant": "90",
+ "sourceHash": "7df74d90121e5b60bfda2544c9ada7ccededd97b0f40ed03540e84530ee09f2d",
+ "tasks": [
+  {
+   "seedKey": "math-profil-90-n1",
+   "path": "tasks/math-profil-90-n1.json",
+   "sha256": "faa5eda11510e9bb1792344ec4cb9108c523f7b0b02f76410277a0aef0369cf0",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n2",
+   "path": "tasks/math-profil-90-n2.json",
+   "sha256": "2183561c51323306230b85d95b81058a812ecc92b0c661edd459a1958f9c384a",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n3",
+   "path": "tasks/math-profil-90-n3.json",
+   "sha256": "ae2f3ab408fb531ec8ce375a9d54707b1fa55a39d1b3c808b5dcfd78869230d5",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n4",
+   "path": "tasks/math-profil-90-n4.json",
+   "sha256": "b8ed93029341db6b5f1b4bc39a8d3c17c40021ab169fb5c661e2428b1b988afb",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n5",
+   "path": "tasks/math-profil-90-n5.json",
+   "sha256": "1446a64a7f6fac6eb91b432bc79edae00b07231013ae68e3ec0395998f04687c",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n6",
+   "path": "tasks/math-profil-90-n6.json",
+   "sha256": "0f222ae4f5f6a3a00742d1cecf116453524646e85bacd6ca4aa4f21f8b1246a7",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n7",
+   "path": "tasks/math-profil-90-n7.json",
+   "sha256": "f6ed0953ea238f2b05cd8549b57c5d637b24c53541b641037066a795c1a17ee5",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n8",
+   "path": "tasks/math-profil-90-n8.json",
+   "sha256": "e6b7405161ce4de33e25839a45c840fd9cb4ab8f9a08a75d6a84f4bb9b516af3",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n9",
+   "path": "tasks/math-profil-90-n9.json",
+   "sha256": "210730fbe8688e43bc576f7ebca792ba47f021400794f36a80cfb7cad6ce173d",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n10",
+   "path": "tasks/math-profil-90-n10.json",
+   "sha256": "7b708948cae50640a1601022b617f12faa94557885f942113a82d08f71ea99aa",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n11",
+   "path": "tasks/math-profil-90-n11.json",
+   "sha256": "91ab6924bd61fab3bff2a108ad2a7004b6e1b42deee6765a7a9baa3c3a0f8c26",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n12",
+   "path": "tasks/math-profil-90-n12.json",
+   "sha256": "1971bee65c255d954447ea263d88cc95afb1aa6742bd935b09995b7509753d9a",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n13",
+   "path": "tasks/math-profil-90-n13.json",
+   "sha256": "3e5d78cb525cbc94753d11b0afe197a5c846ac09cf1ce81c2d6741e5056253b1",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n14",
+   "path": "tasks/math-profil-90-n14.json",
+   "sha256": "429c0649aeb999c28701f9cdca987419325df799aa33527d1ace7ea08a1e64c4",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n15",
+   "path": "tasks/math-profil-90-n15.json",
+   "sha256": "f428d0e8bcdacfe3cc95bee017d1cca224466f51a95d6b7aa3cc2c45b3e4d53b",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n16",
+   "path": "tasks/math-profil-90-n16.json",
+   "sha256": "a2f7060af9e6026096cb3e2c9cdb7ec9d50bce5ea98225ff89567fe9b8e4b7de",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n17",
+   "path": "tasks/math-profil-90-n17.json",
+   "sha256": "a8328040595019dd5a000d3f7435c2088ff6f8e0e67d5ca58e63d32ec1c1ed35",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n18",
+   "path": "tasks/math-profil-90-n18.json",
+   "sha256": "928e1a3a8daa2251e48dc669cf3a528756c25f65ee8e6ad3e4b878085b653885",
+   "pipelineStatus": "draft"
+  },
+  {
+   "seedKey": "math-profil-90-n19",
+   "path": "tasks/math-profil-90-n19.json",
+   "sha256": "917a1215a4ed34d4375cb4869f7338699109a989b2eb52e2ffafe3c26f207f81",
+   "pipelineStatus": "draft"
+  }
+ ],
+ "files": [],
+ "videos": [],
+ "importErrors": []
+}

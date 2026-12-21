@@ -55,6 +55,101 @@
 | informatics | inf-01 | №19 | Игра с двумя кучами: ответ 24 — проверить |
 | russian | rus-01 | №7 | ПРОРОНЯЯ → ПРОРОНИВ или ОБОИХ → ОБОИМИ? |
 | russian | rus-01 | №22 | Порядок соответствий — проверить по тексту Евтушенко |
+| math-profil | matpro-90 | №1 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №1 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №1 | /confidence — нет верификации |
+| math-profil | matpro-90 | №1 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №1 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №2 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №2 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №2 | /confidence — нет верификации |
+| math-profil | matpro-90 | №2 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №2 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №3 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №3 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №3 | /confidence — нет верификации |
+| math-profil | matpro-90 | №3 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №3 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №4 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №4 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №4 | /confidence — нет верификации |
+| math-profil | matpro-90 | №4 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №4 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №5 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №5 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №5 | /confidence — нет верификации |
+| math-profil | matpro-90 | №5 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №5 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №6 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №6 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №6 | /confidence — нет верификации |
+| math-profil | matpro-90 | №6 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №6 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №7 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №7 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №7 | /confidence — нет верификации |
+| math-profil | matpro-90 | №7 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №7 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №8 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №8 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №8 | /confidence — нет верификации |
+| math-profil | matpro-90 | №8 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №8 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №9 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №9 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №9 | /confidence — нет верификации |
+| math-profil | matpro-90 | №9 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №9 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №10 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №10 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №10 | /confidence — нет верификации |
+| math-profil | matpro-90 | №10 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №10 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №11 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №11 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №11 | /confidence — нет верификации |
+| math-profil | matpro-90 | №11 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №11 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №12 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №12 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №12 | /confidence — нет верификации |
+| math-profil | matpro-90 | №12 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №12 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №13 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №13 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №13 | /confidence — нет верификации |
+| math-profil | matpro-90 | №13 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №13 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №14 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №14 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №14 | /confidence — нет верификации |
+| math-profil | matpro-90 | №14 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №14 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №15 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №15 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №15 | /confidence — нет верификации |
+| math-profil | matpro-90 | №15 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №15 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №16 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №16 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №16 | /confidence — нет верификации |
+| math-profil | matpro-90 | №16 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №16 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №17 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №17 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №17 | /confidence — нет верификации |
+| math-profil | matpro-90 | №17 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №17 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №18 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №18 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №18 | /confidence — нет верификации |
+| math-profil | matpro-90 | №18 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №18 | /instruction — граница instruction/body не разрешена |
+| math-profil | matpro-90 | №19 | /assets/media/video/poster — нет постера видео |
+| math-profil | matpro-90 | №19 | /assets/media/video/url — нет video URL |
+| math-profil | matpro-90 | №19 | /confidence — нет верификации |
+| math-profil | matpro-90 | №19 | /difficulty — нет уровня сложности |
+| math-profil | matpro-90 | №19 | /instruction — граница instruction/body не разрешена |
 
 ---
 

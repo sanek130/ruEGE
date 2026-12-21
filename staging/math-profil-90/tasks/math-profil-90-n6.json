@@ -1,0 +1,147 @@
+{
+ "seedKey": "math-profil-90-n6",
+ "subject": "math-profil",
+ "n": 6,
+ "type": "math-profil.6.uravneniya",
+ "answerType": "decimal",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 6,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 6,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 6,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 6,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 6,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "equations",
+  "algebra"
+ ],
+ "subjectPack": {
+  "hasFormula": true
+ },
+ "tools": [
+  "step-solver",
+  "answer-checker"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "formula",
+   "answerInput",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "step-solver",
+   "answer-checker"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "numeric",
+  "normalize": {
+   "commaToPoint": true
+  },
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Впишите правильный ответ.\nНайдите корень уравнения 5^2 − x =125.",
+ "instruction": null,
+ "answer": "−1",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: −1\nОснования степеней положительны и не равны 1; уравнение определено при всех действительных x. Приведём обе стороны к основанию 5.\nИспользуем правило (aᵘ)ᵛ=aᵘᵛ. Правая часть: 125=5³. Левая часть 5⁻ˣ⁺²=5⁻ˣ⁺².\nПоказательная функция с основанием 5>1 строго возрастает. Равенство её значений равносильно равенству показателей: −x+2=3.\nПолучаем −x−1=0. Переносим свободное слагаемое: −x=0−(−1)=1. Делим обе части на −1: x=1−1=−1.\nПроверка подстановкой x=−1: показатель при общем основании слева равен 3, справа — 3. Они совпали. Ненулевой коэффициент −1 в линейном уравнении гарантирует единственность корня.\nОтвет: −1.\nСледующее задание →\n← Предыдущее\nЗадание 14 из 54\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 06AF1F.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "−1",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": false,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n6"
+   }
+  }
+ }
+}

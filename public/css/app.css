@@ -1,34 +1,34 @@
-/* ruEGE — палитра в духе HW-Helper: нейтральные поверхности, синий акцент, две темы */
+/* ruEGE — чёрно-белая палитра для светлой и тёмной тем */
 /* Общие цвета приложения, включая окна и всплывающие элементы вне основного контейнера. */
 :root {
-  --bg: #0a0b10;
-  --bg-2: #101118;
-  --surface: #12131a;
-  --surface-2: #1a1b24;
-  --surface-3: #232430;
-  --surface-glass: rgba(255, 255, 255, .04);
+  --bg: #050505;
+  --bg-2: #0f0f0f;
+  --surface: #121212;
+  --surface-2: #1c1c1c;
+  --surface-3: #262626;
+  --surface-glass: rgba(255, 255, 255, .03);
   --border: rgba(255, 255, 255, .08);
-  --border-2: rgba(255, 255, 255, .16);
-  --text: #f2f3f7;
-  --text-2: #a2a5b1;
-  --text-3: #6d7080;
-  --text-4: #52535f;
-  --accent: #8aa8ff;
-  --accent-2: #cfddff;
-  --accent-ink: #0a0b10;
-  --accent-soft: rgba(138, 168, 255, .15);
-  --btn1-bg: #8aa8ff;
-  --btn1-ink: #0a0b10;
-  --btn2-bg: rgba(255, 255, 255, .06);
-  --btn2-border: rgba(255, 255, 255, .16);
-  --btn2-text: #d6d9e4;
-  --btn3-text: #8a8e99;
+  --border-2: rgba(255, 255, 255, .22);
+  --text: #ffffff;
+  --text-2: #a1a1aa;
+  --text-3: #7d7d86;
+  --text-4: #52525b;
+  --accent: #e2e2e2;
+  --accent-2: #d4d4d8;
+  --accent-ink: #09090b;
+  --accent-soft: rgba(255, 255, 255, .08);
+  --btn1-bg: #ffffff;
+  --btn1-ink: #000000;
+  --btn2-bg: transparent;
+  --btn2-border: rgba(255, 255, 255, .2);
+  --btn2-text: #d4d4d8;
+  --btn3-text: #a1a1aa;
   --btn-h: 44px;
   --btn-px: 34px;
   --btn-fs: 14px;
   --bw: 1px;
-  --r-btn: 12px;
-  --r-card: 18px;
+  --r-btn: 10px;
+  --r-card: 16px;
   --ok: #4ade80;
   --ok-soft: rgba(74, 222, 128, .12);
   --bad: #f87171;
@@ -36,49 +36,49 @@
   --warn: #fbbf24;
   --warn-soft: rgba(251, 191, 36, .12);
   --info: #60a5fa;
-  --glow: 0 0 24px -6px rgba(138, 168, 255, .32);
-  --glow-soft: 0 0 16px -6px rgba(138, 168, 255, .2);
+  --glow: 0 0 24px -6px rgba(255, 255, 255, .28);
+  --glow-soft: 0 0 16px -6px rgba(255, 255, 255, .18);
   --glow-ok: 0 0 20px -6px rgba(74, 222, 128, .4);
   --glow-bad: 0 0 20px -6px rgba(248, 113, 113, .4);
   --hl-y: #5d5d5d;
   --hl-g: #555555;
   --hl-b: #505050;
   --hl-p: #4b4b4b;
-  --sidebar-bg: #0d0e14;
+  --sidebar-bg: #0a0a0a;
   --sidebar-surface: rgba(255, 255, 255, .05);
   --sidebar-ink: var(--text);
   --sidebar-muted: var(--text-3);
   --sidebar-line: var(--border);
   --sidebar-active: var(--accent-soft);
   --sidebar-accent: var(--accent);
-  --ink-deep: #1c1d26;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 28px -14px rgba(0, 0, 0, .5);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --ink-deep: #18181b;
+  --shadow: none;
+  --shadow-sm: none;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f4f5f8;
-  --bg-2: #eceef2;
+  --bg: #f4f4f5;
+  --bg-2: #ececee;
   --surface: #ffffff;
-  --surface-2: #eceef2;
-  --surface-3: #e0e3ea;
+  --surface-2: #f4f4f5;
+  --surface-3: #e4e4e7;
   --surface-glass: rgba(255, 255, 255, .65);
-  --border: rgba(23, 24, 29, .09);
-  --border-2: rgba(23, 24, 29, .18);
-  --text: #17181d;
-  --text-2: #4b4f5b;
-  --text-3: #5b5f6b;
-  --text-4: #8a8e99;
-  --accent: #3b62f0;
-  --accent-2: #2c4ec9;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(59, 98, 240, .12);
-  --btn1-bg: #3b62f0;
+  --border: rgba(0, 0, 0, .08);
+  --border-2: rgba(0, 0, 0, .18);
+  --text: #09090b;
+  --text-2: #3f3f46;
+  --text-3: #52525b;
+  --text-4: #71717a;
+  --accent: #18181b;
+  --accent-2: #27272a;
+  --accent-ink: #fff;
+  --accent-soft: #e4e4e7;
+  --btn1-bg: #18181b;
   --btn1-ink: #ffffff;
   --btn2-bg: rgba(255, 255, 255, .7);
-  --btn2-border: rgba(23, 24, 29, .15);
-  --btn2-text: #3f4350;
-  --btn3-text: #5b5f6b;
+  --btn2-border: rgba(0, 0, 0, .15);
+  --btn2-text: #3f3f46;
+  --btn3-text: #52525b;
   --ok: #16a34a;
   --ok-soft: rgba(22, 163, 74, .1);
   --bad: #dc2626;
@@ -86,19 +86,17 @@
   --warn: #d97706;
   --warn-soft: rgba(217, 119, 6, .12);
   --info: #2563eb;
-  --glow: 0 0 20px -6px rgba(59, 98, 240, .22);
-  --glow-soft: 0 0 14px -6px rgba(59, 98, 240, .15);
+  --glow: 0 0 20px -6px rgba(24, 24, 27, .18);
+  --glow-soft: 0 0 14px -6px rgba(24, 24, 27, .12);
   --glow-ok: 0 0 18px -6px rgba(22, 163, 74, .3);
   --glow-bad: 0 0 18px -6px rgba(220, 38, 38, .3);
   --hl-y: #e0e0e0;
   --hl-g: #e1e1e1;
   --hl-b: #dedede;
   --hl-p: #dedede;
-  --sidebar-bg: #f8f9fb;
-  --sidebar-surface: #eceef2;
-  --ink-deep: #e2e4ea;
-  --shadow: 0 1px 2px rgba(23, 24, 29, .05), 0 10px 28px -14px rgba(23, 24, 29, .14);
-  --shadow-sm: 0 1px 2px rgba(23, 24, 29, .06);
+  --sidebar-bg: #fafafa;
+  --sidebar-surface: #f0f0f2;
+  --ink-deep: #303030;
   color-scheme: light;
 }
 :root {
@@ -1016,12 +1014,3 @@ html.user-dyslexic-font .modal, html.user-dyslexic-font .table {
 .chip-lg:hover { transform: translateY(-1px); }
 .chip-lg:active { transform: scale(.97); }
 .task-card { border-top: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
-
-/* Современный рендер Inter: оптические размеры и альтернативные формы букв. */
-.ege-root,
-.ege-root * {
-  font-optical-sizing: auto;
-}
-.ege-root {
-  font-feature-settings: 'cv05', 'cv11';
-}

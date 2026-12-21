@@ -1,0 +1,151 @@
+{
+ "seedKey": "math-profil-90-n1",
+ "subject": "math-profil",
+ "n": 1,
+ "type": "math-profil.1.planimetriya",
+ "answerType": "decimal",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 1,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 1,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 1,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 1,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 1,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "geometry",
+  "plane"
+ ],
+ "subjectPack": {
+  "hasFormula": true,
+  "hasDrawing": true
+ },
+ "tools": [
+  "step-solver",
+  "geo-drawing",
+  "answer-checker"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "graph",
+   "formula",
+   "answerInput",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "step-solver",
+   "geo-drawing",
+   "answer-checker"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "numeric",
+  "normalize": {
+   "commaToPoint": true
+  },
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Впишите правильный ответ.\nОстрый угол B прямоугольного треугольника ABC равен 9° . Найдите величину угла между высотой CH и медианой CM​, проведёнными из вершины прямого угла C. Ответ дайте в градусах.",
+ "instruction": null,
+ "answer": "72",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: 72\nВ прямоугольном треугольнике ∠A=90°−∠B=90°−9°=81°. Все рассматриваемые отрезки проведены из C к гипотенузе AB и лежат внутри прямого угла.\nПоскольку CH⊥AB, в треугольнике ACH угол ACH равен 90°−∠A=9°.\nМедиана к гипотенузе равна её половине: CM=AM=BM. Треугольник ACM равнобедренный, поэтому ∠ACM=∠CAM=∠A=81°.\nИзмеряя оба направления от стороны CA, получаем угол между ними как модуль разности: ∠HCM=|9°−81°|=72°. Модуль учитывает действительный порядок лучей на рисунке.\nОтвет: 72.\nСледующее задание →\n← Предыдущее\nЗадание 19 из 58\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 018816.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "72",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": false,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n1"
+   }
+  }
+ }
+}

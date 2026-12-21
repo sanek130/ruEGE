@@ -1,0 +1,146 @@
+{
+ "seedKey": "math-profil-90-n5",
+ "subject": "math-profil",
+ "n": 5,
+ "type": "math-profil.5.veroyatnost-praktic",
+ "answerType": "integer",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 5,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 5,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 5,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 5,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 5,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "probability",
+  "model"
+ ],
+ "subjectPack": {
+  "hasFormula": true
+ },
+ "tools": [
+  "answer-checker",
+  "prob-tree"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "formula",
+   "simulation",
+   "answerInput",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "answer-checker",
+   "prob-tree"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "numeric",
+  "normalize": {},
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Впишите правильный ответ.\nПомещение освещается тремя лампами. Вероятность перегорания каждой лампы в течение года равна 0,7. Лампы перегорают независимо друг от друга. Найдите вероятность того, что в течение года хотя бы одна лампа не перегорит.",
+ "instruction": null,
+ "answer": "0,657",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: 0,657\nИскомое событие — хотя бы одна лампа продолжает работать. Противоположное событие — все лампы перегорели. Их вероятности в сумме равны 1.\nПо условию перегорания независимы. Для одновременного перегорания всех 3 ламп перемножаем вероятности: P(все перегорели)=p³=0,7³=0,343.\nСледовательно, P(хотя бы одна работает)=1−0,343=0,657. Формула учитывает и одну, и несколько оставшихся исправных ламп.\nОтвет: 0,657.\nСледующее задание →\n← Предыдущее\nЗадание 41 из 53\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 07D66F.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "0,657",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": false,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n5"
+   }
+  }
+ }
+}

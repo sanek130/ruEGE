@@ -1,0 +1,148 @@
+{
+ "seedKey": "math-profil-90-n11",
+ "subject": "math-profil",
+ "n": 11,
+ "type": "math-profil.11.grafik-funktcii",
+ "answerType": "decimal",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 11,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 11,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 11,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 11,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 11,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "graph",
+  "functions"
+ ],
+ "subjectPack": {
+  "hasGraphImage": true
+ },
+ "tools": [
+  "param-slider",
+  "answer-checker"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "graph",
+   "simulation",
+   "answerInput",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "param-slider",
+   "answer-checker"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "numeric",
+  "normalize": {
+   "commaToPoint": true
+  },
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Впишите правильный ответ.\nНайдите точку максимума функции y=x^3+16x^2+64x+12.",
+ "instruction": null,
+ "answer": "−8",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: −8\nФункция — многочлен; область определения вся числовая прямая. Найдём производную и определим, как меняется её знак.\nПо правилу дифференцирования степеней y′=3x²+32x+64.\nУравнение y′=0 имеет вид 3x²+32x+64=0. Дискриминант D=(32)²−4·3·64=256. Корни по формуле x=−32±√2566: x₁=−8, x₂=−83.\nКоэффициент 3>0, поэтому производная положителен вне промежутка между корнями и отрицателен внутри. Следовательно, y′>0 на (−∞; −8) и (−83; +∞), y′<0 на (−8; −83).\nСлева функция возрастает, справа убывает. Поэтому в x=−8 находится точка максимума: производная меняет знак с «+» на «−».\nВ ответ записываем абсциссу точки максимума −8, а не значение y в ней.\nОтвет: −8.\nСледующее задание →\n← Предыдущее\nЗадание 37 из 69\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 01A05E.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "−8",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": false,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n11"
+   }
+  }
+ }
+}

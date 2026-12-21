@@ -1,0 +1,148 @@
+{
+ "seedKey": "math-profil-90-n14",
+ "subject": "math-profil",
+ "n": 14,
+ "type": "math-profil.14.stereometriya-razvern",
+ "answerType": "essay",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 14,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 14,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 14,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 14,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 14,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "space",
+  "proof"
+ ],
+ "subjectPack": {
+  "hasFormula": true,
+  "hasDrawing": true,
+  "hasSolutionSteps": true
+ },
+ "tools": [
+  "geo-drawing",
+  "hint-spoiler"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "graph",
+   "formula",
+   "essayEditor",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "geo-drawing",
+   "hint-spoiler"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "manual",
+  "normalize": {},
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Дайте развернутый ответ.\nВ правильной четырёхугольной пирамиде сторона основания равна 8, а боковое ребро равно 7. На рёбрах и отмечены точки и соответственно, причём , .\nа) Докажите, что плоскость перпендикулярна плоскости .\nб) Найдите объём пирамиды .",
+ "instruction": null,
+ "answer": "48√177",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: 48√177\nПусть O — центр основания. Высота правильной пирамиды равна SO = √SA²−OA² = √7²−(4√2)² = √17.\nВведём координаты в плоскости основания: A(−4,−4,0), B(4,−4,0), C(4,4,0), S(0,0,√17). Тогда M(−2,−4,0), а K делит SB в отношении SK:SB = 1:7, поэтому K(47,−47,6√177).\nВекторы CM = (−6,−8,0) и CK = (−247,−327,6√177) лежат в плоскости CKM. Ищем нормаль в виде n=(u,v,w). Она перпендикулярна обоим векторам, поэтому\nn·CM=−6u−8v=0,\nn·CK=−(247)u−(327)v+(6√177)w=0.\nПосле умножения первого уравнения на −12, а второго — на 7 получаем систему\n3u+4v=0,\n−24u−32v+6√17w=0.\nВторое уравнение имеет вид −8(3u+4v)+6√17w=0. По первому уравнению его первая часть равна нулю, значит w=0. Нормаль можно умножать на любое ненулевое число; возьмём u=4. Тогда из 3u+4v=0 получаем v=−3. Итак, n=(4,−3,0) — нормаль к плоскости CKM. Она лежит в плоскости основания, поэтому плоскость CKM перпендикулярна плоскости ABC.\nТреугольник BCM прямоугольный: BC = 8, BM = 6, поэтому S(BCM) = 24. Высота тетраэдра BCKM, опущенная из K на основание, равна 6√177. Следовательно,\nV(BCKM) = (13)·24·(6√177) = 48√177.\n[Стереометрия: схема решения задания 03B44B]Обозначения: M∈AB, K∈SB; плоскость α проходит через M и K и перпендикулярна основанию ABCD.\nСледующее задание →\n← Предыдущее\nЗадание 6 из 66\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 03B44B.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "48√177",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": true,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n14"
+   }
+  }
+ }
+}

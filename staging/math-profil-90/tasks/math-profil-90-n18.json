@@ -1,0 +1,150 @@
+{
+ "seedKey": "math-profil-90-n18",
+ "subject": "math-profil",
+ "n": 18,
+ "type": "math-profil.18.parametry",
+ "answerType": "essay",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 18,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 18,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 18,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 18,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 18,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "parameters",
+  "functions",
+  "proof"
+ ],
+ "subjectPack": {
+  "hasFormula": true,
+  "hasGraphImage": true,
+  "hasSolutionSteps": true
+ },
+ "tools": [
+  "param-slider",
+  "hint-spoiler"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "graph",
+   "formula",
+   "simulation",
+   "essayEditor",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "param-slider",
+   "hint-spoiler"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "manual",
+  "normalize": {},
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Дайте развернутый ответ.\nНайдите все значения a, при каждом из которых уравнение\nx_{​}^{4}+(a−3)^2=|x−a+3|+|x+a−3|\nлибо имеет единственное решение, либо не имеет решений.",
+ "instruction": null,
+ "answer": "a≤1 или a≥5",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: a≤1 или a≥5\nПоложим c=|a−3| и t=|x|. Тогда правая часть равна\n|x−a+3|+|x+a−3|=2max(t; c).\nИсходное уравнение принимает вид\nt⁴+c²=2max(t; c), t≥0.\nЕсли 0≤c<2, уравнение имеет положительное значение t, а значит, пару различных корней x=−t и x=t. При c=0 к ним добавляется x=0, поэтому требование задачи не выполнено.\nПри c=2 единственным решением является t=0, то есть x=0: ровно один корень. При c>2 левая часть больше правой части при всех t≥0, поэтому корней нет.\nТаким образом, условию «одно решение или нет решений» соответствует c≥2. Это равносильно |a−3|≥2.\nОтвет: a≤1 или a≥5.\nСледующее задание →\n← Предыдущее\nЗадание 32 из 70\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 0106DC.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "a≤1 или a≥5",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": true,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n18"
+   }
+  }
+ }
+}

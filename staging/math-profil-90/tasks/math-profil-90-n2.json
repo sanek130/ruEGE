@@ -1,0 +1,145 @@
+{
+ "seedKey": "math-profil-90-n2",
+ "subject": "math-profil",
+ "n": 2,
+ "type": "math-profil.2.vektory",
+ "answerType": "decimal",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 2,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 2,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 2,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 2,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 2,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "vectors",
+  "geometry"
+ ],
+ "subjectPack": {
+  "hasFormula": true
+ },
+ "tools": [
+  "answer-checker"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "formula",
+   "answerInput",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "answer-checker"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "numeric",
+  "normalize": {
+   "commaToPoint": true
+  },
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Впишите правильный ответ.\nВ прямоугольном параллелепипеде ABCDA_{1}B_{1}C_{1}D_{1} известно, что AB=7 , BC=6 , AA_{1}=5 . Найдите объём многогранника, вершинами которого являются точки A , B , C , B_{1} .",
+ "instruction": null,
+ "answer": "35",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: 35\nУ прямоугольного параллелепипеда три взаимно перпендикулярных измерения равны 7, 6, 5. Площадь прямоугольника ABCD равна 7·6=42, высота между плоскостями оснований равна 5.\nМногогранник ABCB₁ — пирамида с треугольным основанием ABC. Диагональ AC делит прямоугольник ABCD пополам, поэтому S(ABC)=7·62=21. Высота пирамиды B₁B равна 5.\nОбъём пирамиды V=Sh3=21·53=35. Это шестая часть объёма исходного параллелепипеда: 2106=35.\nОтвет: 35.\nСледующее задание →\n← Предыдущее\nЗадание 20 из 57\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 06E32C.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "35",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": false,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n2"
+   }
+  }
+ }
+}

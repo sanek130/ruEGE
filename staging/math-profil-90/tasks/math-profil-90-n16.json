@@ -1,0 +1,144 @@
+{
+ "seedKey": "math-profil-90-n16",
+ "subject": "math-profil",
+ "n": 16,
+ "type": "math-profil.16.ekonomicheskaya-zadacha",
+ "answerType": "essay",
+ "meta": {
+  "sourceRef": "variants/matpro-90/variant.json",
+  "gaps": [
+   {
+    "taskN": 16,
+    "field": "/instruction",
+    "what": "граница instruction/body неразрешима — инструкция не распознана",
+    "howToFix": "TODO(слабая-модель): разметить instruction в variant.json (поле instruction)",
+    "priority": "major"
+   },
+   {
+    "taskN": 16,
+    "field": "/assets/media/video/poster",
+    "what": "нет постера видео",
+    "howToFix": "TODO(слабая-модель): отрендерить/взять кадр из видео",
+    "priority": "major"
+   },
+   {
+    "taskN": 16,
+    "field": "/assets/media/video/url",
+    "what": "нет video URL — видео не записано",
+    "howToFix": "TODO(слабая-модель): записать видео и указать GitHub raw URL",
+    "priority": "minor"
+   },
+   {
+    "taskN": 16,
+    "field": "/difficulty",
+    "what": "нет данных о уровне сложности",
+    "howToFix": "TODO(слабая-модель): указать difficulty после экспертной оценки",
+    "priority": "major"
+   },
+   {
+    "taskN": 16,
+    "field": "/confidence",
+    "what": "нет верификации — confidence не определён",
+    "howToFix": "TODO(слабая-модель): провести независимую проверку ответа",
+    "priority": "major"
+   }
+  ],
+  "migrationNotes": "ege-fipi kim_n_confidence=inferred-2026; src=parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl"
+ },
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "difficulty": null,
+ "confidence": null,
+ "engagement": {
+  "estimatedMinutes": null,
+  "cognitiveLoad": null,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "skillTags": [
+  "finance",
+  "model"
+ ],
+ "subjectPack": {
+  "hasFormula": true,
+  "hasSolutionSteps": true
+ },
+ "tools": [
+  "hint-spoiler"
+ ],
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "formula",
+   "essayEditor",
+   "videoHint"
+  ],
+  "enabledTools": [
+   "hint-spoiler"
+  ],
+  "layout": "default"
+ },
+ "grading": {
+  "mode": "manual",
+  "normalize": {},
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "body": "Дайте развернутый ответ.\nВ июле 2028 года планируется взять в банке кредит на четыре года в размере S тыс. рублей. Условия его возврата таковы:\n— каждый январь долг увеличивается на 25 % по сравнению с концом предыдущего года;\n— с февраля по июнь каждого года необходимо выплатить одним платежом часть долга;\n— в июле 2029, 2030 и 2031 годов долг должен быть на 25 % меньше долга на июль предыдущего года;\n— к июлю 2032 года долг должен быть выплачен полностью.\nИзвестно, что сумма всех платежей после полного погашения кредита будет равна 53 875 тыс. рублей. Найдите S.",
+ "instruction": null,
+ "answer": "32 000",
+ "answerVariants": [],
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Ответ: 32 000\nДолги в июле равны S, 3S4, 9S16, 27S64, 0. Сумма платежей равна S+14(S+3S4+9S16+27S64)=431S256.\nИз 431S256=53875 получаем S=32000. Ответ: 32 000.\nСледующее задание →\n← Предыдущее\nЗадание 58 из 64\nВсе задания раздела\n[Преподаватель и ученик вместе разбирают задание в тетради]\nОт сложной темы — к понятному решению\nПодготовка к ОГЭ и ЕГЭ\nМатематика\nФизика\nИнформатика\nРазберём темы и задания, которые вызывают трудности. Напишите, к какому экзамену готовитесь.\nНаписать в Telegram\nОставить заявку на сайте\nРеклама\nПомочь улучшить сайт\nНапишите пожелание к сайту или решению либо сообщите о найденной неточности в задании 0BA332.\nСообщение увидит только команда сайта: на странице оно не публикуется.\nТип сообщения\nПожелание по сайту или решению\nНеточность или ошибка\nВаше сообщение\nОтправить\nКомментарии к решению\nКомментарии видны всем посетителям сайта.\nКомментариев пока нет. Будьте первым.\nЧтобы оставить комментарий, войдите или зарегистрируйтесь.",
+   "answer": "32 000",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "manual": true,
+ "multiPart": false,
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
+      "title": "Решение 1",
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
+    },
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-90-n16"
+   }
+  }
+ }
+}
