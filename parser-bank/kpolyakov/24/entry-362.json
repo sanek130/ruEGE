@@ -1,0 +1,24 @@
+{
+  "source": "kpolyakov",
+  "task": "24",
+  "entry": 362,
+  "author": "ЕГКР-2025",
+  "statement": "Текстовый файл 24-362.txt содержит только десятичные цифры и заглавные буквы латинского алфавита. Определите в прилагаемом файле максимальное количество идущих подряд символов, среди которых буква F встречается ровно 76 раз, чётная цифра встречается ровно один раз, причём искомая последовательность начинается с этой единственной чётной цифры.",
+  "files": [
+    "24-362.txt"
+  ],
+  "solution_file": "24-362.py",
+  "has_solution": true,
+  "solution_lang": "py",
+  "solution_code": "s0 = open('24-362.txt').readline()\r\n\r\ns = s0.replace('0','.').replace('2','.').replace('4','.') \\\r\n      .replace('6','.').replace('8','.')\r\n\r\ns = s.split('.')\r\n\r\ndef trunced( s ):\r\n  nF = s.count('F')\r\n  if nF < 76: return ''\r\n  last = len(s)\r\n  while nF > 76:\r\n    if s[last-1] == 'F':\r\n      nF -= 1\r\n    last -= 1\r\n  if nF < 76: return ''\r\n  return s[:last]\r\n\r\ncand = []\r\nfor i in range(len(s)):\r\n  si = trunced(s[i])\r\n  if si:\r\n    cand.append( '0' + si )\r\n\r\nsMax = max( cand, key = len )\r\n\r\nprint( len(sMax), sMax )",
+  "answer": "163 0LF3FFFHFFFFQFFFFFFDFFKFONFRFAJYPGAZFPF1FEFFXXFO3NFFFFOHJF5FF5FSXFFTPRFFTNVFDXF1FFFFFFT7MGF7FFYLCFFYFQBP3XFNNGFFFFM1FXFBHFFYFFFFNFT5VJ7DX5FBQOFF1FLZY9YFFFJFRRF1FLF",
+  "answer_source": "run_py",
+  "run": {
+    "ok": true,
+    "answer": "163 0LF3FFFHFFFFQFFFFFFDFFKFONFRFAJYPGAZFPF1FEFFXXFO3NFFFFOHJF5FF5FSXFFTPRFFTNVFDXF1FFFFFFT7MGF7FFYLCFFYFQBP3XFNNGFFFFM1FXFBHFFYFFFFNFT5VJ7DX5FBQOFF1FLZY9YFFFJFRRF1FLF",
+    "stdout_tail": "163 0LF3FFFHFFFFQFFFFFFDFFKFONFRFAJYPGAZFPF1FEFFXXFO3NFFFFOHJF5FF5FSXFFTPRFFTNVFDXF1FFFFFFT7MGF7FFYLCFFYFQBP3XFNNGFFFFM1FXFBHFFYFFFFNFT5VJ7DX5FBQOFF1FLZY9YFFFJFRRF1FLF",
+    "stderr_tail": "",
+    "returncode": 0
+  },
+  "header": "﻿24 (высокий уровень, время – 18 минут) Тема: Обработка символьных строк Что проверяется: Умение создавать собственные программы (10–20 строк) для обработки символьной информации. 3.9.  Обработка символьных данных. Встроенные функции языка программирования для обработки символьных строк. Алгоритмы обработки символьных строк: подсчёт количества появлений символа в строке, разбиение строки на слова по пробельным символам, поиск подстроки внутри данной строки, замена найденной подстроки на другую строку. Генерация всех слов в некотором алфавите, удовлетворяющих заданным ограничениям. Преобразование числа в символьную строку и обратно. 2.11. Владение универсальным языком программирования высокого уровня (Паскаль, Python, Java, С++, С#), представлениями о базовых типах данных и структурах данных; умение использовать основные управляющие конструкции; умение осуществлять анализ предложенной программы: определять результаты работы программы при заданных исходных данных; определять, при каких исходных данных возможно получение указанных результатов; выявлять данные, которые могут привести к ошибке в работе программы; формулировать предложения по улучшению программного кода.. Что нужно знать: • сначала нужно прочитать строку из файла; эта задача в разных языках программирования решается несколько по-разному • в языке Python удобнее всего использовать такую конструкцию: with open(\"k7.txt\", \"r\") as F: s = F.readline() конструкция with-as – это контекстный менеджер, в данном случае он открывает указанный файл в режиме чтения (второй аргумент «r» при вызове функции open), записывает ссылку на него в файловую переменную F, выполняет тело блока (читает первую строку файла в переменную s) и закрывает (освобождает) файл • в языке PascalABC.NET можно выполнить перенаправление потока ввода: assign( input, 'k7.txt' ); readln(s);"
+}

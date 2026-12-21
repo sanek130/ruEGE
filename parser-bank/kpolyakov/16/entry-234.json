@@ -1,0 +1,22 @@
+{
+  "source": "kpolyakov",
+  "task": "16",
+  "entry": 234,
+  "author": null,
+  "statement": "*(О. Лысенков) Алгоритм вычисления значения функции F(n), где n – целое число, задан следующими соотношениями:\nF(n) = (n + 1) · n, если | n | < 5;\nF(n) = F(n – 5) + 2·n + 2356, если | n | ≥ 5 и n кратно 5;\nF(n) = F(n + 5) + 7·n, если | n | ≥ 5 и n не кратно 5.\nОпределите количество таких целых n, для которых значение F(n) определено и | F(n) | < 132567821562.",
+  "files": [],
+  "solution_file": "16-234.py",
+  "has_solution": true,
+  "solution_lang": "py",
+  "solution_code": "from timeit import default_timer\r\n\r\nLIMIT = 132567821562\r\n\r\nt0 = default_timer()\r\nF = [0]*6\r\nG = [0]*6\r\nfor i in range(1,5):\r\n  F[i] = (i+1)*i\r\n  G[i] = (-i+1)*(-i)\r\n\r\ncount = 9\r\n\r\nn = 5\r\nwhile True:\r\n  F[n] = F[n-5] + 2*n + 2356\r\n  if abs(F[n]) > LIMIT: break\r\n  count += 1\r\n  n += 5\r\n  F.extend( [0, 0, 0, 0, 0] )\r\n\r\nn = -5\r\nwhile True:\r\n  if n % 5 != 0:\r\n    G[(-n)] = G[-(n+5)] + 7*n\r\n    if abs(G[-n]) > LIMIT: break\r\n    count += 1\r\n  n -= 1\r\n  G.append( 0 )\r\n\r\nprint( count, default_timer()-t0 )\r\n\r\n\r\n# Автор: О. Лысенков\r\n\r\nfrom functools import  cache\r\n@cache\r\ndef f(n):\r\n    if -5 < n < 5: return (n + 1) * n\r\n    elif  n % 5 == 0:\r\n        if n >= 5:\r\n            return f(n - 5) + 2 * n + 2356\r\n        else:\r\n            return float('inf')\r\n    else:\r\n        if n >= 5:\r\n            return float('inf')\r\n        else:\r\n            return f(n + 5) + 7 * n\r\n\r\nt0 = default_timer()\r\n\r\nk = 0\r\nfor i in range(1,  10 ** 6):\r\n    if abs(f(i)) < LIMIT:\r\n        k += 1\r\nfor i in range(0, -10 ** 6,-1):\r\n    if abs(f(i)) < LIMIT:\r\n        k += 1\r\n\r\nprint(k, default_timer()-t0)",
+  "answer": "510741 0.618615475000297",
+  "answer_source": "run_py",
+  "run": {
+    "ok": true,
+    "answer": "510741 0.618615475000297",
+    "stdout_tail": "510741 0.14329293899936602\n510741 0.618615475000297",
+    "stderr_tail": "",
+    "returncode": 0
+  },
+  "header": "﻿16 (повышенный уровень, время – 5 мин) Тема: Рекурсия. Рекурсивные процедуры и функции Что проверяется: Вычисление рекуррентных выражений 3.7.  Рекурсия. Рекурсивные процедуры и функции. Использование стека для организации рекурсивных вызовов. 1.8. Владение теоретическим аппаратом, позволяющим осуществлять представление заданного натурального числа в различных системах счисления; выполнять преобразования логических выражений, используя законы алгебры логики; определять кратчайший путь во взвешенном графе и количество путей между вершинами ориентированного ациклического графа. Что нужно знать: • для того, чтобы задать рекурсивную функцию, нужно определить 1) условие окончания рекурсии, то есть значения параметров функции, для которых значение функции известно или вычисляется без рекурсивных вызовов;"
+}

@@ -1,0 +1,22 @@
+{
+  "source": "kpolyakov",
+  "task": "16",
+  "entry": 123,
+  "author": null,
+  "statement": "Алгоритм вычисления функции F(n), где n – целое неотрицательное число, задан следующими соотношениями:\nF(0) = 8\nF(n) = 5 + F(n / 3), если n > 0 и n делится на 3,\nF(n) = F(n // 3) в остальных случаях.\nЗдесь // означает деление нацело. Определите количество значений n на отрезке [1, 100 000 000], для которых F(n) = 18.",
+  "files": [],
+  "solution_file": "16-123.py",
+  "has_solution": true,
+  "solution_lang": "py",
+  "solution_code": "from math import log\r\n\r\ndef trinary( n ):\r\n  s = ''\r\n  while n:\r\n    s = str(n%3) + s\r\n    n //= 3\r\n  return s\r\n\r\nMAX = 100_000_000\r\nLmax = int(log(MAX,3)) + 1\r\n\r\ncount = 0\r\ndef rec( s, n0, L ):\r\n  global count\r\n  if n0 == 0 and len(s) == L and int(s,3) < MAX:\r\n    #print( s, int(s,3) )\r\n    count += 1\r\n  if len(s) > L: return\r\n  rec( s + '1', n0, L )\r\n  rec( s + '2', n0, L )\r\n  if n0 > 0:\r\n    rec( s + '0', n0-1, L )\r\n\r\nfor L in range(Lmax,1,-1):\r\n  rec( '1', 2, L )\r\n  rec( '2', 2, L )\r\n\r\nprint(count)\r\n\r\n\"\"\"\r\ncount = 0\r\nfor n in range (MAX):\r\n   s = trinary(n)\r\n   if s.count('0') == 2:\r\n      count += 1\r\nprint(count)\r\n\r\nfrom functools import lru_cache\r\n\r\n@lru_cache\r\ndef f( n ):\r\n  return 8 if n == 0 else \\\r\n         5+f(n//3) if n % 3 == 0 else \\\r\n         f(n//3)\r\n\r\ncount = 0\r\nfor i in range(MAX):\r\n  if f(i) == 18:\r\n    #print(i, trinary(i))\r\n    count += 1\r\nprint( count )\r\n\"\"\"\r\n",
+  "answer": "5201982",
+  "answer_source": "run_py",
+  "run": {
+    "ok": true,
+    "answer": "5201982",
+    "stdout_tail": "5201982",
+    "stderr_tail": "",
+    "returncode": 0
+  },
+  "header": "﻿16 (повышенный уровень, время – 5 мин) Тема: Рекурсия. Рекурсивные процедуры и функции Что проверяется: Вычисление рекуррентных выражений 3.7.  Рекурсия. Рекурсивные процедуры и функции. Использование стека для организации рекурсивных вызовов. 1.8. Владение теоретическим аппаратом, позволяющим осуществлять представление заданного натурального числа в различных системах счисления; выполнять преобразования логических выражений, используя законы алгебры логики; определять кратчайший путь во взвешенном графе и количество путей между вершинами ориентированного ациклического графа. Что нужно знать: • для того, чтобы задать рекурсивную функцию, нужно определить 1) условие окончания рекурсии, то есть значения параметров функции, для которых значение функции известно или вычисляется без рекурсивных вызовов;"
+}

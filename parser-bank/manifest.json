@@ -1,0 +1,255 @@
+{
+ "generated": "kpolyakov-run",
+ "subjects": {
+  "informatics": {
+   "ege-fipi:informatics-informatics": {
+    "count": 2475,
+    "with_answer": 2473,
+    "with_solution": 2473,
+    "with_files": 684
+   },
+   "reshai": {
+    "count": 971,
+    "with_answer": 453,
+    "with_solution": 0,
+    "with_files": 0
+   },
+   "kpolyakov": {
+    "count": 8808,
+    "with_answer": 4107,
+    "with_solution": 3990,
+    "per_task": {
+     "1": {
+      "entries": 221,
+      "answers": 29,
+      "solutions": 30
+     },
+     "2": {
+      "entries": 322,
+      "answers": 52,
+      "solutions": 52
+     },
+     "3": {
+      "entries": 199,
+      "answers": 0,
+      "solutions": 0
+     },
+     "4": {
+      "entries": 325,
+      "answers": 61,
+      "solutions": 61
+     },
+     "5": {
+      "entries": 443,
+      "answers": 191,
+      "solutions": 191
+     },
+     "6": {
+      "entries": 235,
+      "answers": 44,
+      "solutions": 64
+     },
+     "7": {
+      "entries": 190,
+      "answers": 44,
+      "solutions": 44
+     },
+     "8": {
+      "entries": 525,
+      "answers": 340,
+      "solutions": 344
+     },
+     "9": {
+      "entries": 293,
+      "answers": 47,
+      "solutions": 51
+     },
+     "10": {
+      "entries": 321,
+      "answers": 289,
+      "solutions": 0
+     },
+     "11": {
+      "entries": 197,
+      "answers": 40,
+      "solutions": 40
+     },
+     "12": {
+      "entries": 521,
+      "answers": 205,
+      "solutions": 206
+     },
+     "13": {
+      "entries": 282,
+      "answers": 119,
+      "solutions": 119
+     },
+     "14": {
+      "entries": 575,
+      "answers": 279,
+      "solutions": 279
+     },
+     "15": {
+      "entries": 652,
+      "answers": 144,
+      "solutions": 145
+     },
+     "16": {
+      "entries": 279,
+      "answers": 208,
+      "solutions": 211
+     },
+     "17": {
+      "entries": 477,
+      "answers": 319,
+      "solutions": 323
+     },
+     "18": {
+      "entries": 245,
+      "answers": 0,
+      "solutions": 0
+     },
+     "22": {
+      "entries": 200,
+      "answers": 13,
+      "solutions": 14
+     },
+     "23": {
+      "entries": 377,
+      "answers": 361,
+      "solutions": 361
+     },
+     "24": {
+      "entries": 393,
+      "answers": 339,
+      "solutions": 383
+     },
+     "25": {
+      "entries": 422,
+      "answers": 416,
+      "solutions": 418
+     },
+     "26": {
+      "entries": 205,
+      "answers": 200,
+      "solutions": 205
+     },
+     "27": {
+      "entries": 130,
+      "answers": 121,
+      "solutions": 129
+     },
+     "7-2": {
+      "entries": 136,
+      "answers": 12,
+      "solutions": 12
+     },
+     "7-v": {
+      "entries": 80,
+      "answers": 0,
+      "solutions": 0
+     },
+     "9-2": {
+      "entries": 89,
+      "answers": 0,
+      "solutions": 0
+     },
+     "27dp": {
+      "entries": 193,
+      "answers": 176,
+      "solutions": 190
+     },
+     "19-21": {
+      "entries": 183,
+      "answers": 58,
+      "solutions": 118
+     },
+     "23graph": {
+      "entries": 98,
+      "answers": 0,
+      "solutions": 0
+     }
+    },
+    "locked": true,
+    "lock_reason": "Лицензия К.Ю. Полякова: некоммерческое использование с авторством, запрет публикации. Данные присутствуют в репо, но НЕ загружать в seed/варианты сайта до явного решения.",
+    "enabled": false
+   }
+  },
+  "math-profil": {
+   "ege-fipi:math-profil-math-p1": {
+    "count": 673,
+    "with_answer": 673,
+    "with_solution": 673,
+    "with_files": 8
+   },
+   "ege-fipi:math-profil-math-p2": {
+    "count": 475,
+    "with_answer": 475,
+    "with_solution": 475,
+    "with_files": 6
+   }
+  },
+  "biology": {
+   "reshai": {
+    "count": 2064,
+    "with_answer": 1414,
+    "with_solution": 0,
+    "with_files": 0
+   }
+  },
+  "chemistry": {
+   "reshai": {
+    "count": 2799,
+    "with_answer": 1936,
+    "with_solution": 0,
+    "with_files": 0
+   }
+  },
+  "chinese": {
+   "reshai": {
+    "count": 80,
+    "with_answer": 80,
+    "with_solution": 0,
+    "with_files": 0
+   }
+  },
+  "english": {
+   "reshai": {
+    "count": 2256,
+    "with_answer": 1429,
+    "with_solution": 0,
+    "with_files": 0
+   }
+  },
+  "geography": {
+   "reshai": {
+    "count": 1946,
+    "with_answer": 1331,
+    "with_solution": 0,
+    "with_files": 0
+   }
+  },
+  "physics": {
+   "reshai": {
+    "count": 2304,
+    "with_answer": 1739,
+    "with_solution": 0,
+    "with_files": 0
+   }
+  },
+  "russian": {
+   "reshai": {
+    "count": 973,
+    "with_answer": 487,
+    "with_solution": 0,
+    "with_files": 0
+   },
+   "ruEGE-seed-bank": {
+    "count": 2073,
+    "with_answer": 1981,
+    "passages": 151,
+    "variants": 66
+   }
+  }
+ }
+}

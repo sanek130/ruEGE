@@ -1,0 +1,24 @@
+{
+  "source": "kpolyakov",
+  "task": "24",
+  "entry": 277,
+  "author": "П. Финкель",
+  "statement": "Текстовый файл 24-277.txt состоит не более чем из 106 символов и содержит только заглавные буквы латинского алфавита и десятичные цифры. Определите максимальную длину последовательности гласных букв, которая ограничена по краям одинаковыми нечётными цифрами.",
+  "files": [
+    "24-277.txt"
+  ],
+  "solution_file": "24-277.py",
+  "has_solution": true,
+  "solution_lang": "py",
+  "solution_code": "s = open( '24-277.txt' ). readline()\r\n\r\nfor c in 'EIOUY':\r\n  s = s.replace( c, 'A' )\r\n\r\nmaxLenA = 0\r\nsA = ''\r\nfor i, c in enumerate(s):\r\n  if c in '13579':\r\n    if len(sA) > max(1,maxLenA) and sA[0] == c:\r\n      print( len(sA)-1, sA+c )\r\n      maxLenA = max( len(sA)-1, maxLenA )\r\n    sA = c\r\n  elif c == 'A':\r\n    if sA: sA += c\r\n  else:\r\n    sA = ''\r\n\r\nprint( maxLenA )\r\nprint( any( c+maxLenA*'A'+c in s for c in '13579' ) )\r\n\r\n# Вариант 2: метод грубой силы\r\n\r\nmaxLenA = 0\r\nfor border in '13579':\r\n  countA = 1\r\n  while border + countA*'A' in s:\r\n    if border + countA*'A' + border in s:\r\n      maxLenA = max( countA, maxLenA )\r\n    countA += 1\r\n\r\nprint( maxLenA )",
+  "answer": "456",
+  "answer_source": "run_py",
+  "run": {
+    "ok": true,
+    "answer": "456",
+    "stdout_tail": "418 7AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7\n456 3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3\n456\nTrue\n456",
+    "stderr_tail": "",
+    "returncode": 0
+  },
+  "header": "﻿24 (высокий уровень, время – 18 минут) Тема: Обработка символьных строк Что проверяется: Умение создавать собственные программы (10–20 строк) для обработки символьной информации. 3.9.  Обработка символьных данных. Встроенные функции языка программирования для обработки символьных строк. Алгоритмы обработки символьных строк: подсчёт количества появлений символа в строке, разбиение строки на слова по пробельным символам, поиск подстроки внутри данной строки, замена найденной подстроки на другую строку. Генерация всех слов в некотором алфавите, удовлетворяющих заданным ограничениям. Преобразование числа в символьную строку и обратно. 2.11. Владение универсальным языком программирования высокого уровня (Паскаль, Python, Java, С++, С#), представлениями о базовых типах данных и структурах данных; умение использовать основные управляющие конструкции; умение осуществлять анализ предложенной программы: определять результаты работы программы при заданных исходных данных; определять, при каких исходных данных возможно получение указанных результатов; выявлять данные, которые могут привести к ошибке в работе программы; формулировать предложения по улучшению программного кода.. Что нужно знать: • сначала нужно прочитать строку из файла; эта задача в разных языках программирования решается несколько по-разному • в языке Python удобнее всего использовать такую конструкцию: with open(\"k7.txt\", \"r\") as F: s = F.readline() конструкция with-as – это контекстный менеджер, в данном случае он открывает указанный файл в режиме чтения (второй аргумент «r» при вызове функции open), записывает ссылку на него в файловую переменную F, выполняет тело блока (читает первую строку файла в переменную s) и закрывает (освобождает) файл • в языке PascalABC.NET можно выполнить перенаправление потока ввода: assign( input, 'k7.txt' ); readln(s);"
+}

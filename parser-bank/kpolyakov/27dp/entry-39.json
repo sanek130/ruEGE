@@ -1,0 +1,25 @@
+{
+  "source": "kpolyakov",
+  "task": "27dp",
+  "entry": 39,
+  "author": "Д.Ф. Муфаззалов, г. Уфа",
+  "statement": "Дана последовательность натуральных трехзначных чисел. Из неё выбрали некоторые (или все) числа и записали их подряд без пробелов в произвольном порядке. Определите наибольшее значение с симметричной записью (которая читается одинаково справа налево и слева направо), которое может быть получено таким образом. Гарантируется, что искомое значение получить можно. Программа должна вывести сумму цифр найденного значения.\nВходные данные: Даны два входных файла: файл A (27-39a.txt) и файл B (27-39b.txt), каждый из которых содержит в первой строке количество чисел N (1 ≤ N ≤ 100000). Каждая из следующих N строк содержит одно натуральное трёхзначное число.\nПример входного файла:\n4\n111\n555\n483\n384\nВ этом наборе данных 4 числа, для них искомое симметричное значение равно 483555384. Выходное значение для этого набора равно 45. \nВ ответе укажите два числа: сначала искомое значение для файла А, затем для файла B.",
+  "files": [
+    "27-39a.txt",
+    "27-39b.txt"
+  ],
+  "solution_file": "27-39.py",
+  "has_solution": true,
+  "solution_lang": "py",
+  "solution_code": "def reversedNum(x):\r\n  return int(str(x)[::-1])\r\n\r\ndef sumDigits(n):\r\n  return sum(map(int, str(n)))\r\n\r\nFin = open(\"27-39b.txt\")\r\n\r\nrevX =  [reversedNum(x) for x in range(1000)]\r\n\r\nsymmCount = [0]*1000\r\ncount = [0]*1000\r\n\r\nN = int(Fin.readline())\r\nfor i in range(N):\r\n  x = int(Fin.readline())\r\n  if x == revX[x]:\r\n    symmCount[x] += 1   # подсчёт симметричных чисел\r\n  else:\r\n    count[x] += 1       # подсчёт несимметричных чисел\r\n\r\nverbose = 0\r\n\r\nif verbose:\r\n  d = {}\r\n  d1 = {}\r\n  for x in range(1000):\r\n     if symmCount[x] > 0:\r\n        d[x] = symmCount[x]\r\n     if count[x] > 0: d1[x] = count[x]\r\n  print(d)\r\n  print(d1)\r\n\r\nmaxCenter = 0\r\nfor x in range(1000):\r\n  if symmCount[x] % 2 == 1:\r\n    #if sumDigits(x) > sumDigits(maxCenter):\r\n      maxCenter = x\r\n  if symmCount[x] != 0:\r\n    count[x] = symmCount[x] // 2\r\n\r\nif verbose:\r\n  print(maxCenter)\r\n\r\n  d1 = {}\r\n  for x in range(1000):\r\n     if count[x] > 0: d1[x] = count[x]\r\n  print(d1)\r\n\r\nans = sumDigits(maxCenter)\r\nsymmNumber = str(maxCenter)\r\nfor x in range(1000):\r\n  if x <= revX[x]:   # чтобы не учитывать пару повторно\r\n    ans += 2 * sumDigits(x) * min(count[x], count[revX[x]])\r\n    if count[x]*count[revX[x]]:\r\n      symmNumber = str(revX[x]) + symmNumber + str(x)\r\n\r\nif verbose:\r\n  print(symmNumber)\r\n\r\nprint(ans)\r\n\r\nFin.close()\r\n",
+  "answer": "508801",
+  "answer_source": "run_py",
+  "run": {
+    "ok": true,
+    "answer": "508801",
+    "stdout_tail": "508801",
+    "stderr_tail": "",
+    "returncode": 0
+  },
+  "header": "﻿27 (высокий уровень, время – 35 мин) Тема: Обработка данных, вводимых из файла в виде последовательности чисел. Что проверяется: Умение создавать собственные программы (20–40 строк) для анализа числовых последовательностей. 1.6.3. Построение алгоритмов и практические вычисления. 1.1.3. Строить информационные модели объектов, систем и процессов в виде алгоритмов. Что нужно знать: • как прочитать данные из файла • основы комбинаторики • динамическое программирование Благодаря тому, что в компьютерном ЕГЭ само решение не проверяется и основной задачей становится получение правильного ответа, скорее всего не будет задач 27, которые можно решить переборными алгоритмами с квадратичной сложностью (оценка O(n2)). Задача 27 в демо-варианте КИМ даёт представление и типе задач, которые такими алгоритмами не решаются. Вероятно, будут предложены задачи, в которых полный перебор вариантов имеет сложность O(2N) или O(N!), однако использование динамического программирования позволяет быстро решить задачу за один проход. Материалы от Alex Danov: • Базовые алгоритмы для решения задач ЕГЭ на программирование: https://www.youtube.com/playlist?list=PLXZ932--vmI_-BWxVtEdU-p-_BtnYfR8p • Решения задач из сборника 2020 г.: https://github.com/AlexDanov/InfEGE-27-PascalABC • Разборы задач 27 (из сборника 2020 г.): https://www.youtube.com/playlist?list=PLXZ932--vmI_ivq9QOC_gpZ2czSe2CLTU"
+}
