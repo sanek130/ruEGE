@@ -11,6 +11,40 @@
 Для запуска: `cd prototypes/ege-study && pnpm install --frozen-lockfile && pnpm dev`.
 В макете используются демонстрационные задания и данные текущего браузера, а не API ruEGE.
 
+## Staging-импорт заданий из parser-bank
+
+Задания, импортируемые из `parser-bank/`, складываются в `staging/<subject>-NN/`
+(`tasks/<seedKey>.json`, `manifest.json`, `media/`) по контракту
+[`mega/parser-contract.md`](mega/parser-contract.md). Они живут отдельно от
+основного банка и всегда в состоянии `pipelineStatus=draft`, `visibility=private` —
+публикация выполняется только вручную после ревью.
+
+- Проверка структуры и схемы staging: `npm run verify:staging` (валидатор
+  `tools/verify-staging.mjs`, ajv по `mega/task-full.schema.json`). Падает при
+  нарушении структуры; critical-гэпы печатаются как сводка блокеров, но не являются ошибкой.
+- Реестр пропусков и готовность к ревью: [`docs/gaps.md`](docs/gaps.md).
+- Контракт запрещает выдумывать условия, ответы и рисунки: отсутствие данных
+  фиксируется в `meta.gaps[]`, а не подставляется правдоподобным значением.
+- Банк К.Ю. Полякова (`parser-bank/kpolyakov/`) — LOCKED: не импортируется без
+  письменного согласия автора.
+
+## Staging-импорт заданий из parser-bank
+
+Задания, импортируемые из `parser-bank/`, складываются в `staging/<subject>-NN/`
+(`tasks/<seedKey>.json`, `manifest.json`, `media/`) по контракту
+[`mega/parser-contract.md`](mega/parser-contract.md). Они живут отдельно от
+основного банка и всегда в состоянии `pipelineStatus=draft`, `visibility=private` —
+публикация выполняется только вручную после ревью.
+
+- Проверка структуры и схемы staging: `npm run verify:staging` (валидатор
+  `tools/verify-staging.mjs`, ajv по `mega/task-full.schema.json`). Падает при
+  нарушении структуры; critical-гэпы печатаются как сводка блокеров, но не são ошибкой.
+- Реестр пропусков и готовность к ревью: [`docs/gaps.md`](docs/gaps.md).
+- Контракт запрещает выдумывать условия, ответы и рисунки: отсутствие данных
+  фиксируется в `meta.gaps[]`, а не подставляется правдоподобным значением.
+- Банк К.Ю. Полякова (`parser-bank/kpolyakov/`) — LOCKED: не импортируется без
+  письменного согласия автора.
+
 ## Новый каталог по русскому языку
 
 Основной банк собирается из приложенного экспорта `ruege.json`. Чтобы повторить

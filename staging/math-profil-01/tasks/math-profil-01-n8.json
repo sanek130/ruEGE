@@ -1,164 +1,172 @@
 {
-  "subject": "math-profil",
-  "n": 8,
-  "type": "math-profil.8.grafik-proizvodnoy",
-  "seedKey": "math-profil-01-n8",
-  "difficulty": null,
-  "instruction": "Впишите правильный ответ.",
-  "body": "На рисунке изображён график y=f '(x) — производной функции f(x) .\nНа оси абсцисс отмечено восемь точек: x_{1} , x_{2} , x_{3} , x_{4} , x_{5} , x_{6} , x_{7} , x_{8} . Сколько из этих точек принадлежит промежуткам возрастания функции f(x) ?",
-  "answer": "4",
-  "answerVariants": [],
-  "answerType": "integer",
-  "manual": false,
-  "multiPart": false,
-  "solutions": [
-    {
-      "method": null,
+ "subject": "math-profil",
+ "n": 8,
+ "type": "math-profil.8.grafik-proizvodnoy",
+ "seedKey": "math-profil-01-n8",
+ "difficulty": null,
+ "instruction": "Впишите правильный ответ.",
+ "body": "На рисунке изображён график y=f '(x) — производной функции f(x) .\nНа оси абсцисс отмечено восемь точек: x_{1} , x_{2} , x_{3} , x_{4} , x_{5} , x_{6} , x_{7} , x_{8} . Сколько из этих точек принадлежит промежуткам возрастания функции f(x) ?\n\n![Рисунок к условию: график производной y=f′(x) с八点ами x₁…x₈](/staging/math-profil-01/media/026E2D/xs3qstsrc089A0F7F0763BE4D489FB07D929201FD_1_1478098124.png)",
+ "answer": "4",
+ "answerVariants": [],
+ "answerType": "integer",
+ "manual": false,
+ "multiPart": false,
+ "solutions": [
+  {
+   "method": null,
+   "title": "Решение 1",
+   "body": "Решение задания 026E2D\nОтвет: 4\nДан график производной y=f′(x). Функция f возрастает при f′(x)>0, то есть там, где изображённая кривая находится выше оси Ox. Наклон самой кривой производной здесь не определяет ответ.\nПросматриваем отмеченные точки слева направо. Нужный знак производной имеют точки x₃, x₄, x₅, x₆.\nОстальные отмеченные точки — x₁, x₂, x₇, x₈ — условию не удовлетворяют. Таким образом, подходящих точек 4. Их перечисление даёт проверяемый подсчёт; в ответ записываем количество, а не индексы точек.\nОтвет: 4.",
+   "verifiedBy": null,
+   "verifiedAt": null,
+   "explanations": []
+  }
+ ],
+ "tools": [
+  "param-slider"
+ ],
+ "universalToolIds": [
+  "timer",
+  "notebook",
+  "calculator"
+ ],
+ "rules": [],
+ "hints": [],
+ "assets": {
+  "media": {
+   "video": {
+    "provider": "github",
+    "url": null,
+    "poster": null,
+    "durationSec": null,
+    "aspectRatio": "9:16",
+    "chapters": [
+     {
+      "t": 0,
+      "title": "Условие",
+      "solutionIndex": null
+     },
+     {
+      "t": 0,
       "title": "Решение 1",
-      "body": "Решение задания 026E2D\nОтвет: 4\nДан график производной y=f′(x). Функция f возрастает при f′(x)>0, то есть там, где изображённая кривая находится выше оси Ox. Наклон самой кривой производной здесь не определяет ответ.\nПросматриваем отмеченные точки слева направо. Нужный знак производной имеют точки x₃, x₄, x₅, x₆.\nОстальные отмеченные точки — x₁, x₂, x₇, x₈ — условию не удовлетворяют. Таким образом, подходящих точек 4. Их перечисление даёт проверяемый подсчёт; в ответ записываем количество, а не индексы точек.\nОтвет: 4.",
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "explanations": []
-    }
-  ],
-  "tools": [
-    "param-slider"
-  ],
-  "universalToolIds": [
-    "timer",
-    "notebook",
-    "calculator"
-  ],
-  "rules": [],
-  "hints": [],
-  "assets": {
-    "media": {
-      "video": {
-        "provider": "github",
-        "url": null,
-        "poster": null,
-        "durationSec": null,
-        "aspectRatio": "9:16",
-        "chapters": [
-          {
-            "t": 0,
-            "title": "Условие",
-            "solutionIndex": null
-          },
-          {
-            "t": 0,
-            "title": "Решение 1",
-            "solutionIndex": 0
-          },
-          {
-            "t": 0,
-            "title": "Типичные ошибки",
-            "solutionIndex": null
-          }
-        ],
-        "checkpoints": [],
-        "interactiveFlags": {
-          "codeRunAt": [],
-          "graphAt": [],
-          "formulaAt": []
-        },
-        "subtitles": [],
-        "author": null,
-        "recordedAt": null,
-        "version": 1,
-        "mediaId": "math-profil-01-n8"
-      }
+      "solutionIndex": 0
+     },
+     {
+      "t": 0,
+      "title": "Типичные ошибки",
+      "solutionIndex": null
+     }
+    ],
+    "checkpoints": [],
+    "interactiveFlags": {
+     "codeRunAt": [],
+     "graphAt": [],
+     "formulaAt": []
     },
-    "graph": []
+    "subtitles": [],
+    "author": null,
+    "recordedAt": null,
+    "version": 1,
+    "mediaId": "math-profil-01-n8"
+   }
   },
-  "render": {
-    "blocks": [
-      "instruction",
-      "body",
-      "graph",
-      "answerInput",
-      "videoHint"
-    ],
-    "enabledTools": [
-      "param-slider"
-    ],
-    "layout": "graph-wide"
-  },
-  "grading": {
-    "mode": "numeric",
-    "normalize": {
-      "commaToPoint": true
-    },
-    "partialScore": false,
-    "sandboxTestIds": []
-  },
-  "subjectPack": {
-    "hasGraphImage": true
-  },
-  "meta": {
-    "gaps": [
-      {
-        "taskN": 8,
-        "field": "/difficulty",
-        "what": "Требуется сверка: /difficulty",
-        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
-        "priority": "major"
-      },
-      {
-        "taskN": 8,
-        "field": "/assets/media/video/poster",
-        "what": "Требуется сверка: /assets/media/video/poster",
-        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
-        "priority": "major"
-      },
-      {
-        "taskN": 8,
-        "field": "/assets/media/video/url",
-        "what": "Требуется сверка: /assets/media/video/url",
-        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
-        "priority": "minor"
-      },
-      {
-        "taskN": 8,
-        "field": "/assets/graph",
-        "what": "Условие ссылается на рисунок/график, но в sourcesbank изображений нет (files_local содержит только антибот-скрипт bdetect.js)",
-        "howToFix": "TODO(слабая-модель): извлечь изображение из первоисточника https://ege-fipi.ru/tasks/026E2D и оформить assets.graph по явным узлам/рёбрам или ссылкой Markdown в body",
-        "priority": "critical"
-      },
-      {
-        "taskN": 8,
-        "field": "/confidence",
-        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
-        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
-        "priority": "major"
-      }
-    ],
-    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#026E2D"
-  },
-  "editorProfile": {
-    "livePreview": true,
-    "reviewRequested": false,
-    "instructionDrafts": []
-  },
-  "engagement": {
-    "estimatedMinutes": 5,
-    "cognitiveLoad": 3,
-    "prerequisiteSlugs": [],
-    "followUpSlugs": []
-  },
-  "confidence": null,
-  "pipelineStatus": "draft",
-  "visibility": "private",
-  "skillTags": [
-    "graph",
-    "derivative"
+  "graph": [],
+  "files": [
+   {
+    "name": "Рисунок №8 (условие)",
+    "type": null,
+    "url": "/staging/math-profil-01/media/026E2D/xs3qstsrc089A0F7F0763BE4D489FB07D929201FD_1_1478098124.png",
+    "content": "sha256:f1c8e9ee48cd7ea51c9e3cbc2a34f01586e73fb6b738beb70bf5c8c3146064b9"
+   }
+  ]
+ },
+ "render": {
+  "blocks": [
+   "instruction",
+   "body",
+   "graph",
+   "answerInput",
+   "videoHint"
   ],
-  "crossSubject": [],
-  "studyPlanHints": {
-    "reviewDays": [],
-    "diagnostic": false
+  "enabledTools": [
+   "param-slider"
+  ],
+  "layout": "graph-wide"
+ },
+ "grading": {
+  "mode": "numeric",
+  "normalize": {
+   "commaToPoint": true
   },
-  "faq": [],
-  "mistakePatterns": [],
-  "source": "math-p1"
+  "partialScore": false,
+  "sandboxTestIds": []
+ },
+ "subjectPack": {
+  "hasGraphImage": true
+ },
+ "meta": {
+  "gaps": [
+   {
+    "taskN": 8,
+    "field": "/difficulty",
+    "what": "Требуется сверка: /difficulty",
+    "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+    "priority": "major"
+   },
+   {
+    "taskN": 8,
+    "field": "/assets/media/video/poster",
+    "what": "Требуется сверка: /assets/media/video/poster",
+    "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+    "priority": "major"
+   },
+   {
+    "taskN": 8,
+    "field": "/assets/media/video/url",
+    "what": "Требуется сверка: /assets/media/video/url",
+    "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+    "priority": "minor"
+   },
+   {
+    "taskN": 8,
+    "field": "/confidence",
+    "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+    "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+    "priority": "major"
+   },
+   {
+    "taskN": 8,
+    "field": "/assets/files/0/url",
+    "what": "Рисунок условия найден на странице источника и приложен локально; требуется сверка соответствия рисунка условию",
+    "howToFix": "TODO(слабая-модель): сверить приложенный рисунок с оригиналом на https://ege-fipi.ru и подтвердить, что он относится к данному условию",
+    "priority": "major"
+   }
+  ],
+  "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#026E2D"
+ },
+ "editorProfile": {
+  "livePreview": true,
+  "reviewRequested": false,
+  "instructionDrafts": []
+ },
+ "engagement": {
+  "estimatedMinutes": 5,
+  "cognitiveLoad": 3,
+  "prerequisiteSlugs": [],
+  "followUpSlugs": []
+ },
+ "confidence": null,
+ "pipelineStatus": "draft",
+ "visibility": "private",
+ "skillTags": [
+  "graph",
+  "derivative"
+ ],
+ "crossSubject": [],
+ "studyPlanHints": {
+  "reviewDays": [],
+  "diagnostic": false
+ },
+ "faq": [],
+ "mistakePatterns": [],
+ "source": "math-p1"
 }
