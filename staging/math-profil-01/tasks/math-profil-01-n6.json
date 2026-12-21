@@ -1,0 +1,159 @@
+{
+  "subject": "math-profil",
+  "n": 6,
+  "type": "math-profil.6.uravneniya",
+  "seedKey": "math-profil-01-n6",
+  "difficulty": null,
+  "instruction": "Впишите правильный ответ.",
+  "body": "Найдите корень уравнения 5^2 − x =125.",
+  "answer": "−1",
+  "answerVariants": [],
+  "answerType": "decimal",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 06AF1F\nОтвет: −1\nОснования степеней положительны и не равны 1; уравнение определено при всех действительных x. Приведём обе стороны к основанию 5.\nИспользуем правило (aᵘ)ᵛ=aᵘᵛ. Правая часть: 125=5³. Левая часть 5⁻ˣ⁺²=5⁻ˣ⁺².\nПоказательная функция с основанием 5>1 строго возрастает. Равенство её значений равносильно равенству показателей: −x+2=3.\nПолучаем −x−1=0. Переносим свободное слагаемое: −x=0−(−1)=1. Делим обе части на −1: x=1−1=−1.\nПроверка подстановкой x=−1: показатель при общем основании слева равен 3, справа — 3. Они совпали. Ненулевой коэффициент −1 в линейном уравнении гарантирует единственность корня.\nОтвет: −1.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "step-solver",
+    "answer-checker"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n6"
+      }
+    },
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "step-solver",
+      "answer-checker"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "numeric",
+    "normalize": {
+      "commaToPoint": true
+    },
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 6,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 6,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 6,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 6,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#06AF1F"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 5,
+    "cognitiveLoad": 3,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "equations",
+    "algebra"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "source": "math-p1"
+}

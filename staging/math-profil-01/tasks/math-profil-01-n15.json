@@ -1,0 +1,164 @@
+{
+  "subject": "math-profil",
+  "n": 15,
+  "type": "math-profil.15.neravenstvo-razvern",
+  "seedKey": "math-profil-01-n15",
+  "difficulty": null,
+  "instruction": "Дайте развернутый ответ.",
+  "body": "Решите неравенство log_{3}((1)/(x)+2)−log_{3}(x+5)≥log_{3}((x+4)/(x^2)) .",
+  "answer": "",
+  "answerVariants": [],
+  "answerType": "essay",
+  "manual": true,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 000E35\nОтвет: (−4; −2] ∪ [10; ∞)\nДопустимые значения выводим так: 1x+2>0, x+5>0 и x+4x²>0. Пересечение условий равно x∈(−4; −12)∪(0; ∞).\nДопустимые значения: x∈(−4; −12) ∪ (0; ∞). После объединения логарифмов и сравнения аргументов получаем (x−10)(x+2)≥0.\nВычисления: Объединяем левую часть: log₃(2x+1x(x+5))≥log₃(x+4x²). В допустимых значениях x²(x+5)>0; после умножения получаем (2x+1)x≥(x+4)(x+5), то есть (x−10)(x+2)≥0.\nМетод рационализации — разность логарифмов: при A>0, B>0, a>0 и a≠1 выполняется (logₐA−logₐB)(A−B)(a−1)≥0. Поэтому при a>1 знак разности логарифмов совпадает со знаком A−B, а при 0<a<1 — противоположен ему. Это log₃A−log₃B≥0, где A=2x+1x(x+5), B=x+4x². На допустимых значениях A,B>0; так как 3>1, метод рационализации даёт A−B≥0.\nВсе умножения, сокращения и сравнения аргументов выполняем только с положительными выражениями из допустимых значений. Поэтому направление исходного неравенства при переходе к полученной алгебраической записи не меняется.\nВ таблице знаков отмечаем все нули числителя и точки, в которых выражение не определено. На каждом получившемся промежутке знак постоянен, поэтому достаточно определить знак одного множителя или контрольной точки. Нули числителя включаем при нестрогом знаке, а нули знаменателя всегда исключаем.\nПересечение с допустимыми значениями даёт два промежутка.\nОтвет: (−4; −2] ∪ [10; ∞).",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "hint-spoiler"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n15"
+      }
+    },
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "essayEditor",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "hint-spoiler"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "manual",
+    "normalize": {},
+    "partialScore": true,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true,
+    "hasSolutionSteps": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 15,
+        "field": "/rubric",
+        "what": "Требуется сверка: /rubric",
+        "howToFix": "TODO(слабая-модель): 01 №15: пустая строка; критерии из рубрики",
+        "priority": "major"
+      },
+      {
+        "taskN": 15,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 15,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 15,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 15,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#000E35"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 22,
+    "cognitiveLoad": 5,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "inequalities",
+    "proof"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "rubric": null,
+  "source": "math-p2"
+}

@@ -1,0 +1,164 @@
+{
+  "subject": "math-profil",
+  "n": 16,
+  "type": "math-profil.16.ekonomicheskaya-zadacha",
+  "seedKey": "math-profil-01-n16",
+  "difficulty": null,
+  "instruction": "Дайте развернутый ответ.",
+  "body": "В июле 2028 года планируется взять в банке кредит на четыре года в размере S тыс. рублей. Условия его возврата таковы:\n— каждый январь долг увеличивается на 25 % по сравнению с концом предыдущего года;\n— с февраля по июнь каждого года необходимо выплатить одним платежом часть долга;\n— в июле 2029, 2030 и 2031 годов долг должен быть на 25 % меньше долга на июль предыдущего года;\n— к июлю 2032 года долг должен быть выплачен полностью.\nИзвестно, что сумма всех платежей после полного погашения кредита будет равна 53 875 тыс. рублей. Найдите S.",
+  "answer": "",
+  "answerVariants": [],
+  "answerType": "essay",
+  "manual": true,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 0BA332\nОтвет: 32 000\nДолги в июле равны S, 3S4, 9S16, 27S64, 0. Сумма платежей равна S+14(S+3S4+9S16+27S64)=431S256.\nИз 431S256=53875 получаем S=32000. Ответ: 32 000.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "hint-spoiler"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n16"
+      }
+    },
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "essayEditor",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "hint-spoiler"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "manual",
+    "normalize": {},
+    "partialScore": true,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true,
+    "hasSolutionSteps": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 16,
+        "field": "/rubric",
+        "what": "Требуется сверка: /rubric",
+        "howToFix": "TODO(слабая-модель): 01 №16: пустая строка; критерии из рубрики",
+        "priority": "major"
+      },
+      {
+        "taskN": 16,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 16,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 16,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 16,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#0BA332"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 22,
+    "cognitiveLoad": 5,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "finance",
+    "model"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "rubric": null,
+  "source": "math-p2"
+}

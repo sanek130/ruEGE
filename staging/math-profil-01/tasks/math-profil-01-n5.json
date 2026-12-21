@@ -1,0 +1,172 @@
+{
+  "subject": "math-profil",
+  "n": 5,
+  "type": "math-profil.5.veroyatnost-praktic",
+  "seedKey": "math-profil-01-n5",
+  "difficulty": null,
+  "instruction": "Впишите правильный ответ.",
+  "body": "Помещение освещается тремя лампами. Вероятность перегорания каждой лампы в течение года равна 0,7. Лампы перегорают независимо друг от друга. Найдите вероятность того, что в течение года хотя бы одна лампа не перегорит.",
+  "answer": "0,657",
+  "answerVariants": [],
+  "answerType": "integer",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 07D66F\nОтвет: 0,657\nИскомое событие — хотя бы одна лампа продолжает работать. Противоположное событие — все лампы перегорели. Их вероятности в сумме равны 1.\nПо условию перегорания независимы. Для одновременного перегорания всех 3 ламп перемножаем вероятности: P(все перегорели)=p³=0,7³=0,343.\nСледовательно, P(хотя бы одна работает)=1−0,343=0,657. Формула учитывает и одну, и несколько оставшихся исправных ламп.\nОтвет: 0,657.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "answer-checker",
+    "prob-tree"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n5"
+      }
+    },
+    "formula": {},
+    "simulation": {
+      "type": "probability",
+      "params": [],
+      "stateSchema": null
+    }
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "simulation",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "answer-checker",
+      "prob-tree"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "numeric",
+    "normalize": {
+      "commaToPoint": true
+    },
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 5,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 5,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 5,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 5,
+        "field": "/assets/simulation",
+        "what": "Требуется сверка: /assets/simulation",
+        "howToFix": "TODO(слабая-модель): взять params и stateSchema из паспорта симуляции",
+        "priority": "minor"
+      },
+      {
+        "taskN": 5,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#07D66F"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 5,
+    "cognitiveLoad": 3,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "probability",
+    "model"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "source": "math-p1"
+}

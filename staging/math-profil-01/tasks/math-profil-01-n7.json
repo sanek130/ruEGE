@@ -1,0 +1,159 @@
+{
+  "subject": "math-profil",
+  "n": 7,
+  "type": "math-profil.7.preobrazovaniya",
+  "seedKey": "math-profil-01-n7",
+  "difficulty": null,
+  "instruction": "Впишите правильный ответ.",
+  "body": "Найдите значение выражения (3sin68°)/(cos34°⋅cos56°) .",
+  "answer": "6",
+  "answerVariants": [],
+  "answerType": "decimal",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 042F86\nОтвет: 6\nВычислим 3sin68°cos34°·cos56°. Используем тождество sin2α=2sinαcosα, чтобы выразить числитель и знаменатель через одинаковые множители.\nУглы 34° и 56° дополняют друг друга до 90°. Поэтому cos56°=sin34°, а знаменатель равен sin34°cos34°. Числитель равен 3·2sin34°cos34°.\nУгол 34° острый, его синус и косинус положительны. Их произведение не равно нулю, поэтому сокращение законно. Получаем 3·2=6.\nОтвет: 6.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "step-solver",
+    "answer-checker"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n7"
+      }
+    },
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "step-solver",
+      "answer-checker"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "numeric",
+    "normalize": {
+      "commaToPoint": true
+    },
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 7,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 7,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 7,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 7,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#042F86"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 5,
+    "cognitiveLoad": 3,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "algebra",
+    "transform"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "source": "math-p1"
+}

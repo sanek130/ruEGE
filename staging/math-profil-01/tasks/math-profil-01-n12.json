@@ -1,0 +1,166 @@
+{
+  "subject": "math-profil",
+  "n": 12,
+  "type": "math-profil.12.extremum",
+  "seedKey": "math-profil-01-n12",
+  "difficulty": null,
+  "instruction": "Впишите правильный ответ.",
+  "body": "На рисунке изображены графики функций f(x)=(k)/(x) и g(x)=ax+b, пересекающиеся в точках A и B. Найдите абсциссу точки B.",
+  "answer": "9",
+  "answerVariants": [],
+  "answerType": "decimal",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 02A17E\nОтвет: 9\nОбщая точка A имеет по рисунку координаты (−3; −3). Из f(x)=Kx получаем K=−3·(−3)=9. Прямая пересекает Oy в точке (0; −2), поэтому её свободный член b=−2.\nЕё наклон m=−3−(−2)−3=13. Уравнение пересечения: 9x=13x−2, x≠0. После умножения на 3x: 1x²−6x−27=0.\nЭто уравнение раскладывается в произведение (x+3)(x−9)=0. Корни x=−3 и x=9. Отрицательный корень даёт уже известную A, а точке B соответствует x=9.\nПроверка второго корня в исходных формулах: f(9)=99=1, g(9)=13·9−2=1. Значения равны и x≠0.\nОтвет: 9.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "step-solver",
+    "answer-checker"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n12"
+      }
+    },
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "step-solver",
+      "answer-checker"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "numeric",
+    "normalize": {
+      "commaToPoint": true
+    },
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 12,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 12,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 12,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 12,
+        "field": "/assets/graph",
+        "what": "Условие ссылается на рисунок/график, но в sourcesbank изображений нет (files_local содержит только антибот-скрипт bdetect.js)",
+        "howToFix": "TODO(слабая-модель): извлечь изображение из первоисточника https://ege-fipi.ru/tasks/02A17E и оформить assets.graph по явным узлам/рёбрам или ссылкой Markdown в body",
+        "priority": "critical"
+      },
+      {
+        "taskN": 12,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#02A17E"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 5,
+    "cognitiveLoad": 3,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "derivative",
+    "extrema"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "source": "math-p1"
+}

@@ -1,0 +1,176 @@
+{
+  "subject": "math-profil",
+  "n": 17,
+  "type": "math-profil.17.planimetriya-razvern",
+  "seedKey": "math-profil-01-n17",
+  "difficulty": null,
+  "instruction": "Дайте развернутый ответ.",
+  "body": "На стороне BC треугольника ABC отмечена точка D так, что AB=BD. Биссектриса BF треугольника ABC пересекает прямую AD в точке E.\nИз точки C на прямую AD опущен перпендикуляр CK.\nа) Докажите, что AB:BC=AE:EK.\nб) Найдите отношение площади треугольника ABE к площади четырёхугольника CDEF, если BD:DC=5:2.",
+  "answer": "",
+  "answerVariants": [],
+  "answerType": "essay",
+  "manual": true,
+  "multiPart": true,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 003F6E\nОтвет: 30:19\nа) Пусть AB=BD=5u, DC=2u. Тогда BC=7u. Биссектриса BF пересекает AC в точке F, поэтому по теореме о биссектрисе\nAF:FC=AB:BC=5:7.\nСледовательно,\nF=7A+5C12.\nТочка E лежит одновременно на BF и AD. Из равенства\nE=tF=A+s(D−A)\nпосле сравнения коэффициентов при A и C получаем\n7t12=1−s, 5t12=5s7,\nt=12s7, s=12.\nЗначит, E — середина AD. Треугольник ABD равнобедренный, поэтому BE⊥AD. Также CK⊥AD, то есть BE∥CK.\nПоложим AE=ED=d2 и BE=h. Тогда A(−d2;0), E(0;0), D(d2;0), B(0;h). Из BD:DC=5:2 имеем\nC=B+75(D−B)=(7d10;−2h5).\nПоэтому K(7d10;0),\nAE:EK=d2:7d10=5:7=AB:BC.\nб) Из AF:FC=5:7 и координат A, C находим\nF=7A+5C12=(0;−h6).\nТогда\nS(ABE)=d·h4,\nS(CDEF)=19dh120\nпо формуле площади многоугольника через координаты его вершин C, D, E, F. Следовательно,\nS(ABE):S(CDEF)=dh4:19dh120=30:19.\nОтвет: 30:19.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "geo-drawing",
+    "hint-spoiler"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n17"
+      }
+    },
+    "graph": [],
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "graph",
+      "formula",
+      "essayEditor",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "geo-drawing",
+      "hint-spoiler"
+    ],
+    "layout": "graph-wide"
+  },
+  "grading": {
+    "mode": "manual",
+    "normalize": {},
+    "partialScore": true,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true,
+    "hasDrawing": true,
+    "hasSolutionSteps": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 17,
+        "field": "/rubric",
+        "what": "Требуется сверка: /rubric",
+        "howToFix": "TODO(слабая-модель): 01 №17: пустая строка; критерии из рубрики",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 17,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 17,
+        "field": "/assets/graph",
+        "what": "Требуется сверка: /assets/graph",
+        "howToFix": "TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований",
+        "priority": "critical"
+      },
+      {
+        "taskN": 17,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#003F6E"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 22,
+    "cognitiveLoad": 5,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "plane",
+    "proof"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "rubric": null,
+  "source": "math-p2"
+}

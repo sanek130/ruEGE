@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "subject": "math-profil",
+  "variant": "01",
+  "sourceHash": "2edaa1f2ea6f383e3f6593c689d73b92af5e1958c07bfaae909ee103aa9168e6",
+  "tasks": [
+    {
+      "seedKey": "math-profil-01-n1",
+      "path": "tasks/math-profil-01-n1.json",
+      "sha256": "923bbb8dc780156f82a4fee036154529798bcfb6fcafc9dedb28608ae14c655c",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n10",
+      "path": "tasks/math-profil-01-n10.json",
+      "sha256": "b721ca3b19d12351225cc545e30608b3554611e155c097345829230f1f343abf",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n11",
+      "path": "tasks/math-profil-01-n11.json",
+      "sha256": "66217d37eee556b206bb73f712f1f1deb2babd4f7399774cf8d78744ac360c56",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n12",
+      "path": "tasks/math-profil-01-n12.json",
+      "sha256": "1d18ec8ba82f84396446c111a29a2dff39d9b66a93dccee6affe25bef01ee6cf",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n13",
+      "path": "tasks/math-profil-01-n13.json",
+      "sha256": "7cc64c8613ecab6fd321a9306f7a4df1fb78d4c732f095363c229e2947450a48",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n14",
+      "path": "tasks/math-profil-01-n14.json",
+      "sha256": "7c2a6a0aefdafded589c82c829a3471625200a9f71f79d7729ea052dfbc97d73",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n15",
+      "path": "tasks/math-profil-01-n15.json",
+      "sha256": "c07017332454618d11026898ac355e377531b6be4c2194d3108d525809b22ffb",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n16",
+      "path": "tasks/math-profil-01-n16.json",
+      "sha256": "3a878e45386f98f10d661a2c691d5630c50c5c53aa4d793179daa90cd25f4539",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n17",
+      "path": "tasks/math-profil-01-n17.json",
+      "sha256": "e47c529057a39541174256b7e14813c87be74ae15440d396de98aeb4283b7f33",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n18",
+      "path": "tasks/math-profil-01-n18.json",
+      "sha256": "1f88ea2659924130c982d268c4dc0ad264d1c36ba47ceb021d1d626ff5f36050",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n19",
+      "path": "tasks/math-profil-01-n19.json",
+      "sha256": "560aa9d22cfccb5d1ddafcafd422aafefe1e793aa14045acee3456860eba143e",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n2",
+      "path": "tasks/math-profil-01-n2.json",
+      "sha256": "ef258a4d3d43dc7e058168ae899eadfded72f2e2c4a09f47cfaaddf901d28907",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n3",
+      "path": "tasks/math-profil-01-n3.json",
+      "sha256": "cc7e8b7b12dfe18059ca1aee94b4b8fc41d255af7969c02de3f82fee97fe7567",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n4",
+      "path": "tasks/math-profil-01-n4.json",
+      "sha256": "45a75d9902c1dcd5618f952ca05eb0fa01a90c960e30db58b86ef26bb8a8bb49",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n5",
+      "path": "tasks/math-profil-01-n5.json",
+      "sha256": "c623d1c52b0319dab2c675c89fd6f2fe41b5c563b2ce4237475867469eee33db",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n6",
+      "path": "tasks/math-profil-01-n6.json",
+      "sha256": "fc6b947b95fcd7d11c25e9cee4af21bd73558e8c91031686422fea3e3f742f2e",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n7",
+      "path": "tasks/math-profil-01-n7.json",
+      "sha256": "0dbf3108ec480ebbaa039e30c34507a9b693a9053a628738be1e12c12de64b8c",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n8",
+      "path": "tasks/math-profil-01-n8.json",
+      "sha256": "883773785cfaa7d1693dbff87364da11f1db6663faeaf489d9d1c3639065b342",
+      "pipelineStatus": "draft"
+    },
+    {
+      "seedKey": "math-profil-01-n9",
+      "path": "tasks/math-profil-01-n9.json",
+      "sha256": "751b6d7aa67e1125f27810ba03b893faf1c32845ad99cf30e026339afc1e125d",
+      "pipelineStatus": "draft"
+    }
+  ],
+  "files": [],
+  "videos": [],
+  "importErrors": [
+    {
+      "sourceRef": "parser-bank/ege-fipi-enriched/",
+      "what": "variant.json для math-profil-01 отсутствует в исходных данных; источник — jsonl-банк ege-fipi (kim_n привязка inferred-2026). sourceHash вычислен от канонического JSON выбранных записей, а не от variant.json.",
+      "howToFix": "TODO(слабая-модель): при появлении variant.json пересчитать sourceHash и sourceRef по контракту",
+      "priority": "major"
+    },
+    {
+      "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl",
+      "what": "files_local у математических записей содержит только антибот-скрипт bdetect.js — реальных изображений условий в банке нет",
+      "howToFix": "TODO(слабая-модель): извлечь рисунки из первоисточника по url каждой записи",
+      "priority": "critical"
+    },
+    {
+      "sourceRef": "parser-bank/reshai/",
+      "what": "reshai-дампы (russian/informatics) не импортировались: нумерация n может отличаться от КИМ-2026, привязка к номерам не подтверждена",
+      "howToFix": "TODO(слабая-модель): сверить нумерацию дампa с официальной спецификацией КИМ перед импортом",
+      "priority": "major"
+    },
+    {
+      "sourceRef": "parser-bank/kpolyakov/",
+      "what": "Банк К.Ю. Полякова LOCKED (лицензия: некоммерческое использование с авторством, без перепубликации) — не импортировался",
+      "howToFix": "TODO(слабая-модель): снять замок только с письменного согласия автора",
+      "priority": "major"
+    }
+  ]
+}

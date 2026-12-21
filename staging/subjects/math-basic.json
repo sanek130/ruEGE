@@ -1,0 +1,215 @@
+{
+  "slug": "math-basic",
+  "title": "Математика · базовый уровень",
+  "exam": "ЕГЭ",
+  "year": 2026,
+  "status": "planned",
+  "maxPrimary": 21,
+  "duration": 180,
+  "scale": [],
+  "thresholds": {},
+  "taskCount": 21,
+  "tasks": [
+    {
+      "n": 1,
+      "slug": "math-basic.1.arithmetic",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 2,
+      "slug": "math-basic.2.percent",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 3,
+      "slug": "math-basic.3.units",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 4,
+      "slug": "math-basic.4.tables",
+      "answer": "sequence",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 5,
+      "slug": "math-basic.5.charts",
+      "answer": "decimal",
+      "tools": [
+        "formula",
+        "graphPlot"
+      ]
+    },
+    {
+      "n": 6,
+      "slug": "math-basic.6.geometry",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 7,
+      "slug": "math-basic.7.probability",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 8,
+      "slug": "math-basic.8.graphs",
+      "answer": "sequence",
+      "tools": [
+        "formula",
+        "graphPlot"
+      ]
+    },
+    {
+      "n": 9,
+      "slug": "math-basic.9.applied",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 10,
+      "slug": "math-basic.10.choice",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 11,
+      "slug": "math-basic.11.space",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 12,
+      "slug": "math-basic.12.plane",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 13,
+      "slug": "math-basic.13.solids",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 14,
+      "slug": "math-basic.14.expressions",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 15,
+      "slug": "math-basic.15.equations",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 16,
+      "slug": "math-basic.16.inequalities",
+      "answer": "sequence",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 17,
+      "slug": "math-basic.17.axis",
+      "answer": "sequence",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 18,
+      "slug": "math-basic.18.numbers",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 19,
+      "slug": "math-basic.19.digits",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 20,
+      "slug": "math-basic.20.reasoning",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    },
+    {
+      "n": 21,
+      "slug": "math-basic.21.puzzle",
+      "answer": "decimal",
+      "tools": [
+        "formula"
+      ]
+    }
+  ],
+  "tools": [
+    "formula",
+    "graphPlot",
+    "calculator"
+  ],
+  "examPolicy": {
+    "timeLimit": 180,
+    "allowHints": true,
+    "allowRules": true,
+    "allowCalculator": true,
+    "allowTextEditor": true,
+    "answerForm": "decimal",
+    "tools": [
+      "formula",
+      "graphPlot",
+      "calculator"
+    ]
+  },
+  "validators": {
+    "default": "decimal"
+  },
+  "rubrics": {},
+  "exams": [
+    {
+      "year": 2026,
+      "exam": "ЕГЭ",
+      "duration": 180,
+      "scale": [],
+      "thresholds": {}
+    }
+  ]
+}

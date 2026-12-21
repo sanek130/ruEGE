@@ -1,0 +1,164 @@
+{
+  "subject": "math-profil",
+  "n": 13,
+  "type": "math-profil.13.uravnenie-razvern",
+  "seedKey": "math-profil-01-n13",
+  "difficulty": null,
+  "instruction": "Дайте развернутый ответ.",
+  "body": "а) Решите уравнение\nб) Укажите корни этого уравнения, принадлежащие отрезку",
+  "answer": "",
+  "answerVariants": [],
+  "answerType": "essay",
+  "manual": true,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 0000C3\nОтвет: 7π2; 11π3; 9π2\nПеренесём всё в левую часть и используем 1−sin²x=cos²x:\n2sin xcos²x+√3−√3sin²x=0,\ncos²x(2sin x+√3)=0.\nСледовательно, cos x=0 или sin x=−√32.\nНа отрезке [7π2;5π] получаем\nx=7π2, 11π3, 9π2.\nОтвет: 7π2; 11π3; 9π2.\nа) Общее решение: x=π2+πn; x=4π3+2πn; x=5π3+2πn, n∈ℤ.\nб) Корни на заданном отрезке: 7π2; 11π3; 9π2.\nГрафическая проверка на заданном отрезке:\nСверху построен график функции из полученного решения с уровнями соответствующих значений. Синими точками отмечены корни из пункта б). Снизу показано, что область определения содержит весь заданный отрезок.\n[Уравнения: схема решения задания 0000C3]Обозначения: Сверху — график функции из полученного решения с отмеченными корнями; снизу — ОДЗ: x∈ℝ на заданном отрезке.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "hint-spoiler"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n13"
+      }
+    },
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "essayEditor",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "hint-spoiler"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "manual",
+    "normalize": {},
+    "partialScore": true,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true,
+    "hasSolutionSteps": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 13,
+        "field": "/rubric",
+        "what": "Требуется сверка: /rubric",
+        "howToFix": "TODO(слабая-модель): 01 №13: пустая строка; критерии из рубрики",
+        "priority": "major"
+      },
+      {
+        "taskN": 13,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 13,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 13,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 13,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#0000C3"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 22,
+    "cognitiveLoad": 5,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "equations",
+    "proof"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "rubric": null,
+  "source": "math-p2"
+}

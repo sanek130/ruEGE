@@ -1,0 +1,157 @@
+{
+  "subject": "math-profil",
+  "n": 2,
+  "type": "math-profil.2.vektory",
+  "seedKey": "math-profil-01-n2",
+  "difficulty": null,
+  "instruction": "Впишите правильный ответ.",
+  "body": "В прямоугольном параллелепипеде ABCDA_{1}B_{1}C_{1}D_{1} известно, что AB=7 , BC=6 , AA_{1}=5 . Найдите объём многогранника, вершинами которого являются точки A , B , C , B_{1} .",
+  "answer": "35",
+  "answerVariants": [],
+  "answerType": "decimal",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 06E32C\nОтвет: 35\nУ прямоугольного параллелепипеда три взаимно перпендикулярных измерения равны 7, 6, 5. Площадь прямоугольника ABCD равна 7·6=42, высота между плоскостями оснований равна 5.\nМногогранник ABCB₁ — пирамида с треугольным основанием ABC. Диагональ AC делит прямоугольник ABCD пополам, поэтому S(ABC)=7·62=21. Высота пирамиды B₁B равна 5.\nОбъём пирамиды V=Sh3=21·53=35. Это шестая часть объёма исходного параллелепипеда: 2106=35.\nОтвет: 35.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "answer-checker"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n2"
+      }
+    },
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "formula",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "answer-checker"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "numeric",
+    "normalize": {
+      "commaToPoint": true
+    },
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 2,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 2,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 2,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 2,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#06E32C"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 5,
+    "cognitiveLoad": 3,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "vectors",
+    "geometry"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "source": "math-p1"
+}

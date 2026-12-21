@@ -1,0 +1,176 @@
+{
+  "subject": "math-profil",
+  "n": 14,
+  "type": "math-profil.14.stereometriya-razvern",
+  "seedKey": "math-profil-01-n14",
+  "difficulty": null,
+  "instruction": "Дайте развернутый ответ.",
+  "body": "В правильной четырёхугольной пирамиде сторона основания равна 8, а боковое ребро равно 7. На рёбрах и отмечены точки и соответственно, причём , .\nа) Докажите, что плоскость перпендикулярна плоскости .\nб) Найдите объём пирамиды .",
+  "answer": "",
+  "answerVariants": [],
+  "answerType": "essay",
+  "manual": true,
+  "multiPart": true,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 03B44B\nОтвет: 48√177\nПусть O — центр основания. Высота правильной пирамиды равна SO = √SA²−OA² = √7²−(4√2)² = √17.\nВведём координаты в плоскости основания: A(−4,−4,0), B(4,−4,0), C(4,4,0), S(0,0,√17). Тогда M(−2,−4,0), а K делит SB в отношении SK:SB = 1:7, поэтому K(47,−47,6√177).\nВекторы CM = (−6,−8,0) и CK = (−247,−327,6√177) лежат в плоскости CKM. Ищем нормаль в виде n=(u,v,w). Она перпендикулярна обоим векторам, поэтому\nn·CM=−6u−8v=0,\nn·CK=−(247)u−(327)v+(6√177)w=0.\nПосле умножения первого уравнения на −12, а второго — на 7 получаем систему\n3u+4v=0,\n−24u−32v+6√17w=0.\nВторое уравнение имеет вид −8(3u+4v)+6√17w=0. По первому уравнению его первая часть равна нулю, значит w=0. Нормаль можно умножать на любое ненулевое число; возьмём u=4. Тогда из 3u+4v=0 получаем v=−3. Итак, n=(4,−3,0) — нормаль к плоскости CKM. Она лежит в плоскости основания, поэтому плоскость CKM перпендикулярна плоскости ABC.\nТреугольник BCM прямоугольный: BC = 8, BM = 6, поэтому S(BCM) = 24. Высота тетраэдра BCKM, опущенная из K на основание, равна 6√177. Следовательно,\nV(BCKM) = (13)·24·(6√177) = 48√177.\n[Стереометрия: схема решения задания 03B44B]Обозначения: M∈AB, K∈SB; плоскость α проходит через M и K и перпендикулярна основанию ABCD.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "geo-drawing",
+    "hint-spoiler"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n14"
+      }
+    },
+    "graph": [],
+    "formula": {}
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "graph",
+      "formula",
+      "essayEditor",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "geo-drawing",
+      "hint-spoiler"
+    ],
+    "layout": "graph-wide"
+  },
+  "grading": {
+    "mode": "manual",
+    "normalize": {},
+    "partialScore": true,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": true,
+    "hasDrawing": true,
+    "hasSolutionSteps": true
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 14,
+        "field": "/rubric",
+        "what": "Требуется сверка: /rubric",
+        "howToFix": "TODO(слабая-модель): 01 №14: пустая строка; критерии из рубрики",
+        "priority": "major"
+      },
+      {
+        "taskN": 14,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 14,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 14,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 14,
+        "field": "/assets/graph",
+        "what": "Требуется сверка: /assets/graph",
+        "howToFix": "TODO(слабая-модель): сверить с variant.json и data/ по таблице преобразований",
+        "priority": "critical"
+      },
+      {
+        "taskN": 14,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p2.jsonl#03B44B"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 22,
+    "cognitiveLoad": 5,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "space",
+    "proof"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "rubric": null,
+  "source": "math-p2"
+}

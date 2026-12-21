@@ -1,0 +1,155 @@
+{
+  "subject": "math-profil",
+  "n": 10,
+  "type": "math-profil.10.tekstovaya-zadacha",
+  "seedKey": "math-profil-01-n10",
+  "difficulty": null,
+  "instruction": "Впишите правильный ответ.",
+  "body": "Заказ на изготовление 323 деталей первый рабочий выполняет на 2 часа быстрее, чем второй. Сколько деталей за час изготавливает первый рабочий, если известно, что он за час изготавливает на 2 детали больше второго?",
+  "answer": "19",
+  "answerVariants": [],
+  "answerType": "decimal",
+  "manual": false,
+  "multiPart": false,
+  "solutions": [
+    {
+      "method": null,
+      "title": "Решение 1",
+      "body": "Решение задания 02F1DB\nОтвет: 19\nПусть x — производительность второго рабочего. Единица измерения — деталей в час. Эта величина положительна: x>0. Большая производительность равна x+2.\nВремя равно отношению объёма работы к производительности. Поэтому для 323 деталей получаем времена 323x и 323x+2.\nБолее производительный участник затратил времени на 2 ч меньше. Поэтому из большего времени вычитаем меньшее.\nСоставляем уравнение: 323x−323x+2=2. При x>0 знаменатели положительны; приводим к общему знаменателю: 323·2x(x+2)=2.\nОтсюда x(x+2)=6462=323, то есть x²+2x−323=0. Дискриминант D=2²+4·323=1296. Корни: x=−2±√12962, то есть 17 и −19. Отрицательный корень не подходит по смыслу.\nМеньшая производительность равна 17, большая — 17+2=19. Вопрос требует большую величину: 19 деталей в час.\nПроверка исходных времён: 32317−32319=19−17=2 ч. Разность совпадает с условием.\nОтвет: 19.",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "explanations": []
+    }
+  ],
+  "tools": [
+    "answer-checker"
+  ],
+  "universalToolIds": [
+    "timer",
+    "notebook",
+    "calculator"
+  ],
+  "rules": [],
+  "hints": [],
+  "assets": {
+    "media": {
+      "video": {
+        "provider": "github",
+        "url": null,
+        "poster": null,
+        "durationSec": null,
+        "aspectRatio": "9:16",
+        "chapters": [
+          {
+            "t": 0,
+            "title": "Условие",
+            "solutionIndex": null
+          },
+          {
+            "t": 0,
+            "title": "Решение 1",
+            "solutionIndex": 0
+          },
+          {
+            "t": 0,
+            "title": "Типичные ошибки",
+            "solutionIndex": null
+          }
+        ],
+        "checkpoints": [],
+        "interactiveFlags": {
+          "codeRunAt": [],
+          "graphAt": [],
+          "formulaAt": []
+        },
+        "subtitles": [],
+        "author": null,
+        "recordedAt": null,
+        "version": 1,
+        "mediaId": "math-profil-01-n10"
+      }
+    }
+  },
+  "render": {
+    "blocks": [
+      "instruction",
+      "body",
+      "answerInput",
+      "videoHint"
+    ],
+    "enabledTools": [
+      "answer-checker"
+    ],
+    "layout": "default"
+  },
+  "grading": {
+    "mode": "numeric",
+    "normalize": {
+      "commaToPoint": true
+    },
+    "partialScore": false,
+    "sandboxTestIds": []
+  },
+  "subjectPack": {
+    "hasFormula": false
+  },
+  "meta": {
+    "gaps": [
+      {
+        "taskN": 10,
+        "field": "/difficulty",
+        "what": "Требуется сверка: /difficulty",
+        "howToFix": "TODO(слабая-модель): перенести уровень из карточки методиста",
+        "priority": "major"
+      },
+      {
+        "taskN": 10,
+        "field": "/assets/media/video/poster",
+        "what": "Требуется сверка: /assets/media/video/poster",
+        "howToFix": "TODO(слабая-модель): взять постер из медиакаталога",
+        "priority": "major"
+      },
+      {
+        "taskN": 10,
+        "field": "/assets/media/video/url",
+        "what": "Требуется сверка: /assets/media/video/url",
+        "howToFix": "TODO(слабая-модель): перенести запись и монтажный лист из медиакаталога",
+        "priority": "minor"
+      },
+      {
+        "taskN": 10,
+        "field": "/confidence",
+        "what": "kim_n привязка тема→номер выведена (kim_n_confidence=\"inferred-2026\"), не официальная",
+        "howToFix": "TODO(слабая-модель): сверить номер задания с официальной спецификацией КИМ года",
+        "priority": "major"
+      }
+    ],
+    "sourceRef": "parser-bank/ege-fipi-enriched/math-profil-math-p1.jsonl#02F1DB"
+  },
+  "editorProfile": {
+    "livePreview": true,
+    "reviewRequested": false,
+    "instructionDrafts": []
+  },
+  "engagement": {
+    "estimatedMinutes": 5,
+    "cognitiveLoad": 3,
+    "prerequisiteSlugs": [],
+    "followUpSlugs": []
+  },
+  "confidence": null,
+  "pipelineStatus": "draft",
+  "visibility": "private",
+  "skillTags": [
+    "model",
+    "equations"
+  ],
+  "crossSubject": [],
+  "studyPlanHints": {
+    "reviewDays": [],
+    "diagnostic": false
+  },
+  "faq": [],
+  "mistakePatterns": [],
+  "source": "math-p1"
+}
