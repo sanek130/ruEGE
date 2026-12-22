@@ -10,7 +10,8 @@
 |---|---|
 | `parse-variants.py` | Ядро: `variants/<алиас>-NN/` → `staging/<subject>-NN/` (tasks по `mega/task-full.schema.json`, manifest v1, gaps.md) |
 | `bank_adapter.py` | Адаптер: `parser-bank/*.jsonl` (ege-fipi / kpolyakov / reshai) → `variants/<алиас>-NN/variant.json` |
-| `tests/test_parser_f1f3f4.py` | Регресс-тесты фиксов F1/F3/F4 (13 проверок) |
+| `tests/test_parser_f1f3f4.py` | Регресс-тесты фиксов F1/F3/F4 + reshai-резка |
+| `tools/bank-to-catalog.mjs` | Прямой путь в продукт: parser-bank → `server/seed/src/parser-bank.json` (каталог сайта, без Mongo) |
 | `docs/parser/` | ТЗ, техзадание, отчёты верификации и ревью |
 
 ## Как запускать

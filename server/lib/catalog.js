@@ -8,7 +8,7 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { passages as seedPassages, tasks as seedTasks, variants as seedVariants } from '../seed/ruege-data.js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { theory as seedTheoryRu } from '../seed/theory.js';
 import { lessons } from '../seed/lessons.js';
 import { annotateWordGaps } from '../seed/gap-notes.js';
@@ -16,9 +16,11 @@ import { tasks as engineExampleTasks, passages as engineExamplePassages, variant
 import { russian } from '../../shared/subjects/russian.js';
 
 const bank = JSON.parse(readFileSync(new URL('../seed/src/new-bank.json', import.meta.url), 'utf8'));
-const allPassages = [...bank.passages, ...engineExamplePassages, ...seedPassages];
-const allTasks = [...bank.tasks, ...engineExampleTasks, ...seedTasks.map((task) => ({ ...task, archived: true }))];
-const allVariants = [...bank.variants, ...engineExampleVariants, ...seedVariants.map((variant) => ({ ...variant, archived: true }))];
+const parserBankPath = new URL('../seed/src/parser-bank.json', import.meta.url);
+const parserBank = existsSync(parserBankPath) ? JSON.parse(readFileSync(parserBankPath, 'utf8')) : { passages: [], tasks: [], variants: [] };
+const allPassages = [...bank.passages, ...parserBank.passages, ...engineExamplePassages, ...seedPassages];
+const allTasks = [...bank.tasks, ...parserBank.tasks, ...engineExampleTasks, ...seedTasks.map((task) => ({ ...task, archived: true }))];
+const allVariants = [...bank.variants, ...parserBank.variants, ...engineExampleVariants, ...seedVariants.map((variant) => ({ ...variant, archived: true }))];
 const seedTheory = seedTheoryRu.map((article) => {
   const match = article.slug.match(/^zadanie-(\d+)$/);
   const n = Number(match?.[1]);

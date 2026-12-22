@@ -1,7 +1,7 @@
 // Проверка целостности контента. Запуск: node tools/verify-content.mjs (npm run verify)
 // Падает (exit 1) при любом нарушении; предупреждения — в stderr, не валят сборку.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { passages, tasks, variants } from '../server/seed/ruege-data.js';
@@ -186,6 +186,22 @@ for (const v of current.variants) {
     if (new Set(selected.slice(from, to).map((t) => t?.passage)).size !== 1 || !selected[from]?.passage) err(`Пробник не сохраняет общий текст: ${v.seedKey}`);
   }
 }
+// parser-bank.json — задания из parser-bank (tools/bank-to-catalog.mjs),
+// предметы не только russian: проверяем только структуру и ссылки.
+const parserPath = resolve(root, 'server/seed/src/parser-bank.json');
+if (existsSync(parserPath)) {
+  const parser = JSON.parse(readFileSync(parserPath, 'utf8'));
+  const pTasks = new Map((parser.tasks || []).map((t) => [t.seedKey, t]));
+  const pTexts = new Set((parser.passages || []).map((p) => p.seedKey));
+  if (pTasks.size !== (parser.tasks || []).length) err('В parser-bank есть повторяющиеся ключи заданий');
+  for (const t of parser.tasks || []) {
+    if (!t.seedKey || !t.subject || !Number.isInteger(t.n) || typeof t.body !== 'string')
+      err(`parser-bank: нет обязательных полей: ${t.seedKey || JSON.stringify(t).slice(0, 80)}`);
+    if (t.passage && !pTexts.has(t.passage)) err(`parser-bank: потерян текст у ${t.seedKey}`);
+  }
+  console.log(`parser-bank: ${(parser.tasks || []).length} заданий, ${(parser.passages || []).length} текстов`);
+}
+
 for (let n = 1; n <= 27; n++) {
   if (!current.tasks.some((t) => t.n === n)) err(`В новом банке нет задания ${n}`);
   const lesson = lessons[n];

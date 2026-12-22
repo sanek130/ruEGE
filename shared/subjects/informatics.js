@@ -8,7 +8,7 @@ export const informatics = {
   title: 'Информатика',
   exam: 'КЕГЭ',
   year: 2026,
-  status: 'planned',
+  status: 'active', // активен: контент parser-bank reshai — драфтовый, не проверен вручную
   maxPrimary: 29,
   duration: 235,
   scale: Array.from({ length: 30 }, (_, i) => Math.max(0, Math.min(100, Math.round(i * 3.4)))),

@@ -17,4 +17,9 @@ npm run verify:staging                                 # схема task-full + 
 - `reshai`-дамп — пул по темам (~70–120 записей на n): `bank_adapter.py reshai
   <subject> --nn K` режет его на вариант (K-й представитель по полноте на номер;
   номера с пулом < K уходят в adapter_note → gaps).
+- **Быстрый путь в продукт**: `node tools/bank-to-catalog.mjs` конвертирует
+  parser-bank → `server/seed/src/parser-bank.json` (каталог читает его
+  напрямую, без Mongo). Дедуп по sourceId/телу против new-bank.json.
+  Каталог: russian 2073 (reshai-дубли уже в new-bank), informatics ~925,
+  math-profil ~1072. Задания драфтовые (examEligible=false).
 - `ege-fipi informatics` не работает: нет `kim_n` в jsonl.

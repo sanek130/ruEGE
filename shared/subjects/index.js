@@ -4,18 +4,18 @@ import { mathProfil } from './math-profil.js';
 import { plannedCore } from './planned-core.js';
 
 // Активные предметы. Новый предмет = новый файл каталога + запись здесь.
-export const subjects = { russian, mathProfil };
-// math-profil активен: каркас в subjects, контент staging — draft/private до ревью.
+export const subjects = { russian, mathProfil, informatics };
+// math-profil и informatics активны: контент parser-bank — драфтовый,
+// не проверен вручную (examEligible=false).
 
 // Предметы-каркасы: движок/политика/инструменты уже описаны, контент ещё не опубликован.
-export const plannedSubjects = { informatics, ...plannedCore };
+export const plannedSubjects = { ...plannedCore };
 
 // Предметы, которые показываются на главной как «скоро»
 export const upcoming = [
   { slug: 'math-basic', title: 'Математика', detail: 'Базовый уровень', icon: '∑' },
   { slug: 'social', title: 'Обществознание', icon: 'Об' },
   { slug: 'history', title: 'История', icon: 'Ис' },
-  { slug: 'informatics', title: 'Информатика', icon: '01' },
   { slug: 'physics', title: 'Физика', icon: 'Ф' },
   { slug: 'chemistry', title: 'Химия', icon: 'Х' },
   { slug: 'biology', title: 'Биология', icon: 'Б' },
