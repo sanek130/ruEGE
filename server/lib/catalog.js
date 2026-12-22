@@ -10,6 +10,7 @@ import mongoose from 'mongoose';
 import { passages as seedPassages, tasks as seedTasks, variants as seedVariants } from '../seed/ruege-data.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { theory as seedTheoryRu } from '../seed/theory.js';
+import { theoryBank } from '../seed/theory-bank.js';
 import { lessons } from '../seed/lessons.js';
 import { annotateWordGaps } from '../seed/gap-notes.js';
 import { tasks as engineExampleTasks, passages as engineExamplePassages, variants as engineExampleVariants } from '../seed/engine-example.js';
@@ -21,15 +22,18 @@ const parserBank = existsSync(parserBankPath) ? JSON.parse(readFileSync(parserBa
 const allPassages = [...bank.passages, ...parserBank.passages, ...engineExamplePassages, ...seedPassages];
 const allTasks = [...bank.tasks, ...parserBank.tasks, ...engineExampleTasks, ...seedTasks.map((task) => ({ ...task, archived: true }))];
 const allVariants = [...bank.variants, ...parserBank.variants, ...engineExampleVariants, ...seedVariants.map((variant) => ({ ...variant, archived: true }))];
-const seedTheory = seedTheoryRu.map((article) => {
-  const match = article.slug.match(/^zadanie-(\d+)$/);
-  const n = Number(match?.[1]);
-  if (!lessons[n]) return article;
-  const [notes, , ...examples] = lessons[n];
-  const quick = examples.slice(0, 3).map(([context, , answer, , , why]) => `- **${context}** → ${answer}. ${why}`).join('\n');
-  return { ...article, title: `Задание ${n}. ${russian.tasks[n - 1].title}`, summary: '',
-    body: `## Как решать\n\n${notes}\n\n## Примеры\n\n${quick}\n\n---\n\n${article.body}` };
-});
+const seedTheory = [
+  ...seedTheoryRu.map((article) => {
+    const match = article.slug.match(/^zadanie-(\d+)$/);
+    const n = Number(match?.[1]);
+    if (!lessons[n]) return article;
+    const [notes, , ...examples] = lessons[n];
+    const quick = examples.slice(0, 3).map(([context, , answer, , , why]) => `- **${context}** → ${answer}. ${why}`).join('\n');
+    return { ...article, title: `Задание ${n}. ${russian.tasks[n - 1].title}`, summary: '',
+      body: `## Как решать\n\n${notes}\n\n## Примеры\n\n${quick}\n\n---\n\n${article.body}` };
+  }),
+  ...theoryBank,
+];
 import { Task, Passage, Variant, Theory, Attempt, TaskStat, isId } from '../models/index.js';
 
 const { Types } = mongoose;
@@ -61,7 +65,7 @@ const taskBySeed = new Map();
 const taskRecords = allTasks.map((t, i) => {
   const o = {
     _id: seedOid(t.seedKey), subject: t.subject || 'russian', n: t.n, type: t.type || '',
-    difficulty: t.difficulty || 1, sourceId: t.sourceId, topic: t.topic, instruction: t.instruction || '', body: t.archived ? t.body || '' : annotateWordGaps(t, russian.tasks[t.n - 1]?.letters),
+    difficulty: t.difficulty || 1, sourceId: t.sourceId, topic: t.topic, instruction: t.instruction || '', body: t.archived ? t.body || '' : (t.subject && t.subject !== 'russian' ? t.body || '' : annotateWordGaps(t, russian.tasks[t.n - 1]?.letters)),
     passage: t.passage ? (passageBySeed.get(t.passage) || null) : null,
     matching: t.matching && t.matching.left?.length ? t.matching : undefined,
     answer: t.answer ?? '', answerType: t.answerType || 'digits', answerStatus: t.answerStatus || 'ok',

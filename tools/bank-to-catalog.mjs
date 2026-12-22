@@ -11,7 +11,8 @@
 //
 // Запуск: node tools/bank-to-catalog.mjs
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,7 +99,11 @@ function emit({ subject, n, sourceId, topic, title, body, instruction, answer, a
   const rr = regTask(subject, n)?.rules;
   if (rr?.length) t.rules = rr;
   t.source = source;
-  t.examEligible = false;
+  // examEligible — структурная проверка (как в rebuild-bank.mjs): ответ есть,
+  // формат совпадает с реестром; эссе — без ключа, проверяется вручную.
+  const regAnswer = regTask(subject, n)?.answer;
+  t.examEligible = t.answerStatus === 'ok'
+    && (t.answerType === 'essay' || (regAnswer ? t.answerType === regAnswer : true) && String(t.answer).trim() !== '');
   tasks.push(t);
 }
 
@@ -158,6 +163,8 @@ for (const subject of ['russian', 'informatics']) {
 // Вложения: parser-bank/attachments/informatics/<id>/ → public/bank/informatics/<id>/,
 // картинки вставляются в body markdown'ом (рендерится через marked+DOMPurify).
 const IMG_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp']);
+const OFFICE_EXT = new Set(['.odt', '.ods']); // оригинал — ссылкой, HTML через tools/doc2html.py
+const HTML_MAX = 500 * 1024; // html больше — только ссылка на оригинал (таблицы на сотни тысяч ячеек)
 const ATTACH_PUBLIC = resolve(root, 'public/bank/informatics');
 
 const INF_TOPIC_TO_N = {
@@ -216,14 +223,42 @@ const INF_TOPIC_TO_N = {
           let bytes;
           try { bytes = readFileSync(resolve(srcDir, fn)); } catch { continue; }
           const isImg = IMG_EXT.has(ext);
-          if (!isImg && bytes.length > 200 * 1024) continue; // тяжёлые архивы/дампы не тащим
+          const isOffice = OFFICE_EXT.has(ext);
+          if (!isImg && !isOffice && bytes.length > 200 * 1024) continue; // тяжёлые архивы/дампы не тащим
+          // odt/ods: оригинал всегда (их немного и они сжаты), HTML — только если компактный
           const dstDir = resolve(ATTACH_PUBLIC, String(r.id));
           mkdirSync(dstDir, { recursive: true });
           const dst = resolve(dstDir, fn);
           if (!existsSync(dst)) writeFileSync(dst, bytes);
           const url = `/bank/informatics/${r.id}/${encodeURIComponent(fn)}`;
-          if (isImg) imgs.push(`![${fn}](${url})`);
-          else links.push(`[${fn}](${url})`);
+          if (isImg) { imgs.push(`![${fn}](${url})`); continue; }
+          if (isOffice) {
+            // odt/ods → HTML-страница рядом (tools/doc2html.py), оригинал — ссылкой если скопирован
+            const htmlName = fn.replace(/\.(odt|ods)$/i, '.html');
+            const htmlPath = resolve(dstDir, htmlName);
+            if (existsSync(htmlPath) && statSync(htmlPath).size > HTML_MAX) {
+              // старый раздутый html от прошлой версии — перегенерируем не нужно, просто не линкуем
+            } else if (!existsSync(htmlPath)) {
+              try {
+                const frag = execFileSync('python3', [resolve(root, 'tools/doc2html.py'), resolve(srcDir, fn)],
+                  { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+                if (frag.length <= HTML_MAX) {
+                  writeFileSync(htmlPath,
+                    `<!doctype html><html lang="ru"><head><meta charset="utf-8">` +
+                    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+                    `<title>${fn.replace(/</g, '')}</title><style>` +
+                    `body{font:15px/1.55 system-ui,-apple-system,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#222}` +
+                    `table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #bbb;padding:4px 8px;vertical-align:top}` +
+                    `h1,h2,h3,h4{line-height:1.3}img{max-width:100%}</style></head><body>${frag}</body></html>`);
+                }
+              } catch { /* ниже упадём на ссылку оригинала */ }
+            }
+            if (existsSync(htmlPath) && statSync(htmlPath).size <= HTML_MAX) {
+              const htmlUrl = `/bank/informatics/${r.id}/${encodeURIComponent(htmlName)}`;
+              links.push(`[${fn} — открыть](${htmlUrl})`);
+            }
+          }
+          links.push(`[скачать ${fn}](${url})`);
         }
         const extra = [...imgs, ...links].join('\n\n');
         if (extra) { body = `${body}\n\n${extra}`; withImg += imgs.length ? 1 : 0; }
@@ -292,15 +327,49 @@ const passageList = [...usedPassages].map((seedKey) => {
   return { seedKey, title: p?.titleHint || 'Текст для заданий', body: p?.commonText || '', source: 'parser-bank', subject: p?.subject };
 });
 
+// ── официальные пробные варианты из подходящих заданий ──────────────────────
+// По образцу rebuild-bank.mjs: полный вариант = по одному заданию на каждый
+// номер реестра; берём до 12 комбинаций с ротацией пулов.
+const variants = [];
+for (const subj of ['math-profil', 'informatics']) {
+  const reg = registry[subj];
+  const regNs = (reg?.tasks || []).map((t) => t.n);
+  if (!regNs.length) continue;
+  const pools = new Map();
+  for (const t of tasks) {
+    if (t.subject !== subj || !t.examEligible) continue;
+    if (!pools.has(t.n)) pools.set(t.n, []);
+    pools.get(t.n).push(t.seedKey);
+  }
+  if (!regNs.every((n) => pools.get(n)?.length)) {
+    console.log(`варианты ${subj}: нет полного покрытия номеров — пропуск`);
+    continue;
+  }
+  const count = Math.min(12, ...regNs.map((n) => pools.get(n).length));
+  for (let i = 0; i < count; i++) {
+    const keys = regNs.map((n, j) => pools.get(n)[(i * 7 + j * 3) % pools.get(n).length]);
+    variants.push({
+      seedKey: `v-parser-${subj}-${i + 1}`,
+      title: `Пробный вариант ${i + 1}`,
+      kind: 'exam',
+      subject: subj,
+      description: `Полный вариант по предмету «${reg.title}». Собран из проверенных по форме заданий банка.`,
+      tasks: keys,
+      settings: { timeLimit: reg.duration || 0, allowHints: false, allowRules: false, showTable: false },
+    });
+  }
+  console.log(`варианты ${subj}: ${count}`);
+}
+
 const doc = {
-  _comment: 'Сгенерировано tools/bank-to-catalog.mjs из parser-bank — задания драфтовые, не проверены вручную (examEligible=false).',
+  _comment: 'Сгенерировано tools/bank-to-catalog.mjs из parser-bank. examEligible — по структурной проверке (ответ и формат реестра); разборы ответов не вычитаны вручную.',
   passages: passageList,
   tasks,
-  variants: [],
+  variants,
 };
 writeFileSync(OUT, JSON.stringify(doc, null, 1) + '\n');
 console.log(`Записано: ${OUT}`);
-console.log(`  passages: ${doc.passages.length}, tasks: ${tasks.length}`);
+console.log(`  passages: ${doc.passages.length}, tasks: ${tasks.length}, variants: ${variants.length}`);
 console.log(`  пропущено: ${JSON.stringify(skipped)}`);
 const bySubj = {};
 for (const t of tasks) bySubj[t.subject] = (bySubj[t.subject] || 0) + 1;

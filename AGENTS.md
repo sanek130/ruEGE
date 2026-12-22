@@ -21,9 +21,16 @@ npm run verify:staging                                 # схема task-full + 
   parser-bank → `server/seed/src/parser-bank.json` (каталог читает его
   напрямую, без Mongo). Дедуп по sourceId/телу против new-bank.json.
   Каталог: russian 2073 (reshai-дубли уже в new-bank), informatics ~3348,
-  math-profil ~1072. Задания драфтовые (examEligible=false).
+  math-profil ~1071. `examEligible` — структурная проверка (ответ + формат
+  реестра), как в rebuild-bank.mjs; из eligible заданий собираются до 12
+  официальных пробных вариантов на предмет (`v-parser-*`, kind=exam).
 - `ege-fipi informatics` (нет `kim_n`) идёт в каталог через карту topic→n в
   `bank-to-catalog.mjs`; вложения `parser-bank/attachments/informatics/<id>/`
   копируются в `public/bank/informatics/<id>/` — картинки инлайнятся в `body`
-  markdown-изображениями, мелкие файлы (<200 КБ) ссылками, тяжёлые архивы
-  пропускаются.
+  markdown-изображениями, odt/ods конвертируются в HTML (`tools/doc2html.py`)
+  со ссылкой «открыть» + оригинал, мелкие файлы (<200 КБ) ссылками, тяжёлые
+  архивы пропускаются.
+- `meta.rules` есть для всех активных предметов: `shared/subjects/*-rules.js`
+  (ключ = slug задания в реестре); `task-explain.js` берёт правила по
+  `t.subject`. Теория math-profil/informatics — `server/seed/theory-bank.js`
+  (статьи `math-profil-N` / `informatics-N`).

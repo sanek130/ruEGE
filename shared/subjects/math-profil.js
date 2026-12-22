@@ -63,6 +63,7 @@ export const mathProfil = {
     {
       n: 1,
       slug: 'planimetriya',
+      rules: ['planimetriya'],
       title: 'Планиметрия',
       short: 'Геометрия (плоскость)',
       max: 1,
@@ -87,6 +88,7 @@ export const mathProfil = {
     {
       n: 2,
       slug: 'vektory',
+      rules: ['vektory'],
       title: 'Векторы и координаты',
       short: 'Векторы',
       max: 1,
@@ -101,6 +103,7 @@ export const mathProfil = {
     {
       n: 3,
       slug: 'stereometriya',
+      rules: ['stereometriya'],
       title: 'Стереометрия',
       short: 'Объём тела',
       max: 1,
@@ -116,6 +119,7 @@ export const mathProfil = {
     {
       n: 4,
       slug: 'veroyatnost-kombinat',
+      rules: ['veroyatnost-kombinat'],
       title: 'Комбинаторика и вероятность',
       short: 'Вероятность',
       max: 1,
@@ -131,6 +135,7 @@ export const mathProfil = {
     {
       n: 5,
       slug: 'veroyatnost-praktic',
+      rules: ['veroyatnost-praktic'],
       title: 'Практическая вероятность',
       short: 'Задача на вероятность',
       max: 1,
@@ -145,6 +150,7 @@ export const mathProfil = {
     {
       n: 6,
       slug: 'uravneniya',
+      rules: ['uravneniya'],
       title: 'Уравнения',
       short: 'Корень уравнения',
       max: 1,
@@ -162,6 +168,7 @@ export const mathProfil = {
     {
       n: 7,
       slug: 'preobrazovaniya',
+      rules: ['preobrazovaniya'],
       title: 'Преобразование выражений',
       short: 'Вычислить выражение',
       max: 1,
@@ -177,6 +184,7 @@ export const mathProfil = {
     {
       n: 8,
       slug: 'grafik-proizvodnoy',
+      rules: ['grafik-proizvodnoy'],
       title: 'График производной / функции',
       short: 'По графику f′(x)',
       max: 1,
@@ -197,6 +205,7 @@ export const mathProfil = {
     {
       n: 9,
       slug: 'prikladnaya-zadacha',
+      rules: ['prikladnaya-zadacha'],
       title: 'Прикладная задача (физика/экономика)',
       short: 'Формула + задача',
       max: 1,
@@ -211,6 +220,7 @@ export const mathProfil = {
     {
       n: 10,
       slug: 'tekstovaya-zadacha',
+      rules: ['tekstovaya-zadacha'],
       title: 'Текстовая задача',
       short: 'Задача на проценты/труд/движение',
       max: 1,
@@ -226,6 +236,7 @@ export const mathProfil = {
     {
       n: 11,
       slug: 'grafik-funktcii',
+      rules: ['grafik-funktcii'],
       title: 'График функции (нестандартный)',
       short: 'График f(x)',
       max: 1,
@@ -243,6 +254,7 @@ export const mathProfil = {
     {
       n: 12,
       slug: 'extremum',
+      rules: ['extremum'],
       title: 'Экстремумы функции',
       short: 'Точка максимума',
       max: 1,
@@ -259,6 +271,7 @@ export const mathProfil = {
     {
       n: 13,
       slug: 'uravnenie-razvern',
+      rules: ['uravnenie-razvern'],
       title: 'Уравнение/неравенство (развёрнутое)',
       short: 'Решите уравнение',
       max: 3, // За задание 13 — 3 балла (К1–К3)
@@ -274,6 +287,7 @@ export const mathProfil = {
     {
       n: 14,
       slug: 'stereometriya-razvern',
+      rules: ['stereometriya-razvern'],
       title: 'Стереометрия (доказательство + вычисление)',
       short: 'Пирамида/куб/призма',
       max: 3,
@@ -291,6 +305,7 @@ export const mathProfil = {
     {
       n: 15,
       slug: 'neravenstvo-razvern',
+      rules: ['neravenstvo-razvern'],
       title: 'Неравенство (алгебра)',
       short: 'Решите неравенство',
       max: 3,
@@ -306,6 +321,7 @@ export const mathProfil = {
     {
       n: 16,
       slug: 'ekonomicheskaya-zadacha',
+      rules: ['ekonomicheskaya-zadacha'],
       title: 'Экономическая задача (кредит/прогрессия)',
       short: 'Кредит / аннуитет',
       max: 3,
@@ -322,6 +338,7 @@ export const mathProfil = {
     {
       n: 17,
       slug: 'planimetriya-razvern',
+      rules: ['planimetriya-razvern'],
       title: 'Планиметрия (доказательство + вычисление)',
       short: 'Трапеция/треугольник',
       max: 3,
@@ -339,6 +356,7 @@ export const mathProfil = {
     {
       n: 18,
       slug: 'parametry',
+      rules: ['parametry'],
       title: 'Уравнение с параметром',
       short: 'Параметр',
       max: 4,
@@ -362,6 +380,7 @@ export const mathProfil = {
     {
       n: 19,
       slug: 'olimpiadnoe',
+      rules: ['olimpiadnoe'],
       title: 'Олимпиадная задача',
       short: 'Доказательство / комбинаторика',
       max: 4,

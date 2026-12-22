@@ -8,6 +8,7 @@ export const informaticsTasks = [
   {
     n: 1,
     slug: 'grafy-puti',
+    rules: ['grafy-puti'],
     title: 'Графы (кратчайший путь / матрица смежности)',
     short: 'Граф дорог',
     max: 1,
@@ -28,6 +29,7 @@ export const informaticsTasks = [
   {
     n: 2,
     slug: 'logika-tabliza',
+    rules: ['logika-tabliza'],
     title: 'Логика (таблица истинности, переменные)',
     short: 'Таблица истинности',
     max: 1,
@@ -46,6 +48,7 @@ export const informaticsTasks = [
   {
     n: 3,
     slug: 'bazy-dannyh',
+    rules: ['bazy-dannyh'],
     title: 'Базы данных (SQL-запросы)',
     short: 'БД — запрос',
     max: 1,
@@ -64,6 +67,7 @@ export const informaticsTasks = [
   {
     n: 4,
     slug: 'kodirovanie-fano',
+    rules: ['kodirovanie-fano'],
     title: 'Кодирование (условие Фано, длина кода)',
     short: 'Дерево Фано',
     max: 1,
@@ -79,6 +83,7 @@ export const informaticsTasks = [
   {
     n: 5,
     slug: 'ispolniteli-algoritmy',
+    rules: ['ispolniteli-algoritmy'],
     title: 'Автоматы и исполнители (алгоритм преобразования)',
     short: 'Результат работы автомата',
     max: 1,
@@ -93,6 +98,7 @@ export const informaticsTasks = [
   {
     n: 6,
     slug: 'cherepakha',
+    rules: ['cherepakha'],
     title: 'Черепаха (площадь фигуры)',
     short: 'Площадь / количество точек',
     max: 1,
@@ -110,6 +116,7 @@ export const informaticsTasks = [
   {
     n: 7,
     slug: 'kodirovanie-zvuk-obraz',
+    rules: ['kodirovanie-zvuk-obraz'],
     title: 'Кодирование звука / изображения',
     short: 'Размер файла',
     max: 1,
@@ -124,6 +131,7 @@ export const informaticsTasks = [
   {
     n: 8,
     slug: 'kombinatorika-permutacii',
+    rules: ['kombinatorika-permutacii'],
     title: 'Комбинаторика (алфавитный порядок, перестановки)',
     short: 'Слово на N-м месте',
     max: 1,
@@ -139,6 +147,7 @@ export const informaticsTasks = [
   {
     n: 9,
     slug: 'excel-uslovie',
+    rules: ['excel-uslovie'],
     title: 'Электронные таблицы (условный подсчёт)',
     short: 'Excel/Calc — подсчёт строк',
     max: 1,
@@ -156,6 +165,7 @@ export const informaticsTasks = [
   {
     n: 10,
     slug: 'textovyy-redaktor',
+    rules: ['textovyy-redaktor'],
     title: 'Текстовый редактор (поиск подстроки)',
     short: 'Количество вхождений',
     max: 1,
@@ -172,6 +182,7 @@ export const informaticsTasks = [
   {
     n: 11,
     slug: 'paroli-bayta',
+    rules: ['paroli-bayta'],
     title: 'Пароли и кодирование (байты, биты)',
     short: 'Сколько байт на пользователя',
     max: 1,
@@ -186,6 +197,7 @@ export const informaticsTasks = [
   {
     n: 12,
     slug: 'mashina-tyuringa',
+    rules: ['mashina-tyuringa'],
     title: 'Машина Тьюринга',
     short: 'МТ — результат на ленте',
     max: 1,
@@ -204,6 +216,7 @@ export const informaticsTasks = [
   {
     n: 13,
     slug: 'ip-maska',
+    rules: ['ip-maska'],
     title: 'IP-адреса и маски сетей',
     short: 'Адрес сети',
     max: 1,
@@ -218,6 +231,7 @@ export const informaticsTasks = [
   {
     n: 14,
     slug: 'sistemy-schisleniya',
+    rules: ['sistemy-schisleniya'],
     title: 'Системы счисления',
     short: 'Число в сс7, сс5…',
     max: 1,
@@ -233,6 +247,7 @@ export const informaticsTasks = [
   {
     n: 15,
     slug: 'logicheskie-formuly',
+    rules: ['logicheskie-formuly'],
     title: 'Логические формулы (тождественная истинность)',
     short: 'Тождественно истинна',
     max: 1,
@@ -247,6 +262,7 @@ export const informaticsTasks = [
   {
     n: 16,
     slug: 'rekursiya-funkcii',
+    rules: ['rekursiya-funkcii'],
     title: 'Рекурсия / функции (вычислить F(n))',
     short: 'Рекурсивная функция',
     max: 1,
@@ -262,6 +278,7 @@ export const informaticsTasks = [
   {
     n: 17,
     slug: 'programmirovanie-fayly',
+    rules: ['programmirovanie-fayly'],
     title: 'Программирование (обработка файла)',
     short: 'Python/Pascal — подсчёт пар/троек',
     max: 2,
@@ -282,6 +299,7 @@ export const informaticsTasks = [
   {
     n: 18,
     slug: 'dinamicheskoe-programmirovanie',
+    rules: ['dinamicheskoe-programmirovanie'],
     title: 'Динамическое программирование (поле робота)',
     short: 'Робот — макс/мин запас',
     max: 1,
@@ -300,6 +318,7 @@ export const informaticsTasks = [
   {
     n: 19,
     slug: 'igrovaya-zadacha-1',
+    rules: ['igrovaya-zadacha-1'],
     title: 'Игровая задача (стратегия, кучи камней)',
     short: 'Игра — выигрышная стратегия (ч.1)',
     max: 1,
@@ -317,6 +336,7 @@ export const informaticsTasks = [
   {
     n: 20,
     slug: 'igrovaya-zadacha-2',
+    rules: ['igrovaya-zadacha-2'],
     title: 'Игровая задача (стратегия, ч.2)',
     short: 'Игра — мин/макс S (ч.2)',
     max: 1,
@@ -330,6 +350,7 @@ export const informaticsTasks = [
   {
     n: 21,
     slug: 'igrovaya-zadacha-3',
+    rules: ['igrovaya-zadacha-3'],
     title: 'Игровая задача (стратегия, ч.3)',
     short: 'Игра — стратегия Вани (ч.3)',
     max: 1,
@@ -343,6 +364,7 @@ export const informaticsTasks = [
   {
     n: 22,
     slug: 'parallelnye-processy',
+    rules: ['parallelnye-processy'],
     title: 'Параллельные процессы (граф зависимостей)',
     short: 'Минимальное время выполнения',
     max: 1,
@@ -361,6 +383,7 @@ export const informaticsTasks = [
   {
     n: 23,
     slug: 'ispolnitel-programmy',
+    rules: ['ispolnitel-programmy'],
     title: 'Исполнитель (количество программ)',
     short: 'Сколько программ N→M',
     max: 1,
@@ -377,6 +400,7 @@ export const informaticsTasks = [
   {
     n: 24,
     slug: 'programmirovanie-stroki',
+    rules: ['programmirovanie-stroki'],
     title: 'Программирование (строки/подстроки)',
     short: 'Python — макс. подстрока',
     max: 1,
@@ -394,6 +418,7 @@ export const informaticsTasks = [
   {
     n: 25,
     slug: 'programmirovanie-chisla',
+    rules: ['programmirovanie-chisla'],
     title: 'Программирование (числа, делители)',
     short: 'Python — делители, простые',
     max: 2,
@@ -408,6 +433,7 @@ export const informaticsTasks = [
   {
     n: 26,
     slug: 'programmirovanie-fayly-slozh',
+    rules: ['programmirovanie-fayly-slozh'],
     title: 'Программирование (сложная обработка файла)',
     short: 'Python — матрёшки / ряды',
     max: 2,
@@ -422,6 +448,7 @@ export const informaticsTasks = [
   {
     n: 27,
     slug: 'programmirovanie-klasterizaciya',
+    rules: ['programmirovanie-klasterizaciya'],
     title: 'Программирование (кластеризация, геометрия)',
     short: 'Python — кластеры точек',
     max: 2,

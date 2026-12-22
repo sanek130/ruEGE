@@ -2,21 +2,40 @@
 // explanation. Используется при показе ответа в банке, нарешке и проверке.
 // Ничего не выдумывает: берёт правила задания/номера и перечисляет варианты.
 
-import rules from '../../shared/subjects/russian-rules.js';
+import russianRules from '../../shared/subjects/russian-rules.js';
+import mathProfilRules from '../../shared/subjects/math-profil-rules.js';
+import informaticsRules from '../../shared/subjects/informatics-rules.js';
 import { rows } from '../../tools/content/text.mjs';
 
-const ruleByKey = Object.fromEntries(rules.map((r) => [r.key, r]));
-const firstRuleByN = Object.fromEntries(rules.map((r) => [r.n, r]));
+const RULES_BY_SUBJECT = {
+  russian: russianRules,
+  'math-profil': mathProfilRules,
+  informatics: informaticsRules,
+};
+
+function indexesFor(subject) {
+  const list = RULES_BY_SUBJECT[subject] || (subject ? [] : russianRules);
+  return {
+    byKey: Object.fromEntries(list.map((r) => [r.key, r])),
+    byN: Object.fromEntries(list.map((r) => [r.n, r])),
+  };
+}
+const cache = new Map();
+function idx(subject) {
+  if (!cache.has(subject)) cache.set(subject, indexesFor(subject));
+  return cache.get(subject);
+}
 
 /** Тексты правил, релевантных заданию: сначала привязанные ключи, затем первое правило номера. */
 export function ruleTextsFor(t) {
+  const { byKey, byN } = idx(t.subject || 'russian');
   const out = [];
   for (const k of t.rules || []) {
-    const r = ruleByKey[k];
+    const r = byKey[k];
     if (r && !out.includes(r.text)) out.push(r.text);
   }
   if (!out.length && t.n != null) {
-    const r = firstRuleByN[t.n];
+    const r = byN[t.n];
     if (r) out.push(r.text);
   }
   return out;

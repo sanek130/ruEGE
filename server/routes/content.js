@@ -7,14 +7,16 @@ import { requireAuth, requireAdmin, isAdmin, isTeacher } from '../lib/auth.js';
 import { userBrief } from '../lib/present.js';
 import { wrap, fail, clampStr } from '../lib/util.js';
 import { subjects, plannedSubjects, upcoming } from '../../shared/subjects/index.js';
-import { rules } from '../../shared/subjects/russian-rules.js';
+import { rules as rulesRu } from '../../shared/subjects/russian-rules.js';
+import { rules as rulesMath } from '../../shared/subjects/math-profil-rules.js';
+import { rules as rulesInf } from '../../shared/subjects/informatics-rules.js';
 
 const r = Router();
 
 // ===== мета =====
 export const publicMeta = wrap(async (req, res) => {
   const s = await Setting.findOne({ key: 'site' }).lean();
-  res.set('Cache-Control', 'public, max-age=60').json({ subjects: Object.values(subjects), planned: Object.values(plannedSubjects), upcoming, rules: { russian: rules }, site: s?.value || {} });
+  res.set('Cache-Control', 'public, max-age=60').json({ subjects: Object.values(subjects), planned: Object.values(plannedSubjects), upcoming, rules: { russian: rulesRu, 'math-profil': rulesMath, informatics: rulesInf }, site: s?.value || {} });
 });
 
 // ===== настройки сайта (донаты, контакты) =====
