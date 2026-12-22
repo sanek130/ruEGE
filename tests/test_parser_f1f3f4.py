@@ -174,11 +174,63 @@ def test_f4_import_errors():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ── reshai: резка пула банка на вариант (--nn = k-й представитель) ────────────
+def test_reshai_variant_cut():
+    print("reshai: вариант --nn из пула банка")
+    tmp = tempfile.mkdtemp()
+    try:
+        bank = os.path.join(tmp, "bank")
+        src = os.path.join(bank, "reshai")
+        os.makedirs(src)
+        recs = [
+            # n=1: три записи разной полноты → nn=1 берёт самую полную, nn=2 — вторую
+            {"n": 1, "task_text": "Только условие 1а.", "topic": "t"},
+            {"n": 1, "task_text": "Полное 1.", "answer": "А", "explanation": "Разбор 1.", "topic": "t"},
+            {"n": 1, "task_text": "Среднее 1.", "answer": "Б", "topic": "t"},
+            # n=2: одна запись → для nn=2 номера нет (missing)
+            {"n": 2, "task_text": "Единственная 2.", "answer": "В", "topic": "t"},
+            # n=NaN и n=None → пропуск
+            {"n": float("nan"), "task_text": "Мусор NaN.", "answer": "Г"},
+            {"task_text": "Без номера.", "answer": "Д"},
+            # n=3: представитель без условия/ответа/разбора → пропуск (empty)
+            {"n": 3, "topic": "t"},
+        ]
+        with open(os.path.join(src, "informatics.jsonl"), "w", encoding="utf-8") as f:
+            for r in recs:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        ba.BANK = bank
+
+        out1 = os.path.join(tmp, "variants", "inf-01")
+        rc = ba.adapter_reshai("informatics", "1", out1)
+        doc1 = json.load(open(os.path.join(out1, "variant.json"), encoding="utf-8"))
+        by_n1 = {t["n"]: t for t in doc1["tasks"]}
+        check(rc in (None, 0), "reshai nn=1: код возврата ok")
+        check(by_n1[1].get("raw_text") == "Полное 1.",
+              f"nn=1: лучший представитель (получено {by_n1[1].get('raw_text')!r})")
+        check(2 in by_n1, "nn=1: номер с одной записью попадает в вариант")
+        check(3 not in by_n1, "nn=1: пустой представитель (только topic) пропущен")
+        check(all(t["n"] != "nan" for t in doc1["tasks"]), "NaN-записи не попали в вариант")
+
+        out2 = os.path.join(tmp, "variants", "inf-02")
+        ba.adapter_reshai("informatics", "2", out2)
+        doc2 = json.load(open(os.path.join(out2, "variant.json"), encoding="utf-8"))
+        by_n2 = {t["n"]: t for t in doc2["tasks"]}
+        check(by_n2[1].get("raw_text") == "Среднее 1.",
+              f"nn=2: второй по полноте представитель (получено {by_n2[1].get('raw_text')!r})")
+        check(2 not in by_n2 and 3 not in by_n2, "nn=2: номера с <2 записями в missing")
+        check("номеров [2, 3]" in doc2.get("adapter_note", ""),
+              f"adapter_note перечисляет missing (получено {doc2.get('adapter_note')!r})")
+    finally:
+        ba.BANK = os.path.join(REPO, "parser-bank")
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     test_f1_parse_variants()
     test_f1_bank_adapter()
     test_f3_assets_files()
     test_f4_import_errors()
+    test_reshai_variant_cut()
     if FAILED:
         print(f"\n{len(FAILED)} проверок провалено: {FAILED}")
         sys.exit(1)

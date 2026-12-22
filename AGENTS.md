@@ -14,6 +14,7 @@ npm run verify:staging                                 # схема task-full + 
 - `parse-variants.py` и `bank_adapter.py` лежат в корне — не перемещать
   (пути к `mega/`, `variants/`, `staging/`, `docs/gaps.md` считаются от расположения скрипта).
 - `parser-bank/kpolyakov/` — LOCKED (лицензия): не импортировать в seed/variants сайта.
-- `reshai`-дамп даёт дубли по n → карантин; для русскому/информатике нужен
-  отдельный адаптер или ручная сборка variant.json.
+- `reshai`-дамп — пул по темам (~70–120 записей на n): `bank_adapter.py reshai
+  <subject> --nn K` режет его на вариант (K-й представитель по полноте на номер;
+  номера с пулом < K уходят в adapter_note → gaps).
 - `ege-fipi informatics` не работает: нет `kim_n` в jsonl.

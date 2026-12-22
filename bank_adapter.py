@@ -61,6 +61,9 @@ def has_value(v):
 def adapter_ege_fipi(subject, nn, out_dir):
     """Строго по kim_n. Представитель группы: ответ+решение > ответ > первая."""
     src_dir = os.path.join(BANK, "ege-fipi-enriched")
+    if not os.path.isdir(src_dir):
+        print(f"[FAIL] ege-fipi: нет каталога {src_dir}", file=sys.stderr)
+        return 1
     files = sorted(f for f in os.listdir(src_dir) if f.startswith(f"{subject}-"))
     recs = []
     for fn in files:
@@ -70,7 +73,10 @@ def adapter_ege_fipi(subject, nn, out_dir):
                 recs.append(r)
     groups = {}
     for r in recs:
-        groups.setdefault(int(r["kim_n"]), []).append(r)
+        try:
+            groups.setdefault(int(r["kim_n"]), []).append(r)
+        except (TypeError, ValueError):
+            continue  # kim_n: NaN/мусор → пропуск
 
     tasks = []
     for n in sorted(groups):
@@ -132,7 +138,7 @@ def adapter_kpolyakov(subject, nn, out_dir):
     groups = {}
     if not os.path.isdir(src_root):
         print(f"[FAIL] kpolyakov: нет каталога {src_root}", file=sys.stderr)
-        return
+        return 1
     for task_dir in sorted(os.listdir(src_root)):
         tdir = os.path.join(src_root, task_dir)
         if not os.path.isdir(tdir) or task_dir.startswith("_"):
@@ -221,18 +227,61 @@ def adapter_kpolyakov(subject, nn, out_dir):
 
 # ── reshai ──────────────────────────────────────────────────────────────────
 def adapter_reshai(subject, nn, out_dir):
+    """Резка банка reshai на варианты.
+
+    Банк — пул по темам (~70–120 записей на номер), признак варианта в нём
+    отсутствует. Контракт ждёт одну запись на номер, поэтому из каждого
+    номера берётся ОДИН представитель: лучшая по полноте (условие+ответ+разбор)
+    запись; --nn K = K-й по качеству представитель (вращение по пулу).
+    Номера, где записей меньше K, в вариант не попадают и перечисляются в
+    adapter_note (→ gaps). Ничего не выдумывается: каждая запись — дословная
+    из банка.
+    """
     src = os.path.join(BANK, "reshai", f"{subject}.jsonl")
     if not os.path.isfile(src):
         print(f"[FAIL] reshai: нет файла {src}", file=sys.stderr)
-        return
-    tasks = []
+        return 1
+    groups = {}
+    total = skipped = 0
     for r in load_jsonl(src):
+        total += 1
         n = r.get("n")
-        if n is None or (isinstance(n, float) and n != n):
+        if n is None:
+            skipped += 1
             continue
         try:
-            n = int(n)
+            n = int(n)  # NaN/мусор в n → пропуск записи (reshai-файлы содержат n: NaN)
         except (TypeError, ValueError):
+            skipped += 1
+            continue
+        groups.setdefault(n, []).append(r)
+
+    def score(r):
+        """Полнота записи: условие+ответ+разбор > ответ > условие; детерминированно."""
+        text = verbatim(r.get("task_text"))
+        ans = verbatim(r.get("answer"))
+        expl = verbatim(r.get("explanation"))
+        return (has_value(text) and has_value(ans) and has_value(expl),
+                has_value(ans), has_value(text), len(str(expl or "")))
+
+    try:
+        k = int(nn)
+    except (TypeError, ValueError):
+        k = 1
+    k = max(1, k)  # nn=00/отрицательный → первый представитель, не g[-1]
+    tasks = []
+    missing = []
+    empty_ns = []
+    for n in sorted(groups):
+        g = sorted(groups[n], key=score, reverse=True)
+        if k > len(g):
+            missing.append(n)
+            continue
+        r = g[k - 1]
+        if not (has_value(verbatim(r.get("task_text")))
+                or has_value(verbatim(r.get("answer")))
+                or has_value(verbatim(r.get("explanation")))):
+            empty_ns.append(n)  # представитель без условия/ответа/разбора — мусорный дубль
             continue
         rec = {"n": n}
         text = verbatim(r.get("task_text"))
@@ -253,7 +302,14 @@ def adapter_reshai(subject, nn, out_dir):
         else:
             rec["comment"] = f"reshai: difficulty={r.get('difficulty')}; url={r.get('url')}"
         tasks.append(rec)
-    write_out(out_dir, tasks, note=f"reshai {subject}: {len(tasks)} записей")
+    note = (f"reshai {subject}: сборка варианта {nn} из пула банка "
+            f"(записей всего: {total}, пропущено без n: {skipped}, "
+            f"уникальных номеров: {len(groups)}; taken: {k}-й представитель по полноте)")
+    if missing:
+        note += f"; НЕТ записей для номеров {missing} (в пуле < {k} шт.)"
+    if empty_ns:
+        note += f"; пустые представители пропущены для номеров {empty_ns}"
+    write_out(out_dir, tasks, note=note)
 
 
 def write_out(out_dir, tasks, note=""):
@@ -282,9 +338,9 @@ def main():
     if os.path.exists(out) and os.listdir(out):
         print(f"[FAIL] {out} не пуст — удалить/выбрать другой каталог", file=sys.stderr)
         return 1
-    {"ege-fipi": adapter_ege_fipi, "kpolyakov": adapter_kpolyakov,
-     "reshai": adapter_reshai}[args.bank](args.subject, args.nn, out)
-    return 0
+    adapter = {"ege-fipi": adapter_ege_fipi, "kpolyakov": adapter_kpolyakov,
+               "reshai": adapter_reshai}[args.bank]
+    return adapter(args.subject, args.nn, out) or 0
 
 
 if __name__ == "__main__":
