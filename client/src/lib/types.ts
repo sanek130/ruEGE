@@ -113,7 +113,7 @@ export interface StatsMe {
   byN?: StatByNumber[];
   days?: Record<string, number>;
   totals?: { attempts?: number; finished?: number; percent?: number; streak?: number };
-  user?: { streak?: number; targetScore?: number | null };
+  user?: { streak?: number | { current?: number; best?: number; lastDay?: string }; targetScore?: number | null };
   [key: string]: unknown;
 }
 

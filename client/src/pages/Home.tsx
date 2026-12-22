@@ -48,6 +48,8 @@ export function HomePage() {
   const todayCount = stats.data?.days?.[new Date().toISOString().slice(0, 10)] ?? 0;
   const dailyGoal = Math.min(Math.max(Number(stats.data?.user?.targetScore ?? 0) || 5, 1), 60);
   const goalPct = Math.min(Math.round((todayCount / dailyGoal) * 100), 100);
+  const rawStreak = stats.data?.user?.streak;
+  const streakDays = typeof rawStreak === 'number' ? rawStreak : Number(rawStreak?.current ?? 0) || 0;
 
   return (
     <div className="home-v2">
@@ -99,7 +101,7 @@ export function HomePage() {
           <div className="home-hero-meta">
             <span><b>{total.toLocaleString('ru-RU')}</b> заданий ФИПИ</span>
             <span><b>{stats.data?.totals?.percent ?? 0}%</b> точность</span>
-            <span><b>{stats.data?.user?.streak ?? 0}</b> дн. подряд</span>
+            <span><b>{streakDays}</b> дн. подряд</span>
           </div>
         </div>
       </section>
