@@ -9,6 +9,7 @@ import '../../public/css/ege.css';
 import '../../public/css/workspace.css';
 import '../../public/css/design-v2.css';
 import './styles/app.css';
+import './styles/polish.css';
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Root element #app is missing');
