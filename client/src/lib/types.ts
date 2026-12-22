@@ -111,6 +111,9 @@ export interface StatByNumber {
 
 export interface StatsMe {
   byN?: StatByNumber[];
+  days?: Record<string, number>;
+  totals?: { attempts?: number; finished?: number; percent?: number; streak?: number };
+  user?: { streak?: number; targetScore?: number | null };
   [key: string]: unknown;
 }
 

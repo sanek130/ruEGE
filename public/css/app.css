@@ -512,7 +512,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm);
 .gbr-c-sub { color: var(--info); }
 .gbr-c-vvod, .gbr-c-obr { color: var(--bad); }
 .dragging { background: var(--accent-soft) !important; outline: 1px dashed var(--accent); }
-.brush-on .task-text { cursor: crosshair; user-select: none; -webkit-user-select: none; touch-action: none; }
+.brush-on .task-text { cursor: crosshair; touch-action: pan-y pinch-zoom; }
 .brush-on .w { cursor: crosshair; }
 /* пропуски */
 .gap { position: relative; display: inline-flex; align-items: baseline; justify-content: center; min-width: 1.35em; padding: 0 .18em; margin: 0 1px; border: 0; border-bottom: 2px dashed var(--accent); border-radius: 4px 4px 0 0; background: var(--accent-soft); color: var(--accent); font: inherit; line-height: 1.25; cursor: pointer; vertical-align: baseline; }

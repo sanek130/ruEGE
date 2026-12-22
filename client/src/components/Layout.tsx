@@ -139,12 +139,12 @@ export function Layout() {
           <div className="ege-side-caption">Подготовка</div>
           <nav className="ege-side-nav" aria-label="Подготовка">{NAV.slice(0, 7).map(navItem)}</nav>
           <div className="ege-side-rule" />
-          <div className="ege-side-caption">Личный кабинет</div>
-          <nav className="ege-side-nav" aria-label="Личный кабинет">{NAV.slice(7).filter((item) => navVisible(item, user?.role)).map(navItem)}</nav>
+          <div className="ege-side-caption">Результаты</div>
+          <nav className="ege-side-nav" aria-label="Результаты">{NAV.slice(7).filter((item) => navVisible(item, user?.role)).map(navItem)}</nav>
           <div className="workspace-side-footer">
+            <Link to="/theory/kak-reshat" onClick={closeMenu}><Icon name="help" size={20} /><span className="nav-label">Горячие клавиши</span></Link>
+            <Link to="/me" onClick={closeMenu}><Icon name="user" size={20} /><span className="nav-label">{user ? 'Профиль' : 'Войти в аккаунт'}</span></Link>
             <Link to="/subjects" onClick={closeMenu}><Icon name="globe" size={20} /><span className="nav-label">Предметы ЕГЭ</span></Link>
-            <Link to="/theory/kak-reshat" onClick={closeMenu}><Icon name="help" size={20} /><span className="nav-label">Горячие клавиши и разметка</span></Link>
-            <Link to="/guide" onClick={closeMenu}><Icon name="play" size={20} /><span className="nav-label">Интерактивный гайд</span></Link>
             <Link to="/support" onClick={closeMenu}><Icon name="heart" size={20} /><span className="nav-label">Поддержка</span></Link>
           </div>
         </aside>

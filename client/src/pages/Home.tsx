@@ -45,24 +45,62 @@ export function HomePage() {
 
   const selectedTask = subject.tasks.find((task) => task.n === selectedN);
 
+  const todayCount = stats.data?.days?.[new Date().toISOString().slice(0, 10)] ?? 0;
+  const dailyGoal = Math.min(Math.max(Number(stats.data?.user?.targetScore ?? 0) || 5, 1), 60);
+  const goalPct = Math.min(Math.round((todayCount / dailyGoal) * 100), 100);
+
   return (
     <div className="home-v2">
-      <section className="home-top">
-        <div className="home-top-row">
+      <section className="home-hero anim-in">
+        <div className="home-hero-main">
+          <h1 className="home-hero-title">Подготовка к <span className="grad">ЕГЭ</span></h1>
+          <p className="home-hero-sub">Тренажёр, банк заданий ФИПИ и разборы — всё в одном месте</p>
+          <div className="home-hero-actions">
+            <button className="btn btn-glow btn-lg" type="button" onClick={() => startStudy({ quick: 5, subject: subject.slug }, navigate).catch(() => {})}>
+              <Icon name="play" size={17} />Начать тренировку
+            </button>
+            <button className="btn btn-hero-ghost btn-lg" type="button" onClick={() => { setSelectedN(subject.tasks[0]?.n ?? null); document.getElementById('home-endless')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+              <Icon name="repeat" size={17} />Решать без конца
+            </button>
+          </div>
+        </div>
+        <div className="home-hero-side">
           {meta && meta.subjects.length > 1 ? (
-            <select
-              className="input hero-subject"
-              aria-label="Предмет ЕГЭ"
-              value={subject.slug}
-              onChange={(event) => {
-                try { localStorage.setItem(SUBJECT_STORAGE_KEY, event.target.value); } catch { /* unavailable */ }
-                navigate('/', { replace: true });
-              }}
-            >
-              {meta.subjects.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
-            </select>
+            <label className="home-hero-subject-field">
+              <span className="home-hero-label">Предмет</span>
+              <select
+                className="input hero-subject"
+                aria-label="Предмет ЕГЭ"
+                value={subject.slug}
+                onChange={(event) => {
+                  try { localStorage.setItem(SUBJECT_STORAGE_KEY, event.target.value); } catch { /* unavailable */ }
+                  navigate('/', { replace: true });
+                }}
+              >
+                {meta.subjects.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+              </select>
+            </label>
           ) : null}
-          <span className="home-total">{total.toLocaleString('ru-RU')} заданий ФИПИ в банке</span>
+          <div className="goal-widget">
+            <div className="goal-head">
+              <Icon name="target" size={16} />
+              <b>Цель на сегодня</b>
+              <span className="goal-count">{todayCount} / {dailyGoal}</span>
+            </div>
+            <div className="goal-bar" role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс дневной цели">
+              <div className="goal-bar-fill" style={{ width: `${goalPct}%` }} />
+            </div>
+            <div className="goal-note">
+              {todayCount >= dailyGoal
+                ? 'Цель выполнена — отличный темп! 🔥'
+                : `Решено заданий сегодня: ${todayCount}. Осталось ${Math.max(dailyGoal - todayCount, 0)}.`}
+            </div>
+          </div>
+          <div className="home-hero-meta">
+            <span><b>{total.toLocaleString('ru-RU')}</b> заданий ФИПИ</span>
+            <span><b>{stats.data?.totals?.percent ?? 0}%</b> точность</span>
+            <span><b>{stats.data?.user?.streak ?? 0}</b> дн. подряд</span>
+          </div>
         </div>
       </section>
 
@@ -113,7 +151,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="home-block">
+      <section className="home-block" id="home-endless">
         <h2 className="home-h"><Icon name="layers" size={18} />Бесконечное решение <span className="home-hint">нажмите номер — откроется запуск</span></h2>
         <div className="endless-chips">
           {subject.tasks.map((task, index) => (
