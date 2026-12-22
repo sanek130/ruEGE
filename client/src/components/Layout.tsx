@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
-import { setUser, useAppState } from '../lib/app-store';
+import { retryBootstrap, setUser, useAppState } from '../lib/app-store';
 import type { Role } from '../lib/types';
 import { toast } from '../lib/toast';
 import { Avatar } from './Avatar';
@@ -82,6 +82,7 @@ export function Layout() {
             <div className="empty-icon"><Icon name="alert" size={28} /></div>
             <h2>Сервер недоступен</h2>
             <p className="muted">{error || 'Попробуйте обновить страницу через минуту — бесплатный хостинг просыпается не сразу.'}</p>
+            <button className="btn btn-primary" type="button" onClick={() => retryBootstrap()}>Повторить загрузку</button>
           </div>
         </main>
         <ToastHost />

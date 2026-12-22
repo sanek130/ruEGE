@@ -26,7 +26,8 @@ export function getAppState() {
   return state;
 }
 
-export async function bootstrapApp() {
+export async function bootstrapApp(attempt = 1) {
+  const MAX_ATTEMPTS = 3;
   try {
     const [meta, me] = await Promise.all([
       api<Meta>('/meta'),
@@ -34,6 +35,11 @@ export async function bootstrapApp() {
     ]);
     setState({ status: 'ready', user: me.user, meta, error: null });
   } catch (error) {
+    // Бесплатный хостинг может «просыпаться» до минуты — не сдаёмся сразу
+    if (attempt < MAX_ATTEMPTS) {
+      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+      return bootstrapApp(attempt + 1);
+    }
     setState({
       status: 'error',
       user: null,
@@ -41,6 +47,11 @@ export async function bootstrapApp() {
       error: error instanceof Error ? error.message : 'Сервер недоступен',
     });
   }
+}
+
+export function retryBootstrap() {
+  setState({ ...state, status: 'loading', error: null });
+  void bootstrapApp();
 }
 
 export function setUser(user: User | null) {
