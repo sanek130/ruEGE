@@ -191,24 +191,23 @@ p { margin: 0 0 .75em; }
 /* ---------- basic components ---------- */
 .btn { --h: var(--btn-h); --px: var(--btn-px); --fs: var(--btn-fs);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: var(--h); padding: 0 var(--px); border-radius: var(--r-btn);
-  border: var(--bw) solid transparent; font: 500 var(--fs)/1 var(--font); letter-spacing: .005em;
+  height: var(--h); padding: 0 var(--px); border-radius: 25px;
+  border: var(--bw) solid transparent; font: 500 var(--fs)/1 var(--font); letter-spacing: -0.02em;
+  box-shadow: inset 0 0.5px #d7f0ff;
   cursor: pointer; white-space: nowrap; text-decoration: none; position: relative; overflow: hidden;
   -webkit-tap-highlight-color: transparent;
   transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease; }
 .btn:disabled { opacity: .38; cursor: not-allowed; pointer-events: none; }
 .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-.btn:active { transform: scale(.94); }
-/* 01 · Главная: текст = цвет фона; внутри контейнера — цвет контейнера */
-.btn-primary { background: var(--btn1-bg); color: var(--btn1-ink); }
-.btn-primary:hover { background: color-mix(in srgb, var(--btn1-bg) 86%, var(--bg)); }
+/* 01 · Главная: спеку — синий #2f74e6, белый текст */
+.btn-primary { background: #2f74e6; color: #fff; }
 .card .btn-primary, .side-card .btn-primary, .task-card .btn-primary, .v-card .btn-primary,
 .num-tile .btn-primary, .kpi .btn-primary, .feature .btn-primary, .subject-card .btn-primary,
 .news-card .btn-primary, .theory-card .btn-primary, .drill-card .btn-primary, .modal .btn-primary,
 .popover .btn-primary, .toast .btn-primary, .notice .btn-primary, .hero-demo .btn-primary,
 .pick-row .btn-primary, .ex-rule .btn-primary, .match-item .btn-primary, .drill-board li .btn-primary,
 .code-box .btn-primary, .ege-exercise-panel .btn-primary, .ege-aside .btn-primary,
-.hero .btn-primary, .donate-band .btn-primary, .rail-note .btn-primary { color: var(--surface); }
+.hero .btn-primary, .donate-band .btn-primary, .rail-note .btn-primary { color: #fff; }
 /* 02 · Обычная: белая поверхность + pill-sweep заливка при наведении */
 .btn-ghost { backdrop-filter: blur(12px) saturate(180%); -webkit-backdrop-filter: blur(12px) saturate(180%);
   background-color: var(--btn2-bg); background-image: linear-gradient(var(--btn1-bg), var(--btn1-bg));
@@ -980,16 +979,8 @@ html.user-dyslexic-font .modal, html.user-dyslexic-font .table {
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* ---- полировка: кнопки, карточки, появления ---- */
-.btn { box-shadow: 0 1px 2px rgb(0 0 0 / .18); }
-.btn-primary { box-shadow: var(--glow-soft); }
-.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--glow); }
-.btn-ghost:hover { transform: translateY(-1px); }
-.btn-ok, .btn-danger { box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+/* ---- полировка: карточки, появления (кнопки — строго спеку, без теней/transform'ов) ---- */
 .btn:focus-visible { outline-color: var(--accent); }
-@media (prefers-reduced-motion: no-preference) {
-  .btn-primary:active { transform: translateY(0) scale(.97); }
-}
 /* Карточки-ссылки приподнимаются */
 .theory-card, .v-card, .subject-entry, .news-card, .drill-card {
   transition: transform .22s cubic-bezier(.22, .61, .36, 1), border-color .2s, box-shadow .22s;

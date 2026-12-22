@@ -19,9 +19,8 @@
   --radius-lg: var(--r-lg);
   --radius-pill: 999px;
 }
-/* Возврат рабочих кнопок к прямоугольнику; pill — только в hero/CTA */
-.btn { border-radius: 10px; }
-.hero-actions .btn, .cta-band .btn { border-radius: var(--radius-pill); }
+/* Спеку: все кнопки с radius 25px */
+.btn { border-radius: 25px; }
 
 /* Лёгкий «космический» градиент фона сверху (как на DOT/Factory) */
 body {
@@ -374,9 +373,8 @@ html.user-reduced-motion .gap, html.user-reduced-motion .slot { animation: none 
   background: color-mix(in srgb, var(--surface) 78%, transparent);
   backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%);
 }
-.btn { border: 1px solid var(--border-2); border-radius: 12px; }
+.btn { border: 1px solid var(--border-2); border-radius: 25px; }
 .btn-ghost { border-color: var(--border-2); }
-.btn:hover { border-color: var(--border-2); box-shadow: var(--glow-soft); }
 
 /* Карточный вид /bank — без цветной «туманности» */
 .study-bank { position: relative; }

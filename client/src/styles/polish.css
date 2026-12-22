@@ -144,16 +144,7 @@ body::before {
   border-color: rgba(59,130,246,.3);
 }
 
-/* кнопки hero: лёгкий shine при ховере */
-.home-hero-actions .btn { position: relative; overflow: hidden; }
-.home-hero-actions .btn-glow::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%);
-  transform: translateX(-120%);
-  transition: transform .5s ease;
-}
-.home-hero-actions .btn-glow:hover::before { transform: translateX(120%); }
+/* hero-кнопки: безshine-эффектов — только спеку (свет и пружина рисует jelly-движок) */
 
 @media (prefers-reduced-motion: reduce) {
   .home-hero::after, .goal-bar-fill::after { animation: none !important; }
@@ -165,12 +156,10 @@ body::before {
 .btn-glow, .btn-hero-ghost { position: relative; isolation: isolate; will-change: scale, rotate; }
 .js-jelly .btn-glow { touch-action: manipulation; user-select: none; }
 
-/* базовый блеск по спеке: верхняя светлая кромка + чуть плотный трекинг */
+/* спеку: только inset-кромка, без внешнего свечения (hover не трогаем) */
 .btn-glow {
-  letter-spacing: -0.02em;
-  box-shadow: var(--blue-glow, 0 12px 30px -8px rgba(59,130,246,.5)), inset 0 0.5px 0 #d7f0ff;
+  box-shadow: inset 0 0.5px #d7f0ff;
 }
-.btn-glow:hover { box-shadow: 0 0 34px -6px rgba(59,130,246,.7), inset 0 0.5px 0 #d7f0ff; }
 
 /* курсорный свет — пятно следует за мышью (--jx/--jy от движка) */
 .btn-glow::after,
@@ -187,13 +176,11 @@ body::before {
 .btn-glow.is-lit::after,
 .btn-hero-ghost.is-lit::after { opacity: 1; }
 
-/* нажатие — лёгкий «прижим» (пружину рисует JS через scale) */
-.js-jelly .btn-glow.is-pressed,
-.js-jelly .btn-hero-ghost.is-pressed,
-.js-jelly .btn-primary.is-pressed { filter: brightness(0.96) saturate(1.06); }
-
-/* убираем конфликтующий старый :active-scale у кнопок с физикой */
-html.js-jelly .btn-glow:active { transform: none; }
+/* убираем конфликтующие старые :active-scale у кнопок с физикой (пружину рисует JS) */
+html.js-jelly .btn-glow:active,
+html.js-jelly .btn-hero-ghost:active,
+html.js-jelly .btn-primary:active,
+html.js-jelly .btn:active { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-glow::after, .btn-hero-ghost::after { display: none; }

@@ -22,8 +22,8 @@
 .workspace-side-footer a, .workspace-side-footer button { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 7px; font-size: 14px; color: var(--sidebar-muted); text-decoration: none; }
 .workspace-side-footer a:hover, .workspace-side-footer button:hover { background: var(--sidebar-surface); color: var(--sidebar-ink); }
 .ege-main { max-width: 1530px; padding: 30px clamp(23px, 3.15vw, 48px) 55px; }
-.ege-root .btn { border-radius: 8px; }
-.ege-root .btn-primary { background: var(--btn1-bg); border-color: var(--btn1-bg); color: var(--btn1-ink); }
+.ege-root .btn { border-radius: 25px; }
+.ege-root .btn-primary { background: #2f74e6; border-color: #2f74e6; color: #fff; }
 .ege-root .card, .ege-root .task-card, .ege-root .drill, .ege-root .kpi, .ege-root .article, .ege-root .theory-card, .ege-root .variant-card { border-radius: 12px; box-shadow: none; }
 .workspace-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); gap: clamp(20px, 4vw, 64px); border: 1px solid var(--line-strong); border-radius: 12px; padding: clamp(23px, 3.4vw, 46px); background: var(--panel); align-items: center; }
 .workspace-label { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-size: 14px; font-weight: 600; }
