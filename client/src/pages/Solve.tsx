@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useApi } from '../lib/use-api';
@@ -8,6 +8,7 @@ import { LegacyPage } from '../components/LegacyPage';
 import { ErrorState, Loading, Markdown, Tag } from '../components/ui';
 import { SolutionTabs } from '../components/engine/SolutionTabs';
 import { ToolDock } from '../components/engine/ToolDock';
+import { TaskDeck } from '../components/engine/TaskDeck';
 import { legacyPages } from '../lib/legacy-pages';
 import { cn } from '../lib/utils';
 
@@ -21,7 +22,7 @@ function isEngineAttempt(attempt: AttemptDetail | null | undefined) {
   return Boolean(task && task.subject && task.subject !== 'russian');
 }
 
-function EngineSolve({ attempt, item, index, onChanged }: { attempt: AttemptDetail; item: AttemptTaskItem; index: number; onChanged: () => void }) {
+function SolveCard({ attempt, item, index, onChanged }: { attempt: AttemptDetail; item: AttemptTaskItem; index: number; onChanged: () => void }) {
   const task = asEngineTask(item.task);
   const form = answerFormFor(task);
   const [answer, setAnswer] = useState(item.answer || '');
@@ -132,15 +133,41 @@ function EngineSolve({ attempt, item, index, onChanged }: { attempt: AttemptDeta
 
 export function SolveRoute() {
   const { id = '' } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data, error, loading, reload } = useApi<{ attempt: AttemptDetail }>(`/attempts/${id}`, [id], true);
   const attempt = data?.attempt || null;
   const index = Math.max(0, Math.min((attempt?.items.length || 1) - 1, Math.trunc(Number(searchParams.get('i')) || 0)));
   const item = attempt?.items[index];
+  const dirRef = useRef<-1 | 0 | 1>(0);
 
   if (loading && !attempt) return <Loading />;
   if (error || !attempt || !item) return <ErrorState error={error || new Error('Попытка не найдена')} onRetry={reload} />;
   if (!isEngineAttempt(attempt)) return <LegacyPage loader={legacyPages.solve} />;
 
-  return <EngineSolve key={`${attempt._id}-${index}-${item.checked ? 'done' : 'open'}`} attempt={attempt} item={item} index={index} onChanged={reload} />;
+  const total = attempt.items.length;
+  const go = (next: number) => {
+    if (next < 0 || next > total - 1) return;
+    dirRef.current = next > index ? 1 : -1;
+    setSearchParams(next === 0 ? {} : { i: String(next) }, { replace: false });
+  };
+
+  // More than one card → wrap the task in a flippable deck.
+  if (total <= 1) {
+    return <SolveCard key={`${attempt._id}-${index}-${item.checked ? 'done' : 'open'}`} attempt={attempt} item={item} index={index} onChanged={reload} />;
+  }
+
+  return (
+    <TaskDeck
+      cardKey={`${attempt._id}-${index}-${item.checked ? 'done' : 'open'}`}
+      title={attempt.title || 'Решение'}
+      subtitle={asEngineTask(item.task)?.subject}
+      position={index}
+      total={total}
+      direction={dirRef.current}
+      onPrev={() => go(index - 1)}
+      onNext={() => go(index + 1)}
+    >
+      <SolveCard key={`${attempt._id}-${index}-${item.checked ? 'done' : 'open'}`} attempt={attempt} item={item} index={index} onChanged={reload} />
+    </TaskDeck>
+  );
 }
