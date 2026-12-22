@@ -11,7 +11,7 @@
 //
 // Запуск: node tools/bank-to-catalog.mjs
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -150,6 +150,98 @@ for (const subject of ['russian', 'informatics']) {
     added++;
   }
   console.log(`reshai ${subject}: обработано ${added}`);
+}
+
+// ── ege-fipi-informatics ────────────────────────────────────────────────────
+// В jsonl нет kim_n — номер КИМ выводится из topic по карте ниже
+// (реестр — КЕГЭ-структура shared/subjects/informatics-tasks.js).
+// Вложения: parser-bank/attachments/informatics/<id>/ → public/bank/informatics/<id>/,
+// картинки вставляются в body markdown'ом (рендерится через marked+DOMPurify).
+const IMG_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp']);
+const ATTACH_PUBLIC = resolve(root, 'public/bank/informatics');
+
+const INF_TOPIC_TO_N = {
+  'Графы, таблицы и маршруты': 1, 'Подсчёт путей в графе': 1,
+  'Таблицы истинности': 2, 'Логические выражения и уравнения': 15,
+  'Однозначное кодирование и условие Фано': 4,
+  'Системы счисления и арифметика': 14, 'Преобразование записи числа': 14,
+  'Электронные таблицы и формулы': 9, 'Поиск и отбор данных в таблицах': 9,
+  'Поиск в текстовом документе': 10, 'Поисковые запросы и множества': 10,
+  'Объём информации, пароли и кодировки': 11, 'Изображения, звук и передача файлов': 7,
+  'Редактор и машина Тьюринга': 12, 'IP-адреса, маски и адреса файлов': 13,
+  'Рекурсия и рекуррентные зависимости': 16,
+  'Черепаха, Чертёжник и Робот': 6, 'Оптимальный маршрут по клетчатому полю': 18,
+  'Игры и выигрышные стратегии': 19,
+  'Параллельные вычисления': 22,
+  'Подсчёт программ исполнителя': 23, 'Составление команд исполнителя': 23,
+  'Подсчёт слов и последовательностей': 8,
+  'Обработка текстового файла': 17, 'Анализ алгоритмов с массивами': 17,
+  'Выполнение и анализ программы': 24, 'Самостоятельное написание алгоритма': 26,
+  'Сортировка, отбор и моделирование': 25, 'Делители, маски и отбор чисел': 25,
+  'Пары и тройки в числовых данных': 25,
+  'Эффективная обработка данных и кластеры': 27,
+  'Поиск ошибок в программе': 26, 'Файлы и каталоги': 17,
+};
+
+{
+  const file = resolve(BANK, 'ege-fipi-informatics.jsonl');
+  const attachRoot = resolve(BANK, 'attachments/informatics');
+  let added = 0, withImg = 0, unmapped = 0;
+  if (existsSync(file)) {
+    // дедуп по id: p1/p2-файлов нет, но id может повторяться — берём запись с ответом+решением
+    const best = new Map();
+    for (const r of readJsonl(file)) {
+      const prev = best.get(r.id);
+      const score = (x) => (x.answer ? 1 : 0) + (x.solution_text ? 2 : 0);
+      if (!prev || score(r) > score(prev)) best.set(r.id, r);
+    }
+    for (const r of best.values()) {
+      const n = INF_TOPIC_TO_N[r.topic];
+      if (!n) { unmapped++; continue; }
+      const lines = String(r.condition_text || '').split('\n');
+      const CMD = /^(впишите|дайте|запишите|укажите|найдите|решите|вычислите|определите|напишите|ответьте)/i;
+      let instruction = '', condBody = String(r.condition_text || '');
+      if (lines.length > 1 && CMD.test(lines[0].trim())) {
+        instruction = lines[0].trim();
+        condBody = lines.slice(1).join('\n').trim();
+      }
+      let body = condBody;
+      // вложения attachments/<id>/ → public/bank/informatics/<id>/:
+      // картинки — markdown-инлайн; мелкие файлы (<200 КБ) — ссылками; тяжёлые архивы пропускаем
+      const srcDir = resolve(attachRoot, String(r.id));
+      if (existsSync(srcDir)) {
+        const imgs = [], links = [];
+        for (const fn of readdirSync(srcDir).sort()) {
+          const ext = fn.slice(fn.lastIndexOf('.')).toLowerCase();
+          let bytes;
+          try { bytes = readFileSync(resolve(srcDir, fn)); } catch { continue; }
+          const isImg = IMG_EXT.has(ext);
+          if (!isImg && bytes.length > 200 * 1024) continue; // тяжёлые архивы/дампы не тащим
+          const dstDir = resolve(ATTACH_PUBLIC, String(r.id));
+          mkdirSync(dstDir, { recursive: true });
+          const dst = resolve(dstDir, fn);
+          if (!existsSync(dst)) writeFileSync(dst, bytes);
+          const url = `/bank/informatics/${r.id}/${encodeURIComponent(fn)}`;
+          if (isImg) imgs.push(`![${fn}](${url})`);
+          else links.push(`[${fn}](${url})`);
+        }
+        const extra = [...imgs, ...links].join('\n\n');
+        if (extra) { body = `${body}\n\n${extra}`; withImg += imgs.length ? 1 : 0; }
+      }
+      emit({
+        subject: 'informatics', n,
+        sourceId: r.id, topic: r.topic,
+        body, instruction,
+        answer: r.answer == null ? '' : String(r.answer),
+        answerType: guessAnswerType('informatics', n, r.answer),
+        explanation: cleanSolution(r.solution_text),
+        difficulty: n <= 9 ? 'Базовая' : 'Повышенная',
+        source: `ege-fipi ${r.id}`,
+      });
+      added++;
+    }
+  }
+  console.log(`ege-fipi informatics: добавлено ${added} (с картинками: ${withImg}, без карты topic→n: ${unmapped})`);
 }
 
 // ── ege-fipi-enriched math-profil ───────────────────────────────────────────
