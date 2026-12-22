@@ -3,7 +3,7 @@
  * Формулы из спеки пользователя:
  *   press:  v += (to - x) * 0.005 - v * 0.06;  x += v;   to = 0.92 при нажатии, 1 при отпускании
  *   тянучесть: str.to = 8 * tanh(far / 90);   long = 1 + str.x / 100;
- *             scale = `${grow * long} ${grow / long}`  (площадь сохраняется), rotate — к курсору
+ *             scale = `${grow * long} ${grow / long}`  (площадь сохраняется); кнопка не поворачивается
  * Уважает prefers-reduced-motion и отключается на нём.
  */
 
@@ -18,7 +18,6 @@ interface Spring { x: number; v: number; to: number }
 interface JellyState {
   press: Spring;
   str: Spring;
-  angle: number;
   hover: boolean;
   down: boolean;
 }
@@ -51,7 +50,6 @@ export function initJelly(): void {
       st = {
         press: { x: 1, v: 0, to: 1 },
         str: { x: 0, v: 0, to: 0 },
-        angle: 0,
         hover: false,
         down: false,
       };
@@ -216,30 +214,18 @@ export function initJelly(): void {
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
 
-      // цели: тянучесть и угол — если кнопка активна (hover или нажата) и мышь видима
-      let targetAngle = 0;
+      // цель: тянучесть — если кнопка активна (hover или нажата) и мышь видима. Без поворота.
       if ((st.hover || st.down) && pointer.seen) {
         const dx = pointer.x - cx;
         const dy = pointer.y - cy;
-        const far = Math.hypot(dx, dy);
-        st.str.to = STRETCH * Math.tanh(far / 90);
-        let a = (Math.atan2(dy, dx) * 180) / Math.PI;
-        if (a > 90) a -= 180;
-        if (a < -90) a += 180;
-        targetAngle = a;
+        st.str.to = STRETCH * Math.tanh(Math.hypot(dx, dy) / 90);
       } else {
         st.str.to = 0;
       }
-      // угол плавно к цели
-      st.angle += (targetAngle - st.angle) * 0.18;
 
       const grow = st.press.x;
       const long = 1 + st.str.x / 100;
-      // поворот затухает, когда курсор далеко или рядом по центру — текст не «кутится» зря
-      const calm = Math.min(1, Math.hypot(pointer.x - cx, pointer.y - cy) / 160);
-      const rot = st.angle * calm;
       el.style.scale = `${(grow * long).toFixed(4)} ${(grow / long).toFixed(4)}`;
-      el.style.rotate = `${rot.toFixed(2)}deg`;
 
       // осели и неактивны — снимаем инлайн-стили и forget
       const idle =
@@ -248,11 +234,9 @@ export function initJelly(): void {
         Math.abs(st.str.x) < 0.05 &&
         Math.abs(st.str.v) < 0.002 &&
         Math.abs(grow - 1) < 0.004 &&
-        Math.abs(st.press.v) < 0.001 &&
-        Math.abs(rot) < 0.2;
+        Math.abs(st.press.v) < 0.001;
       if (idle) {
         el.style.scale = '';
-        el.style.rotate = '';
         tracked.delete(el);
       }
     });
