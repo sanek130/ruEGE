@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { markdownToHtml } from '../lib/markdown';
@@ -58,7 +59,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 
-export function Markdown({ text, className = 'prose' }: { text: string; className?: string }) {
+export const Markdown = memo(function Markdown({ text, className = 'prose' }: { text: string; className?: string }) {
   // eslint-disable-next-line react/no-danger
   return <div className={className} dangerouslySetInnerHTML={{ __html: markdownToHtml(text) }} />;
-}
+});

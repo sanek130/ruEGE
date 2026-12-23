@@ -153,7 +153,7 @@ body::before {
  * Движок client/src/lib/jelly.ts ставит классы is-lit / is-pressed и
  * переменные --jx/--jy (позиция курсора внутри кнопки) и инлайн scale/rotate.
  */
-.btn-glow, .btn-hero-ghost, .btn { position: relative; isolation: isolate; will-change: scale, rotate; }
+.btn-glow, .btn-hero-ghost { position: relative; isolation: isolate; will-change: scale, rotate; }
 .js-jelly .btn-glow { touch-action: manipulation; user-select: none; }
 
 /* спеку: только inset-кромка, без внешнего свечения (hover не трогаем) */
@@ -163,8 +163,7 @@ body::before {
 
 /* курсорный свет — пятно следует за мышью (--jx/--jy от движка) */
 .btn-glow::after,
-.btn-hero-ghost::after,
-.btn::after {
+.btn-hero-ghost::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -175,20 +174,13 @@ body::before {
   transition: opacity 0.35s ease;
 }
 .btn-glow.is-lit::after,
-.btn-hero-ghost.is-lit::after,
-.btn.is-lit::after { opacity: 1; }
+.btn-hero-ghost.is-lit::after { opacity: 1; }
 
 /* убираем конфликтующие старые :active-scale у кнопок с физикой (пружину рисует JS) */
 html.js-jelly .btn-glow:active,
 html.js-jelly .btn-hero-ghost:active,
 html.js-jelly .btn-primary:active,
 html.js-jelly .btn:active { transform: none; }
-
-/* курсорный свет на обычных .btn — только для "светлых" вариантов,
-   у ghost/secondary::after может конфликтовать с собственным фоном */
-.btn:not(.btn-ghost):not(.btn-secondary):not(.btn-danger)::after {
-  background: radial-gradient(circle at var(--jx, 50%) var(--jy, 50%), rgb(255 255 255 / 0.22), transparent 140px);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .btn-glow::after, .btn-hero-ghost::after { display: none; }

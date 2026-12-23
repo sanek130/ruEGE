@@ -397,6 +397,9 @@ function ImageAnnotator({ src, onClose }: { src: string; onClose: () => void }) 
     if (!p) return;
     if (drawRef.current && draft && draft.kind !== 'angle' && draft.kind !== 'text') {
       if (draft.kind === 'pen') {
+        const last = drawRef.current.pts[drawRef.current.pts.length - 1];
+        // отсекаем микро-сдвиги — иначе каждая точка pointermove перерисовывает весь canvas
+        if (last && Math.hypot(p.x - last.x, p.y - last.y) < 0.0015) return;
         const pts = [...drawRef.current.pts, p];
         drawRef.current.pts = pts;
         setDraft({ ...draft, pts });
@@ -464,16 +467,22 @@ function ImageAnnotator({ src, onClose }: { src: string; onClose: () => void }) 
     c.height = H;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    ctx.drawImage(img, 0, 0, W, H);
+    try {
+      ctx.drawImage(img, 0, 0, W, H);
+    } catch {
+      return; // canvas испорчен CORS — экспорт недоступен
+    }
     for (const s of strokesRef.current) drawStroke(ctx, s, W, H);
-    c.toBlob((blob) => {
-      if (!blob) return;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'zadacha-razmetka.png';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }, 'image/png');
+    try {
+      c.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'zadacha-razmetka.png';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }, 'image/png');
+    } catch { /* canvas испорчен CORS */ }
   };
 
   const accent = (() => {
