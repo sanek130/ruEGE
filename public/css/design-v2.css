@@ -1000,3 +1000,96 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
   outline-offset: 2px;
 }
 .engine-solve :is(.tool-dock-tabs, .solution-tabs-list) { padding: 4px; }
+
+/* ============================================================
+   ЧАСТЬ 7 · ЖИВОЙ РЕДИЗАЙН: акценты предметов, колода карточек,
+   просторные карточки банка и читаемые разборы
+   ============================================================ */
+
+/* --- палитра предметов: --subj — мягкий акцент для заливок и рамок --- */
+.study-bank, .subjects-page, .home-v2 { --subj: #60a5fa; }
+.subj-russian { --subj: #c084fc; }
+.subj-math-profil, .subj-physics { --subj: #60a5fa; }
+.subj-informatics { --subj: #22d3ee; }
+.subj-math-basic, .subj-chemistry { --subj: #4ade80; }
+.subj-social { --subj: #fbbf24; }
+.subj-history { --subj: #fb923c; }
+.subj-biology { --subj: #a3e635; }
+.subj-geography { --subj: #2dd4bf; }
+.subj-literature { --subj: #e879f9; }
+.subj-english, .subj-german, .subj-french, .subj-spanish { --subj: #93c5fd; }
+.subj-chinese { --subj: #f87171; }
+
+/* --- банк: акцент предмета на карточках, номерах и терминальных карточках --- */
+.study-bank .study-item-meta strong,
+.study-bank .study-number { color: var(--subj); }
+.study-bank .study-item { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.study-bank .study-item:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--subj) 45%, var(--border-2));
+  box-shadow: 0 18px 44px -28px rgba(0, 0, 0, .85);
+}
+.study-bank .card-stage {
+  --study-accent: color-mix(in srgb, var(--subj) 80%, #fff);
+  --study-selected: color-mix(in srgb, var(--subj) 18%, var(--study-card, #131419));
+}
+:root[data-theme="light"] .study-bank .card-stage {
+  --study-accent: color-mix(in srgb, var(--subj) 55%, #000);
+}
+.study-bank .study-subject { max-width: 220px; font-weight: 600; }
+
+/* --- просторные карточки: шире воздух, крупнее текст условия --- */
+.study-bank .study-item { border-radius: 18px; }
+.study-bank .study-item-title { font-size: 20px; letter-spacing: -.02em; }
+.study-bank .study-instruction { font-size: 16px; line-height: 1.65; max-width: 78ch; }
+.study-bank .study-snippet { font-size: 14px; line-height: 1.55; }
+.study-bank .study-material { font-size: 13.5px; }
+.study-bank .study-card-actions { padding-top: 12px; }
+.study-bank .study-columns { grid-template-columns: minmax(210px, 240px) minmax(0, 1fr); gap: 22px; }
+
+/* --- разбор ответа: читаемая панель с акцентом предмета --- */
+.study-answer {
+  border-left: 3px solid var(--subj, var(--blue));
+  margin-top: 10px; padding: 14px 16px;
+  border-radius: 12px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--subj, var(--blue)) 12%, transparent),
+    color-mix(in srgb, var(--surface, var(--panel)) 55%, transparent) 75%);
+}
+.study-answer strong { color: var(--subj, var(--blue)); font-size: 15px; }
+.study-answer .prose { margin-top: 8px; font-size: 14.5px; line-height: 1.7; }
+.study-inline-solution {
+  border: 1px solid var(--border-2); border-radius: 14px;
+  padding: 14px 16px; margin-top: 10px;
+  background: color-mix(in srgb, var(--surface, var(--panel)) 55%, transparent);
+}
+.study-inline-solution[hidden] { display: none; }
+
+/* --- вид «Карточки» = колода: горизонтальный scroll-snap, свайпы и ←/→ --- */
+.study-list.is-cards {
+  display: flex; gap: 18px;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+  padding: 6px 8px 18px;
+  scrollbar-width: thin; scrollbar-color: var(--border-2) transparent;
+}
+.study-list.is-cards::-webkit-scrollbar { height: 8px; }
+.study-list.is-cards::-webkit-scrollbar-track { background: transparent; }
+.study-list.is-cards::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 8px; }
+.study-list.is-cards::-webkit-scrollbar-thumb:hover { background: var(--text-4); }
+.study-list.is-cards .card-stage {
+  flex: 0 0 min(980px, calc(100vw - 48px));
+  scroll-snap-align: start; scroll-snap-stop: always;
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .study-list.is-cards .card-stage { flex-basis: calc(100vw - 30px); }
+}
+.study-view-controls button[title] { cursor: pointer; }
+.study-list.is-cards > .study-item {
+  flex: 0 0 min(980px, calc(100vw - 48px));
+  scroll-snap-align: start;
+}
+@media (max-width: 860px) {
+  .study-list.is-cards > .study-item { flex-basis: calc(100vw - 30px); }
+}

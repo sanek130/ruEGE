@@ -52,7 +52,7 @@ export function HomePage() {
   const streakDays = typeof rawStreak === 'number' ? rawStreak : Number(rawStreak?.current ?? 0) || 0;
 
   return (
-    <div className="home-v2">
+    <div className={`home-v2 subj-${subject.slug}`} data-subject={subject.slug}>
       <section className="home-hero anim-in">
         <div className="home-hero-main">
           <h1 className="home-hero-title">Подготовка к <span className="grad">ЕГЭ</span></h1>

@@ -1,4 +1,4 @@
-import { h, icon, api, navigate, taskMeta, subject, store, select, pageHead, btnLoading, empty, debounce, pluralN, promptDialog, copyText, md, onCleanup } from '../core.js';
+import { h, icon, api, navigate, taskMeta, subject, subjectKey, currentSubjectSlug, store, select, pageHead, btnLoading, empty, debounce, pluralN, promptDialog, copyText, md, onCleanup } from '../core.js';
 import { previewBody } from '/shared/dsl.js';
 import { showRule, createTaskView } from '../engine/task.js';
 import { buildExplanation } from '../engine/explain.js';
@@ -20,7 +20,7 @@ const labels = {
 const selected = (value) => String(value || '').split(',').filter(Boolean);
 
 function cardTitle(task) {
-  if (task.n === 1) {
+  if (task.n === 1 && (!task.subject || task.subject === 'russian')) {
     const categories = [
       [/противительн[а-яё]+ союз/i, 'Противительный союз в тексте'],
       [/разделительн[а-яё]+ союз/i, 'Разделительный союз в тексте'],
@@ -29,10 +29,10 @@ function cardTitle(task) {
       [/вводн[а-яё]+ слов/i, 'Вводное слово в предложении'],
       [/подчинительн[а-яё]+ союз/i, 'Подчинительный союз в тексте'],
     ];
-    const hit = categories.find(([pattern]) => pattern.test(task.instruction));
+    const hit = categories.find(([pattern]) => pattern.test(task.instruction || ''));
     if (hit) return hit[1];
   }
-  return taskMeta(task.n)?.short || 'Задание ' + task.n;
+  return taskMeta(task.n, task.subject || currentSubjectSlug())?.short || 'Задание ' + task.n;
 }
 const url = (values) => {
   const part = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
@@ -72,7 +72,7 @@ export function quickStudy() {
   return h('section.card.workspace-quick',
     h('div', h('h2', 'Короткая тренировка'), h('p.muted', 'Открытые ошибки и похожие задания на выбранное время.')),
     h('div.row',
-      ...[5, 15].map((minutes) => h('button.btn.btn-ghost', { type: 'button', onclick: (event) => btnLoading(event.currentTarget, () => startStudy({ quick: minutes })) }, icon('clock', 16), minutes + ' минут')),
+      ...[5, 15].map((minutes) => h('button.btn.btn-ghost', { type: 'button', onclick: (event) => btnLoading(event.currentTarget, () => startStudy({ subject: currentSubjectSlug(), quick: minutes })) }, icon('clock', 16), minutes + ' минут')),
       h('a.btn.btn-ghost', { href: '/variants?kind=exam' }, 'Полный пробник')));
 }
 
@@ -88,7 +88,11 @@ export async function page({ query }) {
     updateURL();
     if (!selected(state.status).length) load();
   };
-  const numbers = subject().tasks;
+  // Предмет банка: из ?subject=, иначе текущий выбор пользователя.
+  const activeSlugs = new Set((store.meta?.subjects || []).map((s) => s.slug));
+  let curSubject = activeSlugs.has(String(query.subject || '')) ? String(query.subject) : currentSubjectSlug();
+  const subj = () => subject(curSubject) || subject();
+  const numbersFor = () => subj()?.tasks || [];
   const count = h('span.study-total', { role: 'status' });
   const list = h('div.study-list');
   const pager = h('div.row.study-pager');
@@ -114,7 +118,19 @@ export async function page({ query }) {
     inline.button.textContent = 'Решать';
     inline = null;
   }
-  onCleanup(() => { disposed = true; version++; closeSolution(); mounted.forEach((v) => v.destroy()); mounted.clear(); });
+  // В режиме «Карточки» ←/→ листают колоду (scroll-snap на .study-list.is-cards).
+  const onDeckKey = (event) => {
+    if (viewMode !== 'cards' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const t = event.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!list.children.length) return;
+    event.preventDefault();
+    const width = (list.children[0].offsetWidth || 640) + 18;
+    list.scrollBy({ left: (event.key === 'ArrowRight' ? 1 : -1) * width * 0.92, behavior: 'smooth' });
+  };
+  document.addEventListener('keydown', onDeckKey);
+  onCleanup(() => { disposed = true; version++; closeSolution(); document.removeEventListener('keydown', onDeckKey); mounted.forEach((v) => v.destroy()); mounted.clear(); });
 
   async function toggleSolution(task, panel, button, status) {
     if (inline?.button === button) { closeSolution(); return; }
@@ -168,15 +184,15 @@ export async function page({ query }) {
   const VIEWS = ['comfortable', 'compact', 'cards'];
   let viewMode = VIEWS.includes(query.view) ? query.view : '';
   if (!viewMode) {
-    try { viewMode = localStorage.getItem('ruege:bank-view') || 'comfortable'; } catch { viewMode = 'comfortable'; }
-    if (!VIEWS.includes(viewMode)) viewMode = 'comfortable';
+    try { viewMode = localStorage.getItem('ruege:bank-view') || 'cards'; } catch { viewMode = 'cards'; }
+    if (!VIEWS.includes(viewMode)) viewMode = 'cards';
   }
   const mounted = new Set();
   const main = h('div.study-main');
   const quantity = select([[3, '3 задания'], [5, '5 заданий'], [10, '10 заданий'], [15, '15 заданий']], 5, { 'aria-label': 'Длина подборки' });
   const start = h('button.btn.btn-primary.btn-sm', {
     type: 'button', disabled: true, onclick: (event) => btnLoading(event.currentTarget, () =>
-      startStudy({ training: { ...state, count: Number(quantity.value), bank: true } })),
+      startStudy({ subject: curSubject, training: { ...state, count: Number(quantity.value), bank: true } })),
   }, 'Решать подборку');
   const random = h('button.btn.btn-ghost.btn-sm', {
     type: 'button', disabled: true, title: 'Открыть одно случайное задание из результатов',
@@ -220,15 +236,31 @@ export async function page({ query }) {
     ['material', 'Что приложено'], ['status', 'Мой прогресс'],
   ];
   const sectionState = new Map();
-  const valuesFor = (key) => key === 'n' ? numbers.map(({ n }) => [String(n), '№ ' + n])
+  const valuesFor = (key) => key === 'n' ? numbersFor().map(({ n }) => [String(n), '№ ' + n])
     : key === 'topic' ? (report?.topics || []).map((topic) => [topic, topic]) : Object.entries(labels[key] || {});
 
+  const subjectSelect = select((store.meta?.subjects || []).map((s) => [s.slug, s.title]), curSubject, {
+    class: 'input study-subject', 'aria-label': 'Предмет банка',
+    onchange: (event) => {
+      curSubject = event.target.value;
+      try { localStorage.setItem(subjectKey, curSubject); } catch { /* storage unavailable */ }
+      bankEl.dataset.subject = curSubject;
+      bankEl.className = 'study-bank subj-' + curSubject;
+      const sub = head.querySelector('.page-sub');
+      if (sub) sub.textContent = 'ЕГЭ · ' + (subject(curSubject)?.title || '');
+      // Номера, типы, правила и темы у предметов разные — сбрасываем их.
+      ['n', 'type', 'rule', 'topic', 'task'].forEach((key) => { state[key] = ''; });
+      input.value = '';
+      state.q = '';
+      reload();
+    },
+  });
   const sort = select([['', 'По номеру'], ['easy', 'Сначала полегче'], ['hard', 'Сначала посложнее'],
     ['recent', 'Недавно добавленные'], ['fresh', 'Сначала нерешённые']], state.sort,
   { 'aria-label': 'Сортировка заданий', onchange: (event) => { state.sort = event.target.value; reload(); } });
   const viewButtons = h('div.study-view-controls', { 'aria-label': 'Вид списка' },
-    ...[['comfortable', 'Просторно'], ['compact', 'Компактно'], ['cards', 'Карточки']].map(([value, name]) =>
-      h('button', { type: 'button', onclick: () => {
+    ...[['comfortable', 'Просторно'], ['compact', 'Компактно'], ['cards', 'Колода']].map(([value, name]) =>
+      h('button', { type: 'button', title: value === 'cards' ? 'Карточки колодой: листайте свайпом или стрелками ← →' : '', onclick: () => {
         viewMode = value;
         try { localStorage.setItem('ruege:bank-view', value); } catch { /* local storage unavailable */ }
         drawView();
@@ -276,7 +308,7 @@ export async function page({ query }) {
     if (previous) document.getElementById(previous)?.focus({ preventScroll: true });
 
     const picked = selected(state.n);
-    const meta = picked.length === 1 ? taskMeta(picked[0]) : null;
+    const meta = picked.length === 1 ? taskMeta(picked[0], curSubject) : null;
     const rules = Object.values(store.ruleMap).filter((rule) => meta && rule.n === meta.n);
     extra.replaceChildren(
       meta?.types.length > 1 ? h('label.field', 'Тип задания', select([['', 'Все типы'], ...meta.types], state.type, {
@@ -412,8 +444,8 @@ export async function page({ query }) {
         h('div.row.study-card-tools', bookmark, h('button.icon-btn', { type: 'button', title: 'Скопировать ссылку', 'aria-label': 'Скопировать ссылку',
           onclick: () => copyText(location.origin + url({ task: task._id })) }, icon('link', 16)))),
       h('h2.study-item-title', cardTitle(task)),
-      h('p.study-instruction', task.instruction.slice(0, 245) + (task.instruction.length > 245 ? '…' : '')),
-      snippet ? h('p.muted.small.study-snippet', snippet.slice(0, 155) + (snippet.length > 155 ? '…' : '')) : null,
+      h('p.study-instruction', String(task.instruction || '').slice(0, 700) + (String(task.instruction || '').length > 700 ? '…' : '')),
+      snippet ? h('p.muted.small.study-snippet', snippet.slice(0, 280) + (snippet.length > 280 ? '…' : '')) : null,
       h('div.row.study-material',
         task.hasPassage ? h('span', icon('book', 14), 'К общему тексту') : null,
         task.hasAnswer ? h('span.study-checked', icon('check', 14), 'Есть ответ') : task.answerStatus !== 'ok' ? h('span', 'Ключ проверяется') : null,
@@ -527,7 +559,7 @@ export async function page({ query }) {
 
   function updateURL() {
     if (!input.isConnected) return;
-    history.replaceState({}, '', url({ ...state, page, view: viewMode === 'comfortable' ? '' : viewMode, hide: hideSolved ? '' : '0' }));
+    history.replaceState({}, '', url({ ...state, subject: curSubject, page, view: viewMode === 'comfortable' ? '' : viewMode, hide: hideSolved ? '' : '0' }));
   }
   function reload() { page = 0; updateURL(); filters(); load(); }
   function step(delta) {
@@ -540,7 +572,7 @@ export async function page({ query }) {
     start.disabled = true;
     list.setAttribute('aria-busy', 'true');
     try {
-      const params = new URLSearchParams(Object.entries({ ...state, page }).filter(([, value]) => value));
+      const params = new URLSearchParams(Object.entries({ ...state, subject: curSubject, page }).filter(([, value]) => value));
       if (hideSolved && !selected(state.status).length) params.set('status', 'new,wrong,saved');
       const data = await api('/tasks/study?' + params, { silent: true });
       localHidden = 0;
@@ -569,10 +601,12 @@ export async function page({ query }) {
 
   drawView();
   drawPresets();
-  main.append(statusTabs, h('div.study-controls', h('div.row', sort, viewButtons), h('div.row', random, quantity, start)), active, list, pager);
+  main.append(statusTabs, h('div.study-controls', h('div.row', subjectSelect, sort, viewButtons), h('div.row', random, quantity, start)), active, list, pager);
   await load();
-  return h('div.study-bank',
-    pageHead('Банк заданий', 'ЕГЭ · Русский язык', h('a.btn.btn-ghost', { href: '/train' }, 'Тренировка по номерам')),
+  const head = pageHead('Банк заданий', 'ЕГЭ · ' + (subj()?.title || ''), h('a.btn.btn-ghost', { href: '/train' }, 'Тренировка по номерам'));
+  const bankEl = h('div.study-bank', { 'data-subject': curSubject, class: 'subj-' + curSubject },
+    head,
     h('div.study-search', input, savedBar),
     h('div.study-columns', h('aside.study-rail', { 'aria-label': 'Фильтры банка' }, panel), main));
+  return bankEl;
 }

@@ -89,7 +89,7 @@ body::before {
 }
 .home-hero-meta span:hover { border-color: rgba(59,130,246,.45); transform: translateY(-1px); }
 .home-hero-meta b {
-  background: linear-gradient(120deg, #93c5fd, #60a5fa);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--subj, #93c5fd) 70%, #fff), var(--subj, #60a5fa));
   -webkit-background-clip: text; background-clip: text; color: transparent;
   font-weight: 800; font-size: 13.5px;
 }

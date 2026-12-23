@@ -211,7 +211,7 @@
   font-size: clamp(30px, 4.6vw, 52px); color: var(--text);
 }
 .home-hero-title .grad {
-  background: linear-gradient(120deg, #60a5fa, #3b82f6 55%, #8b5cf6);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--subj, #60a5fa) 65%, #fff), var(--subj, #3b82f6) 55%, #8b5cf6);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .home-hero-sub { margin: 0 0 22px; color: var(--text-2); font-size: 15px; max-width: 46ch; }
@@ -240,7 +240,7 @@
 }
 .goal-bar-fill {
   height: 100%; border-radius: inherit;
-  background: linear-gradient(90deg, var(--blue), #8b5cf6);
+  background: linear-gradient(90deg, var(--subj, var(--blue)), #8b5cf6);
   box-shadow: 0 0 14px -2px rgba(59,130,246,.6);
   transition: width .5s cubic-bezier(.16,1,.3,1);
 }

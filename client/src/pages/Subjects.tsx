@@ -3,11 +3,14 @@ import { Icon } from '../components/Icon';
 import { SUBJECT_STORAGE_KEY, useAppState } from '../lib/app-store';
 import './subjects.css';
 
-const featured = [
-  { slug: 'russian', mark: 'Аа' },
-  { slug: 'math-profil', mark: 'π' },
-  { slug: 'informatics', mark: '</>' },
-];
+const marks: Record<string, string> = {
+  russian: 'Аа',
+  'math-profil': 'π',
+  'math-basic': '∑',
+  informatics: '</>',
+};
+
+const markFor = (slug: string, icon?: string) => marks[slug] || icon || slug.slice(0, 2);
 
 export function SubjectsPage() {
   const { meta } = useAppState();
@@ -17,50 +20,64 @@ export function SubjectsPage() {
     navigate('/train');
   };
   if (!meta) return null;
-  const subjects = featured.map(({ slug, mark }) => {
-    const active = meta.subjects.find((subject) => subject.slug === slug);
-    const upcoming = meta.upcoming.find((subject) => subject.slug === slug);
-    return { slug, mark, active, upcoming };
-  });
-  const otherActive = meta.subjects.filter(({ slug }) => !featured.some((subject) => subject.slug === slug));
-  const otherUpcoming = meta.upcoming.filter(({ slug }) => !subjects.some((subject) => subject.slug === slug) && !otherActive.some((subject) => subject.slug === slug));
+
+  interface SubjectTile {
+    slug: string;
+    title: string;
+    detail: string;
+    mark: string;
+    status: 'active' | 'planned';
+  }
+  const active: SubjectTile[] = meta.subjects.map((subject) => ({
+    slug: subject.slug,
+    title: subject.title,
+    detail: `${subject.tasks.length} номеров в банке`,
+    mark: markFor(subject.slug),
+    status: 'active',
+  }));
+  const planned: SubjectTile[] = meta.upcoming
+    .filter((subject) => !meta.subjects.some((item) => item.slug === subject.slug))
+    .map((subject) => ({
+      slug: subject.slug,
+      title: subject.title,
+      detail: subject.detail || 'Банк заданий в разработке',
+      mark: markFor(subject.slug, subject.icon),
+      status: 'planned',
+    }));
+
+  const tile = (item: SubjectTile) => (
+    <li key={item.slug} className={`subjects-tile subj-${item.slug} subjects-tile-${item.status}`}>
+      <span className="subjects-mark" aria-hidden="true">{item.mark}</span>
+      <h2>{item.title}</h2>
+      <p>{item.detail}</p>
+      {item.status === 'active' ? (
+        <button type="button" className="subjects-open" aria-label={`Открыть предмет: ${item.title}`} onClick={() => openSubject(item.slug)}>
+          Открыть <Icon name="chevronR" size={15} />
+        </button>
+      ) : (
+        <span className="subjects-status"><Icon name="clock" size={14} />Скоро</span>
+      )}
+    </li>
+  );
 
   return (
     <div className="subjects-page">
       <header className="subjects-heading">
         <h1>Предметы ЕГЭ</h1>
-        <p>Выберите предмет для подготовки</p>
+        <p>Выберите предмет для подготовки — банк, тренировки и разборы работают одинаково для каждого</p>
       </header>
-      <ul className="subjects-panel" aria-label="Основные предметы">
-        {subjects.map(({ slug, mark, active, upcoming }) => {
-          const title = active?.title ?? upcoming?.title;
-          if (!title) return null;
-          return (
-            <li key={slug} className="subjects-tile">
-              <span className="subjects-mark" aria-hidden="true">{mark}</span>
-              <h2>{title}</h2>
-              <p>{active ? `${active.tasks.length} номеров в банке` : upcoming?.detail}</p>
-              {active ? (
-                <button type="button" className="subjects-open" aria-label={`Открыть предмет: ${title}`} onClick={() => openSubject(slug)}>
-                  Открыть <Icon name="chevronR" size={15} />
-                </button>
-              ) : <span className="subjects-status">В разработке</span>}
-            </li>
-          );
-        })}
+      <ul className="subjects-panel subjects-panel-active" aria-label="Доступные предметы">
+        {active.map(tile)}
       </ul>
-      {otherActive.length > 0 && (
-        <section className="subjects-extra" aria-label="Другие доступные предметы">
-          <h2>Другие доступные предметы</h2>
-          <ul>{otherActive.map((subject) => <li key={subject.slug}><button type="button" className="subjects-open" onClick={() => openSubject(subject.slug)}>{subject.title} <Icon name="chevronR" size={15} /></button></li>)}</ul>
+      {planned.length > 0 && (
+        <section className="subjects-extra" aria-label="Предметы в планах">
+          <h2 className="subjects-extra-title">В планах</h2>
+          <ul className="subjects-panel subjects-panel-planned">
+            {planned.map(tile)}
+          </ul>
         </section>
       )}
-      {otherUpcoming.length > 0 && (
-        <details className="subjects-extra">
-          <summary>Другие предметы в планах</summary>
-          <ul>{otherUpcoming.map((subject) => <li key={subject.slug}>{subject.title}{subject.detail ? ` · ${subject.detail}` : ''}</li>)}</ul>
-        </details>
-      )}
+      <p className="subjects-foot"><Link to="/bank">Открыть банк заданий</Link> — там можно листать карточки стрелками или свайпом.</p>
     </div>
   );
 }

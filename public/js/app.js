@@ -216,7 +216,7 @@ async function boot() {
   try {
     const [meta, me] = await Promise.all([api('/meta'), api('/auth/me', { silent: true }).catch(() => ({ user: null }))]);
     store.meta = meta;
-    store.ruleMap = Object.fromEntries((meta.rules?.russian || []).map((r) => [r.key, r]));
+    store.ruleMap = Object.fromEntries(Object.values(meta.rules || {}).flat().map((r) => [r.key, r]));
     store.user = me.user;
   } catch {
     outlet.append(h('div.empty', h('h2', 'Сервер недоступен'), h('p.muted', 'Попробуйте обновить страницу через минуту — бесплатный хостинг просыпается не сразу.')));
