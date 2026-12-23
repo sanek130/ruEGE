@@ -80,6 +80,9 @@ const stat = (p) => express.static(p, { maxAge: 0 });
 app.use('/shared', stat(path.join(root, 'shared')));
 app.get('/vendor/marked.js', (req, res) => res.sendFile(path.join(root, 'node_modules/marked/lib/marked.esm.js')));
 app.get('/vendor/purify.js', (req, res) => res.sendFile(path.join(root, 'node_modules/dompurify/dist/purify.es.mjs')));
+app.get('/vendor/katex.mjs', (req, res) => res.sendFile(path.join(root, 'node_modules/katex/dist/katex.mjs')));
+app.get('/vendor/katex.min.css', (req, res) => res.sendFile(path.join(root, 'node_modules/katex/dist/katex.min.css')));
+app.use('/vendor/fonts', express.static(path.join(root, 'node_modules/katex/dist/fonts'), { maxAge: 0 }));
 app.get('/index.html', (req, res) => res.redirect(301, '/'));
 const clientDist = path.join(root, 'dist', 'client');
 if (existsSync(clientDist)) {

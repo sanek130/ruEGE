@@ -138,10 +138,68 @@ export const currentSubjectSlug = () => {
 export const subject = (slug) => store.meta?.subjects.find((s) => s.slug === (slug || currentSubjectSlug()));
 export const taskMeta = (n, slug) => subject(slug)?.tasks.find((t) => t.n === Number(n));
 
-// ---------- markdown ----------
+// ---------- markdown + KaTeX ----------
 marked.setOptions({ gfm: true, breaks: true });
+
+// Формулы выносим до marked, после sanitize подставляем <katex-math> —
+// custom element лениво подгружает KaTeX (см. client/src/lib/katex-math.ts;
+// здесь дублируем определение на случай standalone-страниц без React-оболочки).
+const KMATH_TOKEN = (i) => `KMATHZXQ${i}WV`;
+
+function extractMath(text) {
+  const store = [];
+  const display = [];
+  const put = (tex, disp) => {
+    store.push(tex);
+    display.push(disp);
+    return KMATH_TOKEN(store.length - 1);
+  };
+  let s = String(text);
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_m, t) => put(t, true));
+  s = s.replace(/\\\[([\s\S]+?)\\\]/g, (_m, t) => put(t, true));
+  s = s.replace(/\\\(([\s\S]+?)\\\)/g, (_m, t) => put(t, false));
+  s = s.replace(/(?<![\w$])\$([^$\n]+?)\$(?![\w$])/g, (_m, t) => put(t, false));
+  return { text: s, store, display };
+}
+
+const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 export function md(text = '') {
-  return DOMPurify.sanitize(marked.parse(String(text)), { ADD_ATTR: ['target'] });
+  const { text: src, store, display } = extractMath(text);
+  let html = DOMPurify.sanitize(marked.parse(src), { ADD_ATTR: ['target'] });
+  if (store.length) {
+    html = html.replace(/KMATHZXQ(\d+)WV/g, (_m, i) => {
+      const n = Number(i);
+      const tex = store[n] || '';
+      return `<katex-math data-tex="${escapeHtml(tex)}" data-display="${display[n] ? '1' : '0'}">${escapeHtml(tex)}</katex-math>`;
+    });
+  }
+  return html;
+}
+
+if (typeof customElements !== 'undefined' && !customElements.get('katex-math')) {
+  let katexCss = false;
+  customElements.define('katex-math', class extends HTMLElement {
+    connectedCallback() {
+      const tex = this.getAttribute('data-tex') || '';
+      const disp = this.getAttribute('data-display') === '1';
+      if (!tex) return;
+      if (!katexCss) {
+        katexCss = true;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = '/vendor/katex.min.css';
+        document.head.appendChild(link);
+      }
+      import('/vendor/katex.mjs')
+        .then((mod) => {
+          const katex = mod.default;
+          this.innerHTML = katex.renderToString(tex, { throwOnError: false, displayMode: disp });
+          this.classList.add('katex-ready');
+        })
+        .catch(() => { this.textContent = tex; });
+    }
+  });
 }
 export const mdEl = (text, cls = 'prose') => h('div', { class: cls, html: md(text) });
 

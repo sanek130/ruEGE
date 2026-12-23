@@ -10,6 +10,7 @@ import '../../public/css/workspace.css';
 import '../../public/css/design-v2.css';
 import './styles/app.css';
 import './styles/polish.css';
+import './styles/annotator.css';
 import { initJelly } from './lib/jelly';
 
 initJelly();

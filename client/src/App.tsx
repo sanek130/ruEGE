@@ -12,6 +12,7 @@ import { TheoryArticlePage, TheoryIndexPage } from './pages/Theory';
 import { DonatePage, NewsItemPage, NewsPage, ProjectsPage, SupportPage } from './pages/Info';
 import { VariantLandingPage, VariantResultsPage, VariantsCatalogPage } from './pages/Variants';
 import { SolveRoute } from './pages/Solve';
+import { ImageAnnotatorHost } from './components/engine/ImageAnnotator';
 
 function Legacy({ loader }: { loader: (typeof legacyPages)[keyof typeof legacyPages] }) {
   return <LegacyPage loader={loader} />;
@@ -93,6 +94,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      <ImageAnnotatorHost />
     </BrowserRouter>
   );
 }

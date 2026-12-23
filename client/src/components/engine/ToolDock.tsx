@@ -10,11 +10,12 @@
 //   • MiniTable / DpTable — редактируемые таблицы.
 //   • CodeTool — редактор кода с запуском через /api/run (если песочница
 //     подключена) и понятным сообщением, если она недоступна.
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { EngineTask, EngineTool } from '../../lib/types';
 import { cn } from '../../lib/utils';
 import { runCode } from '../../lib/runtime-api';
+import { CodeMirrorBox } from './CodeMirrorBox';
 
 // ────────────────────────── общий хелпер ──────────────────────────
 function useDraft<T>(key: string, initial: T): [T, (v: T | ((prev: T) => T)) => void] {
@@ -644,7 +645,7 @@ function CodeTool({ task }: { task?: EngineTask }) {
         </button>
         <span className="muted small">Запуск идёт через изолированную песочницу сервера.</span>
       </div>
-      <textarea className="code-editor" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} placeholder="# ваш код" aria-label="Код" />
+      <CodeMirrorBox value={code} onChange={setCode} onRun={run} placeholder="# ваш код" ariaLabel="Код" minHeight={220} />
       <details className="code-stdin">
         <summary className="muted small">stdin (входные данные)</summary>
         <textarea className="code-editor" rows={2} value={stdin} onChange={(e) => setStdin(e.target.value)} spellCheck={false} aria-label="stdin" />
@@ -658,13 +659,152 @@ function CodeTool({ task }: { task?: EngineTask }) {
   );
 }
 
+// ────────────────────────── 8.5 График функции ──────────────────────────
+// Построение y=f(x) на canvas: сетка, оси, автоподбор Y, зум по X.
+function GraphPlotTool() {
+  const [expr, setExpr] = useDraft('graph_fn', 'x^2/10-2');
+  const [xRange, setXRange] = useState<[number, number]>([-10, 10]);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const samples = useMemo(() => {
+    const [x0, x1] = xRange;
+    const W = 600;
+    const pts: { px: number; y: number }[] = [];
+    let ymin = Infinity;
+    let ymax = -Infinity;
+    for (let px = 0; px <= W; px++) {
+      const x = x0 + ((x1 - x0) * px) / W;
+      let y = NaN;
+      try {
+        y = calcEval(expr.replace(/x/gi, `(${x})`));
+      } catch { /* точка не определена — разрыв графика */ }
+      pts.push({ px, y });
+      if (Number.isFinite(y) && Math.abs(y) < 1e6) {
+        ymin = Math.min(ymin, y);
+        ymax = Math.max(ymax, y);
+      }
+    }
+    if (!Number.isFinite(ymin)) { ymin = -10; ymax = 10; }
+    const pad = Math.max((ymax - ymin) * 0.12, 0.5);
+    return { pts, ymin: ymin - pad, ymax: ymax + pad, W };
+  }, [expr, xRange]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = wrap.clientWidth;
+    const h = 320;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const { pts, ymin, ymax, W: SW } = samples;
+    const [x0, x1] = xRange;
+    const sx = (px: number) => (px / SW) * w;
+    const sy = (y: number) => h - ((y - ymin) / (ymax - ymin)) * h;
+    const mx = (x: number) => ((x - x0) / (x1 - x0)) * w;
+
+    // сетка и подписи
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.textBaseline = 'top';
+    const step = niceStep((x1 - x0) / 8);
+    ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+    ctx.fillStyle = '#64748b';
+    ctx.lineWidth = 1;
+    for (let gx = Math.ceil(x0 / step) * step; gx <= x1; gx += step) {
+      const px = mx(gx);
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      ctx.fillText(fmtNum(gx), px + 3, h - 14);
+    }
+    const ystep = niceStep((ymax - ymin) / 6);
+    for (let gy = Math.ceil(ymin / ystep) * ystep; gy <= ymax; gy += ystep) {
+      const py = sy(gy);
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+      ctx.fillText(fmtNum(gy), 4, py + 2);
+    }
+    // оси
+    ctx.strokeStyle = 'rgba(226,232,240,0.35)';
+    ctx.lineWidth = 1.2;
+    if (ymin < 0 && ymax > 0) { ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(w, sy(0)); ctx.stroke(); }
+    if (x0 < 0 && x1 > 0) { ctx.beginPath(); ctx.moveTo(mx(0), 0); ctx.lineTo(mx(0), h); ctx.stroke(); }
+
+    // график
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = 'rgba(34,211,238,0.5)';
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    let pen = false;
+    for (const p of pts) {
+      const x = x0 + ((x1 - x0) * p.px) / SW;
+      const ok = Number.isFinite(p.y) && p.y >= ymin - (ymax - ymin) && p.y <= ymax + (ymax - ymin);
+      if (!ok) { pen = false; continue; }
+      const px = sx(p.px);
+      const py = sy(p.y);
+      if (!pen) { ctx.moveTo(px, py); pen = true; }
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }, [samples, xRange]);
+
+  const zoomX = (f: number) => {
+    setXRange(([a, b]) => {
+      const c = (a + b) / 2;
+      const half = ((b - a) / 2) / f;
+      return [c - half, c + half];
+    });
+  };
+
+  return (
+    <div className="graph-plot-tool">
+      <div className="tool-actions">
+        <input className="input input-sm graph-fn" value={expr} onChange={(e) => setExpr(e.target.value)}
+          placeholder="f(x), напр. sin(x)+x^2/10" aria-label="Функция" spellCheck={false} />
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomX(1.4)} title="Приблизить">＋</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomX(1 / 1.4)} title="Отдалить">－</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setXRange([-10, 10])}>Сбросить вид</button>
+      </div>
+      <div className="graph-plot-wrap" ref={wrapRef}>
+        <canvas ref={canvasRef} aria-label="График функции" role="img" />
+      </div>
+      <p className="muted small">
+        Поддерживается: x, числа, + − * / ^, скобки, sqrt, sin, cos, tan, log, ln.
+        Пример: <code>x^2/10-2</code>, <code>sin(x)</code>, <code>1/x</code>.
+      </p>
+      {(() => { try { calcEval(expr.replace(/x/gi, '(1)')); return null; } catch { return <div className="form-error">Проверьте выражение — например, sin(x) или x^2-4</div>; } })()}
+    </div>
+  );
+}
+
+function niceStep(raw: number): number {
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / pow;
+  return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * pow;
+}
+
+function fmtNum(v: number): string {
+  return Math.abs(v) >= 1000 || (Math.abs(v) < 0.001 && v !== 0)
+    ? v.toExponential(1)
+    : String(Math.round(v * 1000) / 1000);
+}
+
 // ────────────────────────── Роутер инструментов ──────────────────────────
 function ToolPanel({ tool, task }: { tool: EngineTool; task?: EngineTask }) {
   const id = tool.id;
   const kind = tool.kind;
   // Редактор фигур — «как на настоящем экзамене»
-  if (id === 'drawing' || id === 'brush' || id === 'pencil' || id === 'graphPlot' || id === 'turtle'
-    || kind === 'plot' || kind === 'drawing' || kind === 'geometry' || kind === 'canvas') {
+  if (id === 'graphPlot' || kind === 'plot') return <GraphPlotTool />;
+  if (id === 'drawing' || id === 'brush' || id === 'pencil' || id === 'turtle'
+    || kind === 'drawing' || kind === 'geometry' || kind === 'canvas') {
     return <ShapeEditor storageKey={id} />;
   }
   if (id === 'graphCanvas' || id === 'processGraph' || id === 'recursionTree' || id === 'gameTree' || kind === 'graph' || kind === 'tree' || kind === 'game') {

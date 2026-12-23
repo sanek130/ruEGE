@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useApi } from '../lib/use-api';
@@ -29,6 +29,7 @@ function SolveCard({ attempt, item, index, onChanged }: { attempt: AttemptDetail
   const [method, setMethod] = useState(item.solutionMethod || task?.solutionMethods?.[0]?.method || '');
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState('');
+  const answerRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
   const checked = Boolean(item.checked) || attempt.status === 'finished';
   const canEdit = attempt.status !== 'finished' && !item.checked;
   const revealed = Boolean(task?.revealed || checked);
@@ -64,6 +65,36 @@ function SolveCard({ attempt, item, index, onChanged }: { attempt: AttemptDetail
     }
   }
 
+  // Ctrl/Cmd+Enter — проверить ответ
+  useEffect(() => {
+    if (!canEdit) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        void check();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canEdit, answer, method, task, attempt._id, index]);
+
+  const insertSymbol = (sym: string) => {
+    const el = answerRef.current;
+    if (!el) {
+      setAnswer((prev) => prev + sym);
+      return;
+    }
+    const start = el.selectionStart ?? answer.length;
+    const end = el.selectionEnd ?? answer.length;
+    const next = answer.slice(0, start) + sym + answer.slice(end);
+    setAnswer(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + sym.length, start + sym.length);
+    });
+  };
+
   if (!task) return <ErrorState error={new Error('Задание не найдено')} />;
   const verdict = item.pending ? 'На проверке' : item.correct ? 'Верно' : item.checked || attempt.status === 'finished' ? 'Неверно' : '';
 
@@ -97,12 +128,21 @@ function SolveCard({ attempt, item, index, onChanged }: { attempt: AttemptDetail
           <div className="answer-form">
             <label className="answer-form-label" htmlFor="engine-answer">{form.label}</label>
             {form.multiline ? (
-              <textarea id="engine-answer" className="answer-input answer-input-multi" value={answer} disabled={!canEdit}
+              <textarea id="engine-answer" ref={answerRef as React.RefObject<HTMLTextAreaElement>} className="answer-input answer-input-multi" value={answer} disabled={!canEdit}
                 placeholder={form.placeholder} onChange={(e) => setAnswer(e.target.value)} />
             ) : (
-              <input id="engine-answer" className="answer-input" inputMode={form.inputMode} value={answer} disabled={!canEdit}
+              <input id="engine-answer" ref={answerRef as React.RefObject<HTMLInputElement>} className="answer-input" inputMode={form.inputMode} value={answer} disabled={!canEdit}
                 placeholder={form.placeholder} onChange={(e) => setAnswer(e.target.value)} />
             )}
+            {['essay', 'text', 'formula'].includes(form.key) ? (
+              <div className="answer-symbols" role="toolbar" aria-label="Символы для ответа">
+                {['√', '²', '³', 'π', '°', '×', '÷', '≤', '≥', '≠', '±', '∞', ';', ','].map((sym) => (
+                  <button key={sym} type="button" className="answer-symbol" disabled={!canEdit} onClick={() => insertSymbol(sym)}>{sym}</button>
+                ))}
+                <span className="muted small answer-count">{answer.length} симв.</span>
+              </div>
+            ) : null}
+            {canEdit && form.multiline ? <div className="muted small">Ctrl+Enter — проверить ответ</div> : null}
             {localError ? <div className="form-error">{localError}</div> : null}
             {!validation.ok && answer ? <div className="form-error">{validation.message}</div> : null}
             {task.solutionMethods?.length ? (

@@ -7,7 +7,7 @@
  * Уважает prefers-reduced-motion и отключается на нём.
  */
 
-const SEL = '.btn-glow, .btn-primary, .btn-hero-ghost, [data-jelly]';
+const SEL = '.btn, .btn-glow, .btn-primary, .btn-hero-ghost, [data-jelly]';
 const STIFFNESS = 0.005;
 const DAMPING = 0.06;
 const PRESS_TO = 0.92;

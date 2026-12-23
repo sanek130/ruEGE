@@ -16,12 +16,14 @@ export default defineConfig({
       { find: /^\/shared\//, replacement: `${path.resolve(__dirname, 'shared')}/` },
       { find: '/vendor/marked.js', replacement: path.resolve(__dirname, 'node_modules/marked/lib/marked.esm.js') },
       { find: '/vendor/purify.js', replacement: path.resolve(__dirname, 'node_modules/dompurify/dist/purify.es.mjs') },
+      { find: '/vendor/katex.mjs', replacement: path.resolve(__dirname, 'node_modules/katex/dist/katex.mjs') },
     ],
   },
   server: {
     port: 5173,
     proxy: {
       '/api': apiOrigin,
+      '/vendor': apiOrigin,
       '/shared': apiOrigin,
       '/avatars': apiOrigin,
       '/fonts': apiOrigin,
