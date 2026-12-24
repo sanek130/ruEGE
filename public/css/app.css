@@ -148,6 +148,32 @@
   --scrim: rgba(20, 24, 40, .35);
   color-scheme: light;
 }
+/* legacy-алиасы для экранов вне .ege-root (workspace/ege.css задают свои внутри скоупа) */
+:root {
+  --page: var(--bg);
+  --page-soft: var(--bg-2);
+  --panel: var(--surface);
+  --panel-raised: var(--surface-2);
+  --panel-sunk: var(--bg-2);
+  --ink: var(--text);
+  --ink-soft: var(--text-2);
+  --muted: var(--text-3);
+  --faint: var(--text-4);
+  --line: var(--border);
+  --line-strong: var(--border-2);
+  --blue: var(--accent);
+  --blue-deep: var(--accent-2);
+  --blue-soft: var(--accent-soft);
+  --blue-wash: var(--bg-2);
+  --yellow: var(--warn);
+  --yellow-soft: var(--warn-soft);
+  --green: var(--ok);
+  --green-soft: var(--ok-soft);
+  --red: var(--bad);
+  --red-soft: var(--bad-soft);
+  --input: var(--bg-2);
+  --hover: var(--surface-2);
+}
 :root {
   --font-ui: Inter, Geist, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

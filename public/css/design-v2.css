@@ -1237,3 +1237,8 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .gap-opts .btn, .gap-menu .btn { justify-content: flex-start; }
 .word-menu .btn, .group-menu .btn, .rule-menu .btn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
 .word-menu .kbd, .group-menu .kbd, .rule-menu .kbd { margin-left: auto; }
+
+/* fix: скрытые зоны вне рендера и tab-order (спека §6.2) */
+.solve-stage .ege-breadcrumb,
+.solve-stage .ege-heading,
+.solve-stage .ege-footer { display: none; }

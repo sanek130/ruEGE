@@ -241,10 +241,6 @@ export async function page({ params, query }) {
     h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
     edgeL, edgeR, solveHelp,
   );
-  termActions.append(
-    h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Скрыть/показать панель заданий', title: 'Панель заданий', onclick: (e) => { const on = root.classList.toggle('side-hidden'); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, icon('grid', 15)),
-    h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Сбросить раскладку', title: 'Сбросить раскладку панелей', onclick: () => { try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage */ } window.dispatchEvent(new Event('ruege:layout-reset')); } }, icon('layers', 15)),
-    h('a.btn.btn-ghost.btn-sm', { href: back, 'aria-label': 'Выйти к списку', title: 'Выйти к списку' }, icon('logout', 15)));
 
   function kindLabel() {
     const k = A.mode === 'diagnostic' ? 'Диагностика' : { exam: 'Пробный вариант', training: 'Тренировка', mistakes: 'Работа над ошибками' }[A.kind] || '';
@@ -462,7 +458,7 @@ export async function page({ params, query }) {
     }
     if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
     if (e.key === 'Escape') {
-      if (document.fullscreenElement || document.querySelector('.popover')) return;
+      if (document.fullscreenElement || document.querySelector('.popover, .pop, .modal-wrap, .modal')) return;
       if (side.classList.contains('open')) { side.classList.remove('open'); return; }
       e.preventDefault(); navigate(back); return;
     }
