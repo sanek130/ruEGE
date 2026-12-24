@@ -4,6 +4,7 @@ import { h, icon, api, store, clear, toast, modal, confirmDialog, onCleanup, nav
 import { createTaskView, showRule, ruleInfo } from '../engine/task.js';
 import { startStudy } from './bank.js';
 import { buildExplanation } from '../engine/explain.js';
+import '../solve-bands.js';
 
 export function reportDialog({ task, theory, word } = {}) {
   const ta = h('textarea.input', { rows: 5, placeholder: 'Что не так? Например: «в ряду 3 должна быть буква и», «опечатка в объяснении»' });
@@ -108,7 +109,6 @@ export async function page({ params, query }) {
   const saved = new Set(isOwner ? (await api('/tasks/saved', { silent: true }).catch(() => ({ ids: [] }))).ids : []);
   let cur = Math.max(0, Math.min(A.items.length - 1, Math.trunc(Number(query.i) || 0)));
   let view = null;
-  let slotTools = null, slotHint = null;
   let wasFinished = false;
   const flagKey = 'ruege:flags:' + A._id;
   let storedFlags = [];
@@ -607,16 +607,10 @@ export async function page({ params, query }) {
       view.el,
     );
     body.append(ohlc, card);
-    // band3/4/5: панели из карточки поднимаем на уровень полос (узлы переносятся — listeners сохраняются)
-    slotTools?.remove(); slotHint?.remove();
-    const toolsEl = view.el.querySelector('.task-tools');
-    const hintEl = view.el.querySelector('.workspace-task-hint');
-    const ansEl = view.el.querySelector('.answer-box');
-    if (toolsEl) { root.insertBefore(toolsEl, cols); slotTools = toolsEl; }
-    if (hintEl) { root.insertBefore(hintEl, cols); slotHint = hintEl; }
-    answerBand.replaceChildren(ansEl || h('span'), footZone);
+    // band3/4/5: solve-bands.js (observer) переносит tools/hint/answer-box/foot-кнопки в полосы
+    answerBand.querySelectorAll('.band-review').forEach((n) => n.remove());
     if (review && t.revealed) {
-      answerBand.append(h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => side.classList.toggle('open') }, 'Показать разбор'));
+      answerBand.append(h('button.btn.btn-ghost.btn-sm.band-review', { type: 'button', onclick: () => side.classList.toggle('open') }, 'Показать разбор'));
     }
     // правый стеклянный рейл: сервисные действия (скрыт в stage-раскладке)
     termRailR.replaceChildren();

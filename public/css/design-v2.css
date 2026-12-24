@@ -1242,3 +1242,12 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .solve-stage .ege-breadcrumb,
 .solve-stage .ege-heading,
 .solve-stage .ege-footer { display: none; }
+
+/* === ruege-photo-fix === */
+.grain{display:none!important}
+.solve-stage .ege-breadcrumb,.solve-stage .ege-heading,.solve-stage .ege-footer{display:none!important}
+.solve-stage .term-keys,.solve-stage .solve-ring,.solve-stage .term-grip,.solve-stage .solve-kbd-hint{display:none!important}
+.solve-page .task-tools{opacity:1!important}
+.solve-page .task-view .answer-box::before{content:none!important}
+.solve-page .task-instr,.solve-page .solve-task-card .task-view,.solve-page .task-view{padding-left:0!important}
+.term-top{height:40px;min-height:40px;background:var(--bg-2)!important;backdrop-filter:none!important}

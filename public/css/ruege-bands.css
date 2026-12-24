@@ -1,0 +1,75 @@
+/* ruege-bands.css — 5 полос по макету. Подключается ПОСЛЕ design-v2.css */
+.grain{display:none!important}
+.solve-stage{display:flex!important;flex-direction:column!important;grid-template:none!important;
+  gap:0;height:calc(100dvh - 66px);min-height:0;background:var(--bg);
+  border:0!important;border-radius:0!important;backdrop-filter:none!important;overflow:visible!important}
+.solve-stage .ege-breadcrumb,.solve-stage .ege-heading,.solve-stage .ege-footer,
+.solve-stage .term-keys,.solve-stage .term-grip,.solve-stage .solve-kbd-hint,.solve-stage .solve-ring{display:none!important}
+
+/* полоса 1 — 40px */
+.solve-stage>.term-top{order:1;flex:none;height:40px;min-height:40px;padding:0 16px;
+  background:var(--bg-2)!important;backdrop-filter:none!important;border-bottom:1px solid var(--border)}
+/* полоса 2 — 64px, вернуть скрытую строку задания */
+.solve-stage>.ege-exercise-top{order:2;display:flex!important;flex:none;align-items:center;gap:12px;
+  height:64px;min-height:64px;padding:0 24px;background:var(--band-task)!important;border-bottom:1px solid var(--border)}
+.solve-stage .ege-task-id{display:flex;align-items:center;gap:10px;min-width:0}
+.solve-stage .ege-task-number{font:600 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-soft);background:var(--accent-dim);padding:5px 8px;border-radius:6px}
+.solve-stage .ege-task-id b{font:600 17px/1.3 var(--font-ui);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solve-stage .ege-task-id small{font:400 12px var(--font-ui);color:var(--text-3)}
+.solve-stage .ege-task-meta{display:flex!important;gap:6px}
+.solve-stage .ege-task-meta .chip{height:24px;font-size:11px}
+.solve-stage .ege-task-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.solve-stage .term-clock{font:500 12px var(--font-mono);color:var(--text-2)}
+
+/* полоса 3 — рейл развёрнут горизонтально, 40px */
+.solve-stage>.term-rail-r{order:3;flex:none;flex-direction:row!important;align-items:center;width:auto!important;
+  height:40px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.solve-stage .term-rail-in{flex-direction:row!important;align-items:center;gap:4px;width:auto}
+.solve-stage .term-rail-r .task-tools{flex-direction:row!important;align-items:center;gap:4px;width:auto;opacity:1!important}
+.solve-stage .term-rail-r .tool-btn,.solve-stage .term-rail-r .rail-btn{width:auto!important;min-width:0!important;
+  height:32px!important;padding:0 10px!important;flex-direction:row!important;border-radius:8px}
+.solve-stage .term-rail-r .tool-btn .tool-label{display:inline!important;font-size:12px!important;color:inherit!important;max-width:none!important}
+.solve-stage .term-rail-r .tool-btn svg,.solve-stage .term-rail-r .rail-btn svg{width:15px!important;height:15px!important}
+.solve-stage .term-rail-r .kbd-hint,.solve-stage .rail-shade{display:none!important}
+.solve-stage .term-rail-r .tools-help{margin-left:auto}
+
+/* полоса 4 — 26px (узел переносится observer'ом на уровень stage) */
+.solve-stage>.workspace-task-hint{order:4;flex:none;height:26px;display:flex;align-items:center;margin:0;padding:0 24px;
+  background:var(--bg-2);border-bottom:1px solid var(--border);
+  font:400 12px/1 var(--font-ui)!important;color:var(--text-3)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* контент */
+.solve-stage .ege-columns{display:block!important;flex:1;min-height:0;order:5}
+.solve-stage .ege-exercise-panel{max-width:var(--content-max);width:100%;margin:0 auto;height:100%;
+  display:flex;flex-direction:column;padding:0 24px;border:0;background:transparent;box-shadow:none}
+.solve-stage .ege-exercise-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 0 24px}
+
+/* полоса 5 — ответ 56px */
+.solve-stage>.answer-band{order:6;flex:none;display:flex;align-items:center;gap:12px;min-height:56px;
+  padding:8px 24px;background:var(--surface);border-top:1px solid var(--border)}
+.solve-stage>.answer-band:empty{display:none}
+.solve-stage .answer-band>.answer-box{flex:1;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin:0;padding:0;border:0;background:none;box-shadow:none}
+.solve-stage .answer-input{height:40px;max-width:560px;flex:1;font:500 15px var(--font-mono)!important;letter-spacing:.02em}
+
+/* низ — лента номеров 36px */
+.solve-stage>.term-bot{order:7;display:flex!important;flex:none;height:36px;background:var(--bg-2);border-top:1px solid var(--border)}
+.solve-stage .term-bot-main{flex:1;display:flex;align-items:center;gap:10px;padding:0 12px;border-top:0;background:none;backdrop-filter:none}
+.solve-stage .term-foot-zone{display:none!important}
+.solve-stage .ege-question-strip{border:0!important;position:static}
+
+/* правая колонка → выдвижной drawer (открывает «Теория», закрывает Esc) */
+.solve-stage .ege-aside{position:fixed!important;top:104px;right:0;bottom:0;width:380px;max-width:100vw;z-index:45;
+  display:block!important;opacity:1!important;pointer-events:auto!important;transform:translateX(100%);
+  transition:transform .2s var(--ease-out);background:var(--surface-2);border-left:1px solid var(--border);overflow-y:auto;padding:20px}
+.solve-stage .ege-aside.open{transform:none}
+
+@media (max-width:860px){
+  .solve-stage>.ege-exercise-top{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 16px}
+  .solve-stage>.term-rail-r{height:auto;min-height:40px;overflow-x:auto;padding:4px 12px}
+  .solve-stage>.answer-band{flex-wrap:wrap;height:auto}
+  .solve-stage .ege-aside{width:100vw;top:0}
+  .solve-stage .ege-exercise-panel{padding:0 16px}
+  .solve-stage .solve-edge-l,.solve-stage .solve-edge-r{display:none}
+}
