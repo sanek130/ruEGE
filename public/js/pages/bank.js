@@ -355,7 +355,7 @@ export async function page({ query }) {
     el.textContent = stateName;
     el.className = 'study-chip' + (p.right ? ' is-right' : p.wrong ? ' is-wrong' : p.tried ? ' is-tried' : '');
   }
-  const ACC_RULE = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
+  const ACC_RULE = ['#2B6AD9', '#B08432', '#35C48A', '#7A63A8', '#8FB6FF'];
   function ruleGraph(task) {
     const rules = (task.rules || []).map((k) => store.ruleMap[k]).filter(Boolean).slice(0, 4);
     if (!rules.length) return null;

@@ -185,7 +185,7 @@ function ShapeEditor({ storageKey }: { storageKey: string }) {
         <button type="button" className="shape-tool-btn" title="Вернуть" onClick={redo} disabled={!future.current.length}>↷</button>
         <button type="button" className="shape-tool-btn" title="Очистить всё" onClick={() => commit([])} disabled={!shapes.length && !draft}>🗑</button>
         <span className="shape-sep" />
-        {['#e5e7eb', '#60a5fa', '#f87171', '#4ade80', '#facc15'].map((c) => (
+        {['#D7DAE2', '#8FB6FF', '#FF8A8A', '#5BD99A', '#FFD166'].map((c) => (
           <button key={c} type="button" title={`Цвет ${c}`} className={cn('shape-color', color === c && 'is-active')}
             style={{ background: c }} onClick={() => setColor(c)} aria-label={`Цвет ${c}`} />
         ))}
