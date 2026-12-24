@@ -368,7 +368,7 @@ export async function page({ query }) {
       const d2 = `M340 ${ry} C 360 ${ry}, 355 ${exY}, 376 ${exY}`;
       s += `<path class="rg-edge" pathLength="300" d="${d1}"/><path class="rg-edge" pathLength="300" style="animation-delay:.25s" d="${d2}"/>`;
     });
-    s += `<g class="rg-node acc-0" data-act="task" style="--acc:#a78bfa"><rect x="8" y="${H / 2 - 17}" width="150" height="34" rx="10"/><text x="20" y="${H / 2 + 4}">Задание №${task.n}</text></g>`;
+    s += `<g class="rg-node acc-0" data-act="task" style="--acc:#2B6AD9"><rect x="8" y="${H / 2 - 17}" width="150" height="34" rx="10"/><text x="20" y="${H / 2 + 4}">Задание №${task.n}</text></g>`;
     rules.forEach((r, i) => {
       s += `<g class="rg-node acc-${i % 5}" data-act="rule" data-key="${r.key}" style="--acc:${ACC_RULE[i % 5]}"><rect x="196" y="${y(i) - 17}" width="144" height="34" rx="10"/><text x="208" y="${y(i) + 4}">${esc(r.title.length > 20 ? r.title.slice(0, 19) + '…' : r.title)}</text></g>`;
       s += `<g class="rg-node acc-${(i + 2) % 5}" data-act="theory" data-theory="${r.theory}" data-anchor="${r.anchor}" style="--acc:${ACC_RULE[(i + 2) % 5]}"><rect x="376" y="${y(i) + 5}" width="156" height="34" rx="10"/><text x="388" y="${y(i) + 26}">Теория: ${esc(r.anchor)}</text></g>`;

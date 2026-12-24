@@ -147,12 +147,12 @@
 .ann-btn:active:not(:disabled) { transform: scale(0.95); }
 .ann-btn:disabled { opacity: 0.4; cursor: default; }
 .ann-btn-save {
-  background: linear-gradient(135deg, #34d399, #22d3ee);
+  background: linear-gradient(135deg, #2B6AD9, #7A63A8);
   border: 0;
-  color: #052e1b;
+  color: #fff;
   font-weight: 700;
 }
-.ann-btn-close { color: #fda4af; }
+.ann-btn-close { color: #ff8a8a; }
 
 .ann-hint {
   padding: 6px 16px;

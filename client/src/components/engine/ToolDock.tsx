@@ -737,9 +737,9 @@ function GraphPlotTool() {
     if (x0 < 0 && x1 > 0) { ctx.beginPath(); ctx.moveTo(mx(0), 0); ctx.lineTo(mx(0), h); ctx.stroke(); }
 
     // график
-    ctx.strokeStyle = '#22d3ee';
+    ctx.strokeStyle = '#8FB6FF';
     ctx.lineWidth = 2;
-    ctx.shadowColor = 'rgba(34,211,238,0.5)';
+    ctx.shadowColor = 'rgba(143,182,255,0.45)';
     ctx.shadowBlur = 6;
     ctx.beginPath();
     let pen = false;

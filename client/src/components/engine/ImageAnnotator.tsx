@@ -27,7 +27,7 @@ const TOOLS: { id: ToolId; label: string; title: string }[] = [
   { id: 'pan', label: '✋', title: 'Рука — перемещение при зуме' },
 ];
 
-const COLORS = ['#ff5d5d', '#ffb020', '#3ddc84', '#38bdf8', '#a78bfa', '#f472b6', '#f8fafc', '#0f172a'];
+const COLORS = ['#FF8A8A', '#FFD166', '#5BD99A', '#8FB6FF', '#C4A8FF', '#FF9ECF', '#E5E7EB', '#1A1D26'];
 const WIDTHS = [0.003, 0.006, 0.012];
 
 const storeKey = (src: string) => {
@@ -489,9 +489,9 @@ function ImageAnnotator({ src, onClose }: { src: string; onClose: () => void }) 
     try {
       const el = document.querySelector('[class*="subj-"]');
       const v = el ? getComputedStyle(el).getPropertyValue('--subj').trim() : '';
-      return v || '#38bdf8';
+      return v || '#8FB6FF';
     } catch {
-      return '#38bdf8';
+      return '#8FB6FF';
     }
   })();
 
