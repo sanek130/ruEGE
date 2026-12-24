@@ -288,6 +288,8 @@ export function popover(anchor, content, { cls = '', at = null, onClose, keepOpe
     if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
     pop.style.left = left + window.scrollX + 'px';
     pop.style.top = top + window.scrollY + 'px';
+    const px = r.left + (r.width || 0) / 2, py = r.top + (r.height || 0) / 2;
+    pop.style.transformOrigin = (px < window.innerWidth / 2 ? 'left' : 'right') + ' ' + (py < window.innerHeight / 2 ? 'top' : 'bottom');
   };
   place();
   const onDown = (e) => {

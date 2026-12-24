@@ -108,6 +108,7 @@ export async function page({ params, query }) {
   const saved = new Set(isOwner ? (await api('/tasks/saved', { silent: true }).catch(() => ({ ids: [] }))).ids : []);
   let cur = Math.max(0, Math.min(A.items.length - 1, Math.trunc(Number(query.i) || 0)));
   let view = null;
+  let slotTools = null, slotHint = null;
   let wasFinished = false;
   const flagKey = 'ruege:flags:' + A._id;
   let storedFlags = [];
@@ -123,26 +124,11 @@ export async function page({ params, query }) {
   const ACC_COLORS = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
   const root = h('div.solve-page.solve-stage');
   if (stageOn) root.classList.add('clean', 'side-hidden');
-  const edgeL = h('div.solve-edge.solve-edge-l');
-  const edgeR = h('div.solve-edge.solve-edge-r');
-  const kbdHint = h('div.solve-kbd-hint', 'Ctrl+Enter — проверить · Alt+←/→ — задания · Alt+R — правило · Alt — интерфейс · Esc — к списку');
-  let chromeOn = false, edgeHover = false, altHeld = false;
-  const setChrome = (v) => { chromeOn = v; root.classList.toggle('chrome-on', v); };
-  const onEdgeEnter = () => { edgeHover = true; setChrome(true); };
-  const onEdgeLeave = (e) => {
-    if (e.relatedTarget && (edgeL.contains(e.relatedTarget) || edgeR.contains(e.relatedTarget))) return;
-    edgeHover = false; setChrome(altHeld);
-  };
-  edgeL.addEventListener('mouseenter', onEdgeEnter);
-  edgeR.addEventListener('mouseenter', onEdgeEnter);
-  edgeL.addEventListener('mouseleave', onEdgeLeave);
-  edgeR.addEventListener('mouseleave', onEdgeLeave);
-  const onAltDown = (e) => { if (e.key === 'Alt' && !e.repeat) { altHeld = true; setChrome(true); } };
-  const onAltUp = (e) => { if (e.key === 'Alt') { altHeld = false; if (!edgeHover) setChrome(false); } };
-  const onWinBlur = () => { altHeld = false; edgeHover = false; setChrome(false); };
-  window.addEventListener('keydown', onAltDown);
-  window.addEventListener('keyup', onAltUp);
-  window.addEventListener('blur', onWinBlur);
+  const edgeL = h('div.solve-edge.solve-edge-l', { role: 'button', tabindex: '0', 'aria-label': 'Предыдущее задание' });
+  const edgeR = h('div.solve-edge.solve-edge-r', { role: 'button', tabindex: '0', 'aria-label': 'Следующее задание' });
+  edgeL.addEventListener('click', () => go(cur - 1));
+  edgeR.addEventListener('click', () => go(cur + 1));
+  const solveHelp = h('button.solve-help', { type: 'button', 'aria-label': 'Разметка и клавиши', title: 'Разметка · F1', onclick: () => view?.showLegend?.() }, '?');
   const ringFg = h('circle.ring-fg', { cx: 23, cy: 23, r: 19, 'stroke-dasharray': 119.4, 'stroke-dashoffset': 119.4 });
   const ringNum = h('span.ring-num', '0');
   const ring = h('div.solve-ring',
@@ -204,8 +190,10 @@ export async function page({ params, query }) {
   const topSub = h('small');
   const topMeta = h('div.ege-task-meta');
   const topBar = h('div.ege-exercise-top', h('div.ege-task-id', topNum, h('span', topTitle, topSub)), topMeta, ring);
+  const taskRight = h('div.ege-task-right');
+  topBar.insertBefore(taskRight, ring);
   const body = h('div.ege-exercise-body');
-  const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, topBar, body);
+  const panel = h('section.ege-exercise-panel', { 'aria-label': 'Задание' }, body);
   if (root.requestFullscreen && document.fullscreenEnabled) {
     const expand = h('button.btn.btn-ghost.btn-sm.term-fs', { type: 'button', 'aria-label': 'Полный экран', title: 'Полный экран · F11', onclick: async () => {
       try {
@@ -229,21 +217,17 @@ export async function page({ params, query }) {
     try { localStorage.setItem(flagKey, JSON.stringify([...flagged])); } catch { /* storage */ }
     renderNums(); renderCard();
   };
-  const topPrev = h('button.btn.btn-ghost.btn-sm.term-act', { type: 'button', title: 'Предыдущее задание · Alt+←', 'aria-label': 'Предыдущее задание', onclick: () => go(cur - 1) }, icon('chevronL', 15), h('span', 'Назад'));
-  const topCheckLabel = h('span', 'Проверить');
-  const topCheck = h('button.btn.btn-primary.btn-sm.term-act', { type: 'button', 'data-top-check': '', title: 'Проверить · Ctrl+Enter', onclick: () => { const b = root.querySelector('[data-check]'); if (b && !b.disabled) b.click(); } }, icon('check', 15), topCheckLabel);
-  const topNext = h('button.btn.btn-ghost.btn-sm.term-act', { type: 'button', title: 'Следующее задание · Alt+→', 'aria-label': 'Следующее задание', onclick: () => go(cur + 1) }, icon('chevronR', 15), h('span', 'Далее'));
-  const topFlag = h('button.btn.btn-ghost.btn-sm.term-act', { type: 'button', title: 'Отметить задание', 'aria-label': 'Отметить задание', onclick: toggleFlag }, icon('flag', 15));
-  const termKeys = h('div.term-keys',
-    h('span.kbd-item', h('kbd', 'Ctrl+Enter'), 'проверить'),
-    h('span.kbd-item', h('kbd', 'Alt+←'), h('kbd', 'Alt+→'), 'пред./след.'),
-    h('span.kbd-item', h('kbd', 'Alt+R'), 'правило'),
-    h('span.kbd-item', h('kbd', 'Alt'), 'панель'),
-    h('span.kbd-item', h('kbd', 'Esc'), 'к списку'),
-    h('span.kbd-item', h('kbd', 'F11'), 'полный экран'));
-  termActions.prepend(topPrev, topCheck, topNext, topFlag);
+  // band1: справа — полноэкранный режим и «Выйти · Esc»
+  const exitBtn = h('button.link-btn.term-act', { type: 'button', title: 'Выйти · Esc', onclick: () => navigate(back) }, 'Выйти', h('kbd', 'Esc'));
+  termActions.append(exitBtn);
+  // band2 справа: таймер, теория/разбор, флаг
+  const topFlag = h('button.icon-btn.term-act', { type: 'button', title: 'Отметить задание', 'aria-label': 'Отметить задание', onclick: toggleFlag }, icon('flag', 15));
+  const theoryBtn = h('button.icon-btn.term-act', { type: 'button', title: 'Теория и разбор', 'aria-label': 'Теория и разбор', onclick: () => side.classList.add('open') }, icon('book', 15));
+  taskRight.append(termClock, theoryBtn, topFlag);
   const subEl = h('p', kindText);
   const bcLast = h('span');
+  const cols = h('div.ege-columns', panel, side);
+  const answerBand = h('div.answer-band');
   root.append(
     h('div.ege-breadcrumb', { 'aria-label': 'Путь страницы' },
       h('a', { href: back }, backLabel), icon('chevronR', 13), bcLast),
@@ -253,9 +237,9 @@ export async function page({ params, query }) {
         h('h1', A.title || 'Решение'),
         subEl),
       !isOwner ? h('span.tag.tag-warn', icon('eye', 14), 'Просмотр работы ученика') : null),
-    termTop, termKeys, h('div.ege-columns', panel, side), termRailR, termBot,
+    termTop, topBar, cols, answerBand, termRailR, termBot,
     h('footer.ege-footer', h('span', 'ruЕГЭ ', h('i'), ' ЕГЭ 2026'), h('a', { href: back }, 'К списку ', icon('chevronR', 13))),
-    edgeL, edgeR, kbdHint,
+    edgeL, edgeR, solveHelp, kbdHint,
   );
   termActions.append(
     h('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': 'Скрыть/показать панель заданий', title: 'Панель заданий', onclick: (e) => { const on = root.classList.toggle('side-hidden'); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, icon('grid', 15)),
@@ -479,6 +463,7 @@ export async function page({ params, query }) {
     if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
     if (e.key === 'Escape') {
       if (document.fullscreenElement || document.querySelector('.popover')) return;
+      if (side.classList.contains('open')) { side.classList.remove('open'); return; }
       e.preventDefault(); navigate(back); return;
     }
     if (e.altKey && e.code === 'KeyR') {
@@ -563,7 +548,7 @@ export async function page({ params, query }) {
     topNum.textContent = String(it.n).padStart(2, '0');
     topTitle.textContent = `Задание ${it.n}`;
     topSub.textContent = meta.title || `Номер в КИМ: ${it.n}`;
-    tkNum.textContent = '№' + it.n + (meta.short ? ' · ' + meta.short : '');
+    tkNum.textContent = `Карточка ${cur + 1}/${A.items.length}`;
     clear(tkSub);
     if (meta.title) tkSub.append(h('span.tk-sub-label', meta.title));
     if (DIFF[t.difficulty]) tkSub.append(h('span.pill-mini', DIFF[t.difficulty]));
@@ -626,14 +611,20 @@ export async function page({ params, query }) {
       view.el,
     );
     body.append(ohlc, card);
-    // правый стеклянный рейл: разметка + сервисные действия — всегда справа от карточки
-    const toolsEl = stageOn ? view.el.querySelector?.('.task-tools') : null;
+    // band3/4/5: панели из карточки поднимаем на уровень полос (узлы переносятся — listeners сохраняются)
+    slotTools?.remove(); slotHint?.remove();
+    const toolsEl = view.el.querySelector('.task-tools');
+    const hintEl = view.el.querySelector('.workspace-task-hint');
+    const ansEl = view.el.querySelector('.answer-box');
+    if (toolsEl) { root.insertBefore(toolsEl, cols); slotTools = toolsEl; }
+    if (hintEl) { root.insertBefore(hintEl, cols); slotHint = hintEl; }
+    answerBand.replaceChildren(ansEl || h('span'), footZone);
+    if (review && t.revealed) {
+      answerBand.append(h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => side.classList.toggle('open') }, 'Показать разбор'));
+    }
+    // правый стеклянный рейл: сервисные действия (скрыт в stage-раскладке)
     termRailR.replaceChildren();
     const rrail = h('div.term-rail-in');
-    if (toolsEl && toolsEl.querySelector('.tool-btn')) {
-      toolsEl.classList.add('term-tools');
-      rrail.append(toolsEl, h('div.rail-sep'));
-    }
     if (t.rules?.length && ruleInfo(t.rules[0])) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Правило · Alt+R', 'aria-label': 'Открыть правило', onclick: () => openRule(t.rules[0]) }, icon('book', 15)));
     if (hintsCountSafe(t) && active() && isOwner && A.settings?.allowHints !== false) rrail.append(h('button.tool-btn.rail-btn', { type: 'button', title: 'Подсказка', 'aria-label': 'Открыть подсказку', onclick: () => openHint(0) }, icon('bulb', 15)));
     if (isOwner && active() && isExam) rrail.append(h('button.tool-btn.rail-btn' + (flagged.has(cur) ? ' on' : ''), { type: 'button', title: flagged.has(cur) ? 'Снять флажок' : 'Флажок', 'aria-label': 'Отметить задание', onclick: toggleFlag }, icon('flag', 15)));
@@ -724,11 +715,7 @@ export async function page({ params, query }) {
             : h('button.btn.btn-ghost', { type: 'button', disabled: true }, 'Далее', icon('chevronR', 16))),
     );
     footZone.replaceChildren(foot);
-    // синхронизируем быстрые кнопки в верхней панели
-    topPrev.disabled = cur === 0 || paused;
-    topNext.disabled = cur >= A.items.length - 1 || paused;
-    topCheck.disabled = !canCheck;
-    topCheckLabel.textContent = it.checked ? 'Проверено' : isEssay ? 'Оценить' : 'Проверить';
+    // синхронизируем кнопку флага в band2
     topFlag.style.display = isOwner && active() && isExam ? '' : 'none';
     topFlag.classList.toggle('on', flagged.has(cur));
     topFlag.title = flagged.has(cur) ? 'Снять отметку' : 'Отметить задание';
