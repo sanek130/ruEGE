@@ -121,7 +121,7 @@ export async function page({ params, query }) {
   if (stageOn) document.documentElement.classList.add('solve-stage-on');
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('user-reduced-motion');
   const focusModeOn = () => document.documentElement.classList.contains('user-focus-mode');
-  const ACC_COLORS = ['#a78bfa', '#22d3ee', '#fbbf24', '#a3e635', '#f472b6'];
+  const ACC_COLORS = ['#2B6AD9', '#B08432', '#35C48A', '#7A63A8', '#8FB6FF'];
   const root = h('div.solve-page.solve-stage');
   if (stageOn) root.classList.add('clean', 'side-hidden');
   const edgeL = h('div.solve-edge.solve-edge-l', { role: 'button', tabindex: '0', 'aria-label': 'Предыдущее задание' });
@@ -749,7 +749,7 @@ export async function page({ params, query }) {
   }
   function confetti() {
     if (reducedMotion() || focusModeOn()) return;
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 24; i++) {
       const b = document.createElement('i');
       b.className = 'confetti-bit';
       const left = Math.random() < .5;
@@ -761,7 +761,7 @@ export async function page({ params, query }) {
       b.animate(
         [{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
          { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 540 - 270}deg)`, opacity: 0 }],
-        { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => b.remove();
+        { duration: 700 + Math.random() * 200, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => b.remove();
     }
   }
   function updateStreak(streak) {

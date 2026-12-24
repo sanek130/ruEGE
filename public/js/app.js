@@ -2,6 +2,7 @@ import { h, icon, api, store, setUser, route, render, setNotFound, navigate, isT
 import { avatar } from './avatar.js';
 import { maybeStartGuide } from './guide/tour.js';
 import { loadLearningPrefs } from './learning-prefs-sync.js';
+import { initLiquidSeg } from './liquid-seg.js';
 
 const NAV = [
   { href: '/', icon: 'home', label: 'Обзор', exact: true },
@@ -312,6 +313,7 @@ async function boot() {
     }
   });
   renderChrome();
+  initLiquidSeg();
   await loadLearningPrefs();
   render();
   // Интерактивный гайд — только при первом визите (флаг в localStorage)

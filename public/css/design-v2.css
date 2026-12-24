@@ -1202,3 +1202,38 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
   .solve-page .ege-task-id b { max-width: 40vw; }
 }
 
+
+/* ── Жидкое стекло: сегмент-контролы ─────────────────────── */
+.has-jelly { overflow: visible; }
+.jelly-pill {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  border-radius: 999px; background: var(--accent); opacity: .9;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.has-jelly > button, .has-jelly > a { position: relative; z-index: 1; background: transparent !important; color: var(--text-2); }
+.has-jelly > button.on, .has-jelly > button[aria-pressed="true"], .has-jelly > a.is-active { color: #fff; }
+.has-jelly > button:hover { color: var(--text); }
+/* pill внутри .seg: сегмент остаётся pill-фоном — активный текст белый на accent */
+.seg.has-jelly { background: var(--surface-2); }
+
+/* ── Линии матчинга ──────────────────────────────────────── */
+.mline { stroke: var(--accent); stroke-width: 2; transition: stroke 160ms ease; }
+.mline.ok { stroke: var(--ok); } .mline.bad { stroke: var(--bad); }
+.mdot { fill: var(--accent); transition: fill 160ms ease; }
+.mline.ok + .mdot, .match-lines .mdot.ok { fill: var(--ok); }
+.match-item:hover .mdot { fill: var(--accent-hover, var(--accent)); }
+.mline-hit:hover ~ .mdot { fill: var(--bad); }
+
+/* ── Модалка справки (F1) ────────────────────────────────── */
+.modal-wrap { backdrop-filter: blur(6px); background: var(--scrim, rgba(5,6,10,.55)); }
+.modal { max-width: 560px; }
+.legend-grid { display: grid; gap: 8px; margin: 14px 0; }
+.legend-row { display: flex; align-items: center; gap: 14px; font-size: 15px; }
+.legend-row .w { cursor: default; min-width: 140px; }
+.legend-row .kbd, .legend-row .keys { margin-left: auto; }
+
+/* ── Меню: gap/join/word/group — сетка клавиш ────────────── */
+.gap-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.gap-opts .btn, .gap-menu .btn { justify-content: flex-start; }
+.word-menu .btn, .group-menu .btn, .rule-menu .btn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
+.word-menu .kbd, .group-menu .kbd, .rule-menu .kbd { margin-left: auto; }

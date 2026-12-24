@@ -971,6 +971,17 @@ export function createTaskView(o) {
       const c1 = document.createElementNS(ns, 'circle'); c1.setAttribute('cx', x1); c1.setAttribute('cy', y1); c1.setAttribute('r', 4); c1.setAttribute('class', 'mdot');
       const c2 = document.createElementNS(ns, 'circle'); c2.setAttribute('cx', x2); c2.setAttribute('cy', y2); c2.setAttribute('r', 4); c2.setAttribute('class', 'mdot');
       svg.append(vis, hit, c1, c2);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('user-reduced-motion')) {
+        try {
+          const len = vis.getTotalLength();
+          vis.style.strokeDasharray = String(len);
+          vis.style.strokeDashoffset = String(len);
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            vis.style.transition = 'stroke-dashoffset 220ms cubic-bezier(.2,.9,.25,1)';
+            vis.style.strokeDashoffset = '0';
+          }));
+        } catch { /* getTotalLength */ }
+      }
     }
   }
   let compactWas = compactScreen();
