@@ -285,9 +285,13 @@ export function createTaskView(o) {
     clear(toolbar);
     if (readonly) { toolbar.append(h('span.muted.small', 'Пометки только для просмотра')); return; }
     const b = (ic, label, fn, props = {}, kbd = '') => h('button.tool-btn', { type: 'button', title: label + (kbd ? ' · ' + kbd : ''), 'aria-label': label, onclick: fn, ...props }, icon(ic, 16), h('span.tool-label', label), kbd ? h('span.kbd-hint', kbd) : null);
+    const undoBtn = b('undo', 'Отменить', undo, { disabled: !past.length }, 'Ctrl Z');
+    const redoBtn = b('redo', 'Повторить', redo, { disabled: !future.length }, 'Ctrl Y');
+    undoBtn.classList.toggle('is-disabled', !past.length);
+    redoBtn.classList.toggle('is-disabled', !future.length);
     toolbar.append(
-      b('undo', 'Отменить', undo, { disabled: !past.length }, 'Ctrl Z'),
-      b('redo', 'Повторить', redo, { disabled: !future.length }, 'Ctrl Y'),
+      undoBtn,
+      redoBtn,
       b('brush', 'Маркер', () => toggleBrush(), { class: 'tool-btn' + (brush && !quickMark ? ' is-on' : ''), 'aria-pressed': String(brush && !quickMark) }, 'Alt B'),
       task.n === 4 ? b('text', 'Ударение', toggleStress, { 'aria-pressed': String(stressMode) }, 'Alt U') : null,
       ...marks.map((mark) => b('text', shortMarks[mark], () => toggleBrush(mark), { 'aria-pressed': String(brush && quickMark === mark) })),
@@ -307,10 +311,18 @@ export function createTaskView(o) {
     26: 'Выберите номер предложения. Рядом появится предыдущее предложение для сравнения.',
     27: 'Выделите фрагмент или нажмите на значок рядом с номером предложения, чтобы сохранить пример в плане.',
   };
-  const workingHint = taskTips[task.n] || (meta.join ? 'Нажмите на значок между частями слова, чтобы выбрать написание.' :
-    meta.letters ? 'Нажмите на пропуск или введите букву с клавиатуры.' :
-    auto === 'commas' ? 'Нажмите на номер пропуска, чтобы поставить запятую.' :
-    'Нажмите на слово, чтобы подчеркнуть его, выделить или подписать.');
+  const mechHints = {
+    rows: 'Отметьте верные варианты — ответ соберётся из номеров.',
+    nn: 'Кликните пропуск и выберите Н или НН. В ответ попадут номера с НН.',
+    commas: 'Кликните оранжевую точку, чтобы поставить запятую. Номера соберутся сами.',
+    sentences: 'Кликните номера нужных предложений.',
+    links: 'Соедините пары: клик по левому пункту, затем по правому. Клик по линии удаляет связь.',
+    letters: 'Кликните пропуск и выберите букву.',
+    join: 'Выберите: слитно, раздельно или через дефис.',
+    essay: 'Пишите по плану К1–К10. Минимум 150 слов.',
+  };
+  const mechKey = answerType === 'essay' ? 'essay' : (auto || (meta.join ? 'join' : meta.letters ? 'letters' : null));
+  const workingHint = taskTips[task.n] || mechHints[mechKey] || 'Введите ответ в поле внизу.';
   root.insertBefore(h('p.workspace-task-hint', workingHint), passageBox);
 
   function showLegend() {
@@ -959,6 +971,17 @@ export function createTaskView(o) {
       const c1 = document.createElementNS(ns, 'circle'); c1.setAttribute('cx', x1); c1.setAttribute('cy', y1); c1.setAttribute('r', 4); c1.setAttribute('class', 'mdot');
       const c2 = document.createElementNS(ns, 'circle'); c2.setAttribute('cx', x2); c2.setAttribute('cy', y2); c2.setAttribute('r', 4); c2.setAttribute('class', 'mdot');
       svg.append(vis, hit, c1, c2);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('user-reduced-motion')) {
+        try {
+          const len = vis.getTotalLength();
+          vis.style.strokeDasharray = String(len);
+          vis.style.strokeDashoffset = String(len);
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            vis.style.transition = 'stroke-dashoffset 220ms cubic-bezier(.2,.9,.25,1)';
+            vis.style.strokeDashoffset = '0';
+          }));
+        } catch { /* getTotalLength */ }
+      }
     }
   }
   let compactWas = compactScreen();
@@ -1019,7 +1042,7 @@ export function createTaskView(o) {
   function renderAnswer() {
     clear(answerBox);
     if (answerType === 'essay' || o.annotationOnly) return;
-    const autoNote = auto ? h('span.muted.small', { hidden: state.answerManual }, 'собирается из ваших пометок') : null;
+    const autoNote = auto ? h('span.answer-auto-badge', { hidden: state.answerManual }, '✧ собирается из пометок') : null;
     const autoButton = auto && !readonly ? h('button.btn.btn-ghost.btn-sm', {
       type: 'button', hidden: !state.answerManual, onclick: () => commit((s) => { s.answerManual = false; }),
     }, 'Собрать из пометок') : null;
@@ -1056,6 +1079,7 @@ export function createTaskView(o) {
     getAnswer: () => (answerType === 'essay' ? state.essay || '' : state.answer || ''),
     setReveal(t, result) { Object.assign(task, t); reveal = true; o.result = result; P = parseBody(task.body || '', parseOpts('')); indexWords(); rerender(); },
     parsed: () => ({ P, PP }),
+    showLegend,
     destroy() { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerup', onPointerUp); window.removeEventListener('resize', onResize); hideTip(); },
   };
 }
