@@ -282,45 +282,20 @@ html.user-reduced-motion .hero-title { animation: none !important; }
 .ege-aside .side-extra:hover, .ege-aside .side-extra:focus-within { opacity: 1; }
 .workspace-task-hint { font: 500 12px/1.5 var(--font-mono); letter-spacing: .02em; color: var(--text-4); }
 
-/* 4.7 · Цветные выделения. Паттерны сохранены — различимость без цвета */
-.g-hl-y, .sw-hl-y { background: rgba(251, 191, 36, .20); box-shadow: inset 0 -2px 0 #fbbf24; }
-.g-hl-g, .sw-hl-g {
-  background: rgba(167, 139, 250, .18);
-  background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(167, 139, 250, .28) 4px 5px);
-  box-shadow: inset 0 -2px 0 #a78bfa;
-}
-.g-hl-b, .sw-hl-b {
-  background: rgba(34, 211, 238, .16);
-  background-image: radial-gradient(rgba(34, 211, 238, .34) 1px, transparent 1px); background-size: 5px 5px;
-  box-shadow: inset 0 -2px 0 #22d3ee;
-}
-.g-hl-p, .sw-hl-p {
-  background: rgba(244, 114, 182, .16);
-  background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(244, 114, 182, .26) 3px 4px);
-  box-shadow: inset 0 -2px 0 #f472b6;
-}
-.g-c-prich { background: rgba(34, 211, 238, .10);  box-shadow: inset 0 -2px 0 rgba(34, 211, 238, .85); }
-.g-c-deepr { background: rgba(251, 191, 36, .10);  box-shadow: inset 0 -2px 0 rgba(251, 191, 36, .85); }
-.g-c-odn   { background: rgba(163, 230, 53, .10);  box-shadow: inset 0 -2px 0 rgba(163, 230, 53, .80); }
+/* 4.7 · Цветные выделения — палитра --hl-* (ruege dark) */
+.g-hl-y, .sw-hl-y { background: var(--hl-y-soft); box-shadow: inset 0 -2px 0 var(--hl-y); }
+.g-hl-g, .sw-hl-g { background: var(--hl-g-soft); box-shadow: inset 0 -2px 0 var(--hl-g); }
+.g-hl-b, .sw-hl-b { background: var(--hl-b-soft); box-shadow: inset 0 -2px 0 var(--hl-b); }
+.g-hl-p, .sw-hl-p { background: var(--hl-p-soft); box-shadow: inset 0 -2px 0 var(--hl-p); }
+.g-c-prich { background: var(--hl-b-soft); box-shadow: inset 0 -2px 0 var(--hl-b); }
+.g-c-deepr { background: var(--hl-y-soft); box-shadow: inset 0 -2px 0 var(--hl-y); }
+.g-c-odn   { background: var(--hl-g-soft); box-shadow: inset 0 -2px 0 var(--hl-g); }
 .g-c-osn   { background: rgba(255, 255, 255, .07); box-shadow: inset 0 -2px 0 var(--accent); }
-.g-c-vvod, .g-c-obr { background: rgba(244, 114, 182, .10); box-shadow: inset 0 -2px 0 rgba(244, 114, 182, .80); }
-.g-c-main, .g-c-part { background: rgba(96, 165, 250, .10); box-shadow: inset 0 -2px 0 rgba(96, 165, 250, .80); }
-.g-c-sub   { background: rgba(167, 139, 250, .10); box-shadow: inset 0 -2px 0 rgba(167, 139, 250, .80); }
-.gbr-c-sub { color: #a78bfa; }
-.gbr-c-vvod, .gbr-c-obr { color: #f472b6; }
-/* Светлая тема: те же тона, темнее и плотнее */
-:root[data-theme="light"] .g-hl-y, :root[data-theme="light"] .sw-hl-y { background: rgba(217, 119, 6, .16); box-shadow: inset 0 -2px 0 #b45309; }
-:root[data-theme="light"] .g-hl-g, :root[data-theme="light"] .sw-hl-g { background: rgba(124, 58, 237, .14); background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(124, 58, 237, .30) 4px 5px); box-shadow: inset 0 -2px 0 #6d28d9; }
-:root[data-theme="light"] .g-hl-b, :root[data-theme="light"] .sw-hl-b { background: rgba(8, 145, 178, .14); background-image: radial-gradient(rgba(8, 145, 178, .36) 1px, transparent 1px); box-shadow: inset 0 -2px 0 #0e7490; }
-:root[data-theme="light"] .g-hl-p, :root[data-theme="light"] .sw-hl-p { background: rgba(190, 24, 93, .13); background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(190, 24, 93, .28) 3px 4px); box-shadow: inset 0 -2px 0 #be185d; }
-:root[data-theme="light"] .g-c-prich { background: rgba(8, 145, 178, .10);  box-shadow: inset 0 -2px 0 rgba(8, 145, 178, .9); }
-:root[data-theme="light"] .g-c-deepr { background: rgba(217, 119, 6, .10);  box-shadow: inset 0 -2px 0 rgba(180, 83, 9, .9); }
-:root[data-theme="light"] .g-c-odn   { background: rgba(77, 124, 15, .10);  box-shadow: inset 0 -2px 0 rgba(77, 124, 15, .9); }
-:root[data-theme="light"] .g-c-vvod, :root[data-theme="light"] .g-c-obr { background: rgba(190, 24, 93, .10); box-shadow: inset 0 -2px 0 rgba(190, 24, 93, .85); }
-:root[data-theme="light"] .g-c-main, :root[data-theme="light"] .g-c-part { background: rgba(29, 78, 216, .10); box-shadow: inset 0 -2px 0 rgba(29, 78, 216, .85); }
-:root[data-theme="light"] .g-c-sub   { background: rgba(109, 40, 217, .10); box-shadow: inset 0 -2px 0 rgba(109, 40, 217, .85); }
-:root[data-theme="light"] .gbr-c-sub { color: #6d28d9; }
-:root[data-theme="light"] .gbr-c-vvod, :root[data-theme="light"] .gbr-c-obr { color: #be185d; }
+.g-c-vvod, .g-c-obr { background: var(--hl-p-soft); box-shadow: inset 0 -2px 0 var(--hl-p); }
+.g-c-main, .g-c-part { background: var(--accent-dim); box-shadow: inset 0 -2px 0 var(--accent); }
+.g-c-sub   { background: var(--hl-p-soft); box-shadow: inset 0 -2px 0 var(--hl-p); }
+.gbr-c-sub { color: var(--hl-p); }
+.gbr-c-vvod, .gbr-c-obr { color: var(--hl-p); }
 
 /* 4.8 · Мобильные и reduced-motion */
 @media (max-width: 640px) {
@@ -343,19 +318,12 @@ html.user-reduced-motion .gap, html.user-reduced-motion .slot { animation: none 
 /* 5.1 · Цветные акценты поверх монохрома (тёмная тема — в :root выше,
    здесь переменные для обеих тем через color-mix от семантики) */
 :root {
-  --acc-violet: #a78bfa;
-  --acc-cyan: #22d3ee;
-  --acc-amber: #fbbf24;
-  --acc-lime: #a3e635;
-  --acc-pink: #f472b6;
+  --acc-violet: var(--hl-p);
+  --acc-cyan: var(--accent);
+  --acc-amber: var(--hl-y);
+  --acc-lime: var(--ok);
+  --acc-pink: var(--hl-p);
   --acc-palette: var(--acc-violet), var(--acc-cyan), var(--acc-amber), var(--acc-lime), var(--acc-pink);
-}
-:root[data-theme="light"] {
-  --acc-violet: #6d28d9;
-  --acc-cyan: #0e7490;
-  --acc-amber: #b45309;
-  --acc-lime: #4d7c0f;
-  --acc-pink: #be185d;
 }
 .acc-0 { --acc: var(--acc-violet); }
 .acc-1 { --acc: var(--acc-cyan); }
@@ -807,11 +775,7 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 .cx-tabs button { height: 30px; padding: 0 14px; border-radius: 999px; font-size: 13px; color: var(--text-2); white-space: nowrap; transition: .15s; }
 .cx-tabs button:hover { color: var(--text); }
 .cx-tabs button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.metal-text { background-image: linear-gradient(100deg, #8b909b 0%, #fafbfc 16%, #b4b8c1 30%, #565a63 44%, #dfe1e6 58%, #fff 68%, #8f949f 86%, #d4d6dc 100%);
-  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: cx-chrome 9s ease-in-out infinite alternate; }
-@keyframes cx-chrome { to { background-position: 100% 0; } }
-@media (prefers-reduced-motion: reduce) { .metal-text { animation: none; } }
+.metal-text { color: var(--text); }
 /* drag-to-scale ручка на bento-панелях */
 .bento-card { position: relative; }
 .bento-grip { position: absolute; right: 10px; bottom: 10px; z-index: 5; width: 26px; height: 26px;
@@ -941,18 +905,18 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
 
 /* Figma Make task surfaces. Keep the engine's layout and interaction states. */
 :is(.solve-stage, .engine-solve) {
-  --study-card: #131419;
-  --study-inset: #090a0e;
-  --study-line: #353944;
-  --study-accent: #a9c7ff;
-  --study-selected: #202d43;
+  --study-card: var(--surface-2);
+  --study-inset: var(--bg);
+  --study-line: var(--border-2);
+  --study-accent: var(--accent-soft);
+  --study-selected: rgba(43,106,217,.16);
 }
 :root[data-theme="light"] :is(.solve-stage, .engine-solve) {
-  --study-card: #fff;
-  --study-inset: #f5f7fa;
-  --study-line: #b9c3d1;
-  --study-accent: #204c92;
-  --study-selected: #e4edff;
+  --study-card: var(--surface);
+  --study-inset: var(--bg-2);
+  --study-line: var(--border-2);
+  --study-accent: var(--accent);
+  --study-selected: rgba(43,106,217,.10);
 }
 
 .card-stage.solve-stage {
@@ -989,12 +953,9 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
   border-color: var(--study-accent);
   background: var(--study-selected);
 }
-.engine-solve .engine-verdict.is-ok { color: #9ce4bd; }
-.engine-solve .engine-verdict.is-bad, .engine-solve .form-error { color: #ffadad; }
-.engine-solve .engine-verdict.is-pending { color: #fdd17a; }
-:root[data-theme="light"] .engine-solve .engine-verdict.is-ok { color: #14613a; }
-:root[data-theme="light"] .engine-solve :is(.engine-verdict.is-bad, .form-error) { color: #9d212c; }
-:root[data-theme="light"] .engine-solve .engine-verdict.is-pending { color: #794700; }
+.engine-solve .engine-verdict.is-ok { color: var(--ok); }
+.engine-solve .engine-verdict.is-bad, .engine-solve .form-error { color: var(--bad); }
+.engine-solve .engine-verdict.is-pending { color: var(--warn); }
 :is(.solve-stage, .engine-solve) :is(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--study-accent);
   outline-offset: 2px;
@@ -1007,18 +968,7 @@ html.solve-stage-on .outlet.ege-main { padding-top: 8px; padding-bottom: 0; }
    ============================================================ */
 
 /* --- палитра предметов: --subj — мягкий акцент для заливок и рамок --- */
-.study-bank, .subjects-page, .home-v2 { --subj: #60a5fa; }
-.subj-russian { --subj: #c084fc; }
-.subj-math-profil, .subj-physics { --subj: #60a5fa; }
-.subj-informatics { --subj: #22d3ee; }
-.subj-math-basic, .subj-chemistry { --subj: #4ade80; }
-.subj-social { --subj: #fbbf24; }
-.subj-history { --subj: #fb923c; }
-.subj-biology { --subj: #a3e635; }
-.subj-geography { --subj: #2dd4bf; }
-.subj-literature { --subj: #e879f9; }
-.subj-english, .subj-german, .subj-french, .subj-spanish { --subj: #93c5fd; }
-.subj-chinese { --subj: #f87171; }
+.study-bank, .subjects-page, .home-v2, [class*="subj-"] { --subj: var(--accent); }
 
 /* --- банк: акцент предмета на карточках, номерах и терминальных карточках --- */
 .study-bank .study-item-meta strong,

@@ -2,11 +2,11 @@
 .ege-topbar { height: 66px; padding-inline: 24px; gap: 20px; backdrop-filter: none; background: var(--sidebar-bg); }
 .workspace-brand, .workspace-subject { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .workspace-brand { color: var(--ink); font-size: 21px; letter-spacing: -.05em; }
-.brand-mark { display: inline-flex; align-items: center; height: 34px; padding: 0 11px 0 10px; background: #000; border-radius: 9px;
+.brand-mark { display: inline-flex; align-items: center; height: 34px; padding: 0 11px 0 10px; background: var(--surface-3); border-radius: 9px;
   font: 700 16px/1 var(--font-mono); letter-spacing: -.03em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), 0 1px 2px rgb(0 0 0 / .35); }
 .brand-mark i { font-style: normal; }
-.brand-mark i:first-child { color: #ff4d4d; }
-.brand-mark i:last-child { color: #fff; margin-left: 1px; }
+.brand-mark i:first-child { color: var(--accent); }
+.brand-mark i:last-child { color: var(--text); margin-left: 1px; }
 .workspace-subject { padding-left: 20px; margin-left: 4px; border-left: 1px solid var(--line); font-size: 14px; color: var(--ink-soft); }
 .workspace-search, .ege-theme-toggle { border: 1px solid var(--line); background: var(--page); border-radius: 8px; min-height: 38px; color: var(--ink-soft); }
 .workspace-search { display: flex; align-items: center; gap: 10px; padding: 6px 9px; cursor: pointer; }
@@ -23,7 +23,7 @@
 .workspace-side-footer a:hover, .workspace-side-footer button:hover { background: var(--sidebar-surface); color: var(--sidebar-ink); }
 .ege-main { max-width: 1530px; padding: 30px clamp(23px, 3.15vw, 48px) 55px; }
 .ege-root .btn { border-radius: 25px; }
-.ege-root .btn-primary { background: #2f74e6; border-color: #2f74e6; color: #fff; }
+.ege-root .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .ege-root .card, .ege-root .task-card, .ege-root .drill, .ege-root .kpi, .ege-root .article, .ege-root .theory-card, .ege-root .variant-card { border-radius: 12px; box-shadow: none; }
 .workspace-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); gap: clamp(20px, 4vw, 64px); border: 1px solid var(--line-strong); border-radius: 12px; padding: clamp(23px, 3.4vw, 46px); background: var(--panel); align-items: center; }
 .workspace-label { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-size: 14px; font-weight: 600; }
@@ -331,12 +331,12 @@
 }
 .home-step-list .card:hover, .notebook:hover, .workspace-topic:hover, .workspace-modes a:hover {
   transform: perspective(900px) rotateX(5deg) rotateY(-4deg) translateY(-4px) scale(1.02);
-  border-color: color-mix(in srgb, var(--accent, #4f7cff) 50%, var(--line-strong));
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line-strong));
 }
 .home-step-list .card:hover::before, .notebook:hover::before, .workspace-topic:hover::before, .workspace-modes a:hover::before {
   transform: translateX(120%);
 }
-.home-step-list .card { background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 92%, var(--accent, #4f7cff) 8%), var(--panel) 60%); }
+.home-step-list .card { background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 92%, var(--accent) 8%), var(--panel) 60%); }
 .notebook { background-color: color-mix(in srgb, var(--panel-sunk) 88%, var(--blue-soft, transparent) 12%);
   background-image: none; }
 @media (prefers-reduced-motion: reduce) {
